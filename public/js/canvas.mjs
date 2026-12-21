@@ -67,7 +67,7 @@ function computeViewLayout(boardKind, nodes) {
       { x: 668, y: 50, text: '途中の設計図' },
       { x: 942, y: 50, text: '最終成果物' },
     );
-    arrowPos = { x: 583, y: Math.round(h / 2) - 18 };
+    arrowPos = { x: 583, y: 12 };
   } else {
     const inputs = nodes.filter((n) => {
       const cat = NODE_TYPES[n.type]?.category;
@@ -94,7 +94,7 @@ function computeViewLayout(boardKind, nodes) {
       { x: 400, y: 52, text: '資料テキスト' },
       { x: 684, y: 52, text: '設定画・アート' },
     );
-    arrowPos = { x: 313, y: Math.round(h / 2) - 18 };
+    arrowPos = { x: 313, y: 12 };
   }
 
   return { pos, groups, subLabels, arrowPos };
@@ -118,7 +118,7 @@ function computeEditGroups(boardKind, nodes) {
       { x: minInX - 20, y: -18, w: Math.max(288, maxInX - minInX + 40), h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '編集・プリセット・取込' },
       { x: minOutX - 20, y: -18, w: Math.max(288, maxOutX - minOutX + 40), h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '実行で自動生成' },
     ],
-    arrowPos: { x: Math.round(((maxInX + 20) + (minOutX - 20)) / 2) - 34, y: 120 },
+    arrowPos: { x: Math.round(((maxInX + 20) + (minOutX - 20)) / 2) - 34, y: -4 },
   };
 }
 
@@ -284,7 +284,7 @@ export function renderStudio(container, state, actions) {
   if (isViewMode && !state.studioGuideDismissed) {
     wrap.append(
       el('div', { class: 'canvas-guide-pill' }, [
-        el('span', { text: '左（あなたが決める材料）→ 右（AIがつくる成果物）。カードを押すと、つながる線だけが光ります。' }),
+        el('span', { text: '左の材料 → 右のAI成果物。カードを押すと、つながる線だけが光ります。' }),
         el('button', {
           type: 'button',
           'aria-label': 'ガイドを閉じる',
@@ -343,7 +343,7 @@ export function renderStudio(container, state, actions) {
     const rect = wrap.getBoundingClientRect();
     const w = Math.max(rect.width, 640);
     const h = Math.max(rect.height, 460);
-    const topPad = isViewMode && !state.studioGuideDismissed ? 56 : 24;
+    const topPad = isViewMode && !state.studioGuideDismissed ? 66 : 28;
     const s = Math.min(1.0, Math.max(0.38, Math.min((w - 48) / (maxX - minX), (h - topPad - 52) / (maxY - minY))));
     view.scale = s;
     view.x = Math.round((w - (maxX - minX) * s) / 2 - minX * s);

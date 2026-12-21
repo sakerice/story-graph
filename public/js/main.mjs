@@ -16,7 +16,10 @@ const state = {
   summaries: [],
   activeProject: null,
   activeBoard: 'scenario',
-  selectedNodeId: 's-open',
+  selectedNodeId: 's-draft',
+  studioMode: 'view',
+  studioGuideDismissed: false,
+  autoFitPending: true,
   xrayOn: false,
   compareMode: false,
   readerTab: 'story',
@@ -130,9 +133,14 @@ const actions = {
       const res = await api.getProject(id);
       state.activeProject = res.project;
     }
+    const isShowcase = Boolean(state.activeProject?.showcase);
     state.activeBoard = 'scenario';
-    state.selectedNodeId = state.activeProject?.boards?.scenario?.nodes?.find((n) => n.id === 's-open')?.id
-      || state.activeProject?.boards?.scenario?.nodes?.[0]?.id || null;
+    state.studioMode = isShowcase ? 'view' : 'edit';
+    const nodes = state.activeProject?.boards?.scenario?.nodes || [];
+    state.selectedNodeId = isShowcase
+      ? (nodes.find((n) => n.id === 's-draft')?.id || nodes[0]?.id || null)
+      : (nodes.find((n) => n.id === 's-seed')?.id || nodes[0]?.id || null);
+    state.autoFitPending = true;
     state.view = 'studio';
     rerender();
   },
@@ -143,14 +151,34 @@ const actions = {
       state.activeProject = res.project;
     }
     state.activeBoard = boardKind || 'scenario';
+    state.studioMode = state.activeProject?.showcase ? 'view' : 'edit';
     state.selectedNodeId = nodeId || state.activeProject?.boards?.[state.activeBoard]?.nodes?.[0]?.id || null;
+    state.autoFitPending = true;
     state.view = 'studio';
     rerender();
   },
 
   switchBoard(boardKind) {
     state.activeBoard = boardKind;
-    state.selectedNodeId = state.activeProject?.boards?.[boardKind]?.nodes?.[0]?.id || null;
+    const nodes = state.activeProject?.boards?.[boardKind]?.nodes || [];
+    if (state.studioMode === 'view') {
+      const heroId = boardKind === 'scenario' ? 's-draft' : boardKind === 'character' ? 'c-turn' : 'w-scene';
+      state.selectedNodeId = nodes.find((n) => n.id === heroId)?.id || nodes[nodes.length - 1]?.id || nodes[0]?.id || null;
+    } else {
+      state.selectedNodeId = nodes[0]?.id || null;
+    }
+    state.autoFitPending = true;
+    rerender();
+  },
+
+  setStudioMode(mode) {
+    state.studioMode = mode === 'edit' ? 'edit' : 'view';
+    state.autoFitPending = true;
+    rerender();
+  },
+
+  dismissStudioGuide() {
+    state.studioGuideDismissed = true;
     rerender();
   },
 
@@ -185,7 +213,9 @@ const actions = {
       const res = await api.createProject({ mode: 'starter', presetIndex });
       await refreshListAndSelect(res.project.id);
       state.activeBoard = 'scenario';
-      state.selectedNodeId = 's-open';
+      state.studioMode = 'edit';
+      state.selectedNodeId = 's-seed';
+      state.autoFitPending = true;
       state.view = 'studio';
       rerender();
       toast(`「${res.project.title}」を作成しました`);
@@ -199,7 +229,9 @@ const actions = {
       const res = await api.createProject({ mode: 'remix', sourceId });
       await refreshListAndSelect(res.project.id);
       state.activeBoard = 'scenario';
+      state.studioMode = 'edit';
       state.selectedNodeId = 's-beyond';
+      state.autoFitPending = true;
       state.view = 'studio';
       rerender();
       toast('リミックス版を作成しました');
@@ -231,7 +263,9 @@ const actions = {
           const res = await api.createProject({ mode: 'blank', title });
           await refreshListAndSelect(res.project.id);
           state.activeBoard = 'scenario';
+          state.studioMode = 'edit';
           state.selectedNodeId = res.project.boards.scenario.nodes[0]?.id || null;
+          state.autoFitPending = true;
           state.view = 'studio';
           rerender();
           toast('新規プロジェクトを作成しました');
@@ -442,8 +476,11 @@ async function boot() {
     if (list.projects.length) {
       const first = await api.getProject(list.projects[0].id);
       state.activeProject = first.project;
+      state.studioMode = first.project.showcase ? 'view' : 'edit';
       state.selectedXrayId = first.project.xray?.[0]?.id || null;
-      state.selectedNodeId = first.project.boards.scenario.nodes[1]?.id || first.project.boards.scenario.nodes[0]?.id || null;
+      state.selectedNodeId = first.project.boards.scenario.nodes.find((n) => n.id === 's-draft')?.id
+        || first.project.boards.scenario.nodes[0]?.id || null;
+      state.autoFitPending = true;
     }
     rerender();
   } catch (err) {

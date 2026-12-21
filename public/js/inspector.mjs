@@ -1,4 +1,5 @@
-// 右インスペクター（視線順最適化：生成ノードは「要更新ボタン→結果→設定→実行」、入力は「プリセット→パラメータ」）
+// 右側インスペクター：ユーザーストーリーに合わせて「しくみを見る（読み取り専用）」と「編集する（操作）」を完全分離
+
 import { el, renderMarkdownSimple } from './api.mjs';
 import { iconSvg, nodeIconName, stripLeadingEmoji } from './icons.mjs';
 import { NODE_TYPES } from '/shared/node-registry.mjs';
@@ -6,44 +7,232 @@ import { parseDiagnosisVerdicts } from '/shared/story-patterns.mjs';
 import { compileNodeExecution, markDownstreamStale, disconnectEdge } from '/shared/graph-engine.mjs';
 import { openLightbox, openPromptPreviewModal } from './dialogs.mjs';
 
+function formatFieldDisplayValue(field, rawValue, project) {
+  if (rawValue === undefined || rawValue === null || rawValue === '') return '';
+  if (field.kind === 'toggle') return rawValue ? '有効' : '無効';
+  if (field.kind === 'range') return `${rawValue} / ${field.max}`;
+  if (field.kind === 'edition-select') {
+    const ed = project.editions.find((e) => e.id === rawValue);
+    return ed ? `v${ed.number}：${ed.title}` : '';
+  }
+  if (field.kind === 'multi-chip' && Array.isArray(rawValue)) {
+    return rawValue
+      .map((id) => field.options?.find((o) => o.id === id)?.name || field.options?.find((o) => o.id === id)?.label || id)
+      .join('・');
+  }
+  if (field.kind === 'select' && Array.isArray(field.options)) {
+    const found = field.options.find((o) => typeof o === 'object' && o.id === rawValue);
+    if (found) return found.label;
+  }
+  return String(rawValue);
+}
+
+function renderConnectionsSection(board, node, actions) {
+  const inNodes = [...new Map(
+    board.edges
+      .filter((e) => e.toNode === node.id)
+      .map((e) => [e.fromNode, board.nodes.find((n) => n.id === e.fromNode)]),
+  ).values()].filter(Boolean);
+  const outNodes = [...new Map(
+    board.edges
+      .filter((e) => e.fromNode === node.id)
+      .map((e) => [e.toNode, board.nodes.find((n) => n.id === e.toNode)]),
+  ).values()].filter(Boolean);
+
+  if (!inNodes.length && !outNodes.length) return null;
+
+  const sec = el('section', { class: 'insp-section' }, [el('h3', { text: 'このノードのつながり' })]);
+  if (inNodes.length) {
+    sec.append(
+      el('div', { class: 'conn-group' }, [
+        el('small', { text: `受け取っている入力（${inNodes.length}）` }),
+        el('div', { class: 'insp-downstream' }, inNodes.map((n) =>
+          el('button', {
+            type: 'button',
+            class: 'insp-downstream-chip',
+            text: `← ${n.label}`,
+            onClick: () => actions.selectNode(n.id),
+          }),
+        )),
+      ]),
+    );
+  }
+  if (outNodes.length) {
+    sec.append(
+      el('div', { class: 'conn-group' }, [
+        el('small', { text: `渡している出力先（${outNodes.length}）` }),
+        el('div', { class: 'insp-downstream' }, outNodes.map((n) =>
+          el('button', {
+            type: 'button',
+            class: 'insp-downstream-chip is-out',
+            text: `${n.label} →`,
+            onClick: () => actions.selectNode(n.id),
+          }),
+        )),
+      ]),
+    );
+  }
+  return sec;
+}
+
 export function renderInspector(container, state, actions) {
   const project = state.activeProject;
   const board = project.boards[state.activeBoard];
   const node = board.nodes.find((n) => n.id === state.selectedNodeId) || board.nodes[0];
   if (!node) {
-    container.replaceChildren(el('div', { class: 'inspector-body' }, [el('p', { text: 'ノードを選択してください。', style: 'color:var(--sg-muted);' })]));
+    container.replaceChildren(
+      el('div', { class: 'inspector-body' }, [
+        el('p', { text: 'ノードを選択してください。', style: 'color:var(--sg-muted);' }),
+      ]),
+    );
     return;
   }
+
   const def = NODE_TYPES[node.type];
   if (!def) return;
   const isGenerator = def.medium === 'text' || def.medium === 'image';
+  const isViewMode = state.studioMode !== 'edit';
 
-  const inspRole = def.category === 'input'
-    ? { cls: 'is-input', label: '✎ あなたが入力・編集する欄', sub: 'ここに書いた内容が下流のAI出力に反映されます' }
-    : def.category === 'bridge'
-      ? { cls: 'is-bridge', label: '⇄ 他ボードから取込', sub: '別ボードで保存した版をここへ接続します' }
-      : def.category === 'pattern'
-        ? { cls: 'is-pattern', label: '★ 面白さのルールを選ぶ欄', sub: 'プリセット切替や調整で下流の展開が変わります' }
-        : def.medium === 'image'
-          ? { cls: 'is-image-output', label: '✦ AIが自動生成する画像出力', sub: '読み取り専用（手元の画像をドロップで差替可）' }
-          : { cls: 'is-output', label: '✦ AIが自動生成する出力（読み取り専用）', sub: 'あなたが直接書く欄ではありません。「実行」で更新されます' };
+  const groupMeta = isGenerator
+    ? { cls: def.medium === 'image' ? 'is-image-output' : 'is-output', label: 'AIがつくる（出力）', sub: isViewMode ? '生成された結果を確認できます' : '自動生成されます。必要なら下から再実行できます' }
+    : { cls: def.category === 'pattern' ? 'is-pattern' : def.category === 'bridge' ? 'is-bridge' : 'is-input', label: 'あなたが決める（入力）', sub: isViewMode ? 'ここに入れた設定が右側のAI出力へ効いています' : 'この内容を編集すると下流が要更新になります' };
 
   const head = el('div', { class: 'inspector-head' }, [
-    el('div', { class: `insp-role-banner ${inspRole.cls}` }, [
-      el('strong', { text: inspRole.label }),
-      el('span', { text: inspRole.sub }),
-    ]),
+    el('span', { class: `insp-group-tag ${groupMeta.cls}`, text: groupMeta.label }),
     el('h2', {}, [
       el('span', { style: `display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:${def.color}18;color:${def.color};` }, [
         iconSvg(nodeIconName(node.type), 14),
       ]),
       el('span', { text: node.label }),
     ]),
-    el('p', { text: def.desc }),
+    el('p', { text: groupMeta.sub }),
   ]);
 
   const body = el('div', { class: 'inspector-body' });
 
+  // ===== 共通：AI出力シート =====
+  const makeVerdictStrip = (allowRevision) => {
+    const diag = parseDiagnosisVerdicts(node.type, node.output || '');
+    if (!diag.pills.length) return null;
+    const strip = el('div', { class: 'verdict-strip' });
+    for (const p of diag.pills) {
+      strip.append(
+        el('div', { class: `verdict-pill is-${p.status}` }, [
+          el('small', { text: p.fullLabel }),
+          el('strong', { text: p.status === 'ok' ? '合格' : '要修正' }),
+        ]),
+      );
+    }
+    if (diag.nextAction) strip.append(el('p', { class: 'verdict-note', text: diag.nextAction }));
+
+    if (allowRevision && (node.type === 'blueprint-critic' || node.type === 'story-critic-feedback')) {
+      const actionRow = el('div', { class: 'verdict-actions' });
+      const items = node.type === 'blueprint-critic'
+        ? [
+            { kind: 'spine', label: '因果設計から作り直す', primary: diag.spineNeedsFix },
+            { kind: 'blueprint', label: 'プロットから見直す', primary: !diag.spineNeedsFix && diag.plotNeedsFix },
+          ]
+        : [
+            { kind: 'spine', label: '因果設計から作り直す', primary: diag.spineNeedsFix },
+            { kind: 'blueprint', label: 'プロットから見直す', primary: !diag.spineNeedsFix && diag.plotNeedsFix },
+            { kind: 'draft', label: '表現だけ磨く', primary: !diag.spineNeedsFix && !diag.plotNeedsFix && diag.proseNeedsFix },
+          ];
+      for (const it of items) {
+        actionRow.append(
+          el('button', {
+            type: 'button',
+            class: it.primary ? 'btn btn-sm btn-orange' : 'text-link',
+            disabled: state.busy,
+            style: it.primary ? 'inline-size:100%;' : 'font-size:12px;',
+            onClick: () => actions.applyRevision(node.id, it.kind),
+          }, [it.primary ? iconSvg('refresh', 13) : null, it.label]),
+        );
+      }
+      strip.append(actionRow);
+    }
+    return strip;
+  };
+
+  // ==========================================================
+  // 確認モード（しくみを見る）：入力フォームゼロ、読む＆辿るだけ
+  // ==========================================================
+  if (isViewMode) {
+    if (isGenerator) {
+      const sheet = el('section', { class: 'insp-section ai-output-sheet' }, [
+        el('div', { class: 'ai-output-head' }, [
+          el('h3', { text: 'できあがった内容' }),
+          def.medium === 'text' && node.output?.trim() && actions.openRichOutput
+            ? el('button', {
+                type: 'button',
+                class: 'btn btn-sm btn-dark',
+                onClick: () => actions.openRichOutput(node),
+              }, [iconSvg('eye', 13), '大きく見る ↗'])
+            : null,
+        ]),
+      ]);
+      if (node.image) {
+        sheet.append(
+          el('img', {
+            class: 'output-image-preview',
+            src: node.image,
+            alt: node.label,
+            onClick: () => openLightbox(node.image, `${project.title}｜${node.label}`, node.output || ''),
+          }),
+        );
+      }
+      if (node.output?.trim()) {
+        const strip = makeVerdictStrip(false);
+        if (strip) sheet.append(strip);
+        const prev = el('div', { class: 'output-preview' });
+        prev.append(renderMarkdownSimple(node.output));
+        sheet.append(prev);
+      } else {
+        sheet.append(el('p', { text: 'まだ生成されていません。', style: 'margin:0;font-size:12.5px;color:var(--sg-subtle);' }));
+      }
+      body.append(sheet);
+    } else {
+      // 入力／仕掛け／取込：読み取り専用のキー・バリュー表示（<input>/<textarea>なし！）
+      const kvSec = el('section', { class: 'insp-section' }, [el('h3', { text: '設定されている内容' })]);
+      const kvList = el('dl', { class: 'kv-preview-list' });
+      for (const field of def.fields || []) {
+        const display = formatFieldDisplayValue(field, node.params?.[field.key], project);
+        if (!display) continue;
+        kvList.append(
+          el('div', { class: 'kv-row' }, [
+            el('dt', { text: field.label }),
+            el('dd', { text: display }),
+          ]),
+        );
+      }
+      if (kvList.childNodes.length) {
+        kvSec.append(kvList);
+      } else {
+        kvSec.append(el('p', { text: '設定値はまだ空です。', style: 'margin:0;font-size:12.5px;color:var(--sg-subtle);' }));
+      }
+      body.append(kvSec);
+    }
+
+    const connSec = renderConnectionsSection(board, node, actions);
+    if (connSec) body.append(connSec);
+
+    body.append(
+      el('div', { style: 'padding-top:4px;' }, [
+        el('button', {
+          type: 'button',
+          class: 'text-link',
+          style: 'font-size:12.5px;color:var(--sg-blue-text);',
+          onClick: () => actions.setStudioMode('edit'),
+        }, ['編集モードで中身を変更する', iconSvg('arrowRight', 13)]),
+      ]),
+    );
+
+    container.replaceChildren(head, body);
+    return;
+  }
+
+  // ==========================================================
+  // 編集モード（編集する）：入力フォームとAI出力を分離して操作
+  // ==========================================================
   const makeRunControls = (prominent = false) => el('section', { class: 'insp-section' }, [
     el('button', {
       type: 'button',
@@ -137,11 +326,13 @@ export function renderInspector(container, state, actions) {
     reader.readAsDataURL(file);
   };
 
-  const makeOutputSection = () => {
+  if (isGenerator) {
+    if (node.stale) body.append(makeRunControls(true));
+
     const outSec = el('section', { class: 'insp-section ai-output-sheet' }, [
       el('div', { class: 'ai-output-head' }, [
         el('div', {}, [
-          el('h3', { text: 'AI出力（自動生成・編集不要）' }),
+          el('h3', { text: 'AI出力（自動生成）' }),
           node.origin ? el('small', { text: `生成元：${node.origin}` }) : null,
         ]),
         def.medium === 'text' && node.output?.trim() && actions.openRichOutput
@@ -153,18 +344,14 @@ export function renderInspector(container, state, actions) {
           : null,
       ]),
     ]);
+
     if (def.medium === 'image') {
-      const fileInput = el('input', {
-        type: 'file',
-        accept: 'image/*',
-        style: 'display:none;',
-      });
+      const fileInput = el('input', { type: 'file', accept: 'image/*', style: 'display:none;' });
       fileInput.addEventListener('change', () => {
         const f = fileInput.files?.[0];
         if (f) applyImageFile(f);
         fileInput.value = '';
       });
-
       const dropZone = el('div', { class: 'image-drop-zone' });
       if (node.image) {
         dropZone.append(
@@ -187,10 +374,7 @@ export function renderInspector(container, state, actions) {
           onClick: () => fileInput.click(),
         }, [iconSvg('upload', 13), '画像を取り込む（ドロップ可）']),
       );
-      dropZone.addEventListener('dragover', (ev) => {
-        ev.preventDefault();
-        dropZone.classList.add('is-dragover');
-      });
+      dropZone.addEventListener('dragover', (ev) => { ev.preventDefault(); dropZone.classList.add('is-dragover'); });
       dropZone.addEventListener('dragleave', () => dropZone.classList.remove('is-dragover'));
       dropZone.addEventListener('drop', (ev) => {
         ev.preventDefault();
@@ -199,210 +383,24 @@ export function renderInspector(container, state, actions) {
         if (f) applyImageFile(f);
       });
       outSec.append(dropZone);
-    } else if (node.image) {
-      outSec.append(
-        el('img', {
-          class: 'output-image-preview',
-          src: node.image,
-          alt: node.label,
-          onClick: () => openLightbox(node.image, `${project.title}｜${node.label}`, node.output || ''),
-        }),
-      );
     }
+
     if (node.output?.trim()) {
-      const diag = parseDiagnosisVerdicts(node.type, node.output);
-      if (diag.pills.length) {
-        const strip = el('div', { class: 'verdict-strip' });
-        for (const p of diag.pills) {
-          strip.append(
-            el('div', { class: `verdict-pill is-${p.status}` }, [
-              el('small', { text: p.fullLabel }),
-              el('strong', { text: p.status === 'ok' ? '合格' : '要修正' }),
-            ]),
-          );
-        }
-        if (diag.nextAction) {
-          strip.append(el('p', { class: 'verdict-note', text: diag.nextAction }));
-        }
-        const actionRow = el('div', { class: 'verdict-actions' });
-        if (node.type === 'blueprint-critic') {
-          if (diag.spineNeedsFix) {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: 'btn btn-sm btn-orange',
-                disabled: state.busy,
-                style: 'inline-size:100%;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, [iconSvg('refresh', 13), '因果の背骨から作り直す（根本再構築）']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, ['構成だけ直す', iconSvg('arrowRight', 13)]),
-            );
-          } else {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: diag.plotNeedsFix ? 'btn btn-sm btn-orange' : 'text-link',
-                disabled: state.busy,
-                style: diag.plotNeedsFix ? 'inline-size:100%;' : 'font-size:12px;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, [iconSvg('refresh', 13), '指摘を構成へ反映して再生成']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, ['因果の背骨から練り直す', iconSvg('arrowRight', 13)]),
-            );
-          }
-        } else if (node.type === 'story-critic-feedback') {
-          if (diag.spineNeedsFix) {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: 'btn btn-sm btn-orange',
-                disabled: state.busy,
-                style: 'inline-size:100%;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, [iconSvg('refresh', 13), '因果の背骨から作り直す（根本再構築）']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, ['構成だけ直す', iconSvg('arrowRight', 13)]),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'draft'),
-              }, ['表現だけ直す', iconSvg('arrowRight', 13)]),
-            );
-          } else if (diag.plotNeedsFix) {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: 'btn btn-sm btn-orange',
-                disabled: state.busy,
-                style: 'inline-size:100%;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, [iconSvg('refresh', 13), '構成から改修して再執筆']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, ['因果の背骨から直す', iconSvg('arrowRight', 13)]),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'draft'),
-              }, ['表現だけ直す', iconSvg('arrowRight', 13)]),
-            );
-          } else if (diag.proseNeedsFix) {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: 'btn btn-sm btn-orange',
-                disabled: state.busy,
-                style: 'inline-size:100%;',
-                onClick: () => actions.applyRevision(node.id, 'draft'),
-              }, [iconSvg('refresh', 13), '言葉の綴り方だけ改修して再執筆']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, ['構成から直す', iconSvg('arrowRight', 13)]),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;justify-self:start;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, ['因果の背骨から直す', iconSvg('arrowRight', 13)]),
-            );
-          } else {
-            actionRow.append(
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;',
-                onClick: () => actions.applyRevision(node.id, 'spine'),
-              }, ['因果の背骨から練り直す']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;',
-                onClick: () => actions.applyRevision(node.id, 'blueprint'),
-              }, ['構成メモを足して練り直す']),
-              el('button', {
-                type: 'button',
-                class: 'text-link',
-                disabled: state.busy,
-                style: 'font-size:12px;',
-                onClick: () => actions.applyRevision(node.id, 'draft'),
-              }, ['言葉の綴り方をさらに磨く']),
-            );
-          }
-        }
-        if (actionRow.childNodes.length) strip.append(actionRow);
-        outSec.append(strip);
-      }
+      const strip = makeVerdictStrip(true);
+      if (strip) outSec.append(strip);
       const prev = el('div', { class: 'output-preview' });
       prev.append(renderMarkdownSimple(node.output));
       outSec.append(prev);
-    } else {
+    } else if (def.medium !== 'image') {
       outSec.append(el('p', { text: 'まだ結果がありません。', style: 'margin:0;font-size:12px;color:var(--sg-subtle);' }));
     }
-    return outSec;
-  };
+    body.append(outSec);
 
-  // 入力・仕掛け・取込ノードは「この入力が効く先 →」を表示
-  if (!isGenerator) {
-    const outEdges = board.edges.filter((e) => e.fromNode === node.id);
-    const targets = [...new Map(outEdges.map((e) => [e.toNode, board.nodes.find((n) => n.id === e.toNode)])).values()].filter(Boolean);
-    if (targets.length) {
-      const chipsWrap = el('div', { class: 'insp-downstream' });
-      for (const t of targets) {
-        chipsWrap.append(
-          el('button', {
-            type: 'button',
-            class: 'insp-downstream-chip',
-            text: `→ ${t.label}`,
-            onClick: () => actions.selectNode(t.id),
-          }),
-        );
-      }
-      body.append(el('section', { class: 'insp-section' }, [el('h3', { text: 'この入力が効く先' }), chipsWrap]));
-    }
+    if (!node.stale) body.append(makeRunControls(!node.output?.trim() && !node.image));
   }
 
-  // 生成ノードで要更新のときだけ、最上部に再生成アクションを置く
-  if (isGenerator && node.stale) {
-    body.append(makeRunControls(true));
-  }
-  // 生成ノードはまず結果を見せる（入力欄と出力欄を完全に分離）
-  if (isGenerator) {
-    body.append(makeOutputSection());
-  }
-
-  // プリセットチップ
-  if (def.presets?.length) {
+  // プリセットチップ（入力／仕掛けノード）
+  if (!isGenerator && def.presets?.length) {
     const chips = el('div', { class: 'preset-chips' });
     for (const p of def.presets) {
       chips.append(
@@ -428,11 +426,12 @@ export function renderInspector(container, state, actions) {
     body.append(el('section', { class: 'insp-section' }, [el('h3', { text: 'プリセット' }), chips]));
   }
 
-  // パラメータ設定（AI出力ノードでは任意オプションとして折りたたみ、入力欄との混同を防ぐ）
+  // パラメータフォーム（AI出力ノードでは任意オプションとして折りたたみ）
   const form = isGenerator
-    ? el('details', { class: 'insp-details' }, [el('summary', { text: '生成オプション（任意・必要なときだけ調整）' })])
-    : el('section', { class: 'insp-section' }, [el('h3', { text: 'あなたの入力パラメータ' })]);
+    ? el('details', { class: 'insp-details' }, [el('summary', { text: '生成オプション（任意）' })])
+    : el('section', { class: 'insp-section' }, [el('h3', { text: 'あなたの入力' })]);
   const formFieldsHost = el('div', { style: 'display:grid;gap:10px;' });
+
   const touchParam = (key, value) => {
     node.params = node.params || {};
     node.params[key] = value;
@@ -463,50 +462,35 @@ export function renderInspector(container, state, actions) {
         const oLabel = typeof optItem === 'string' ? optItem : optItem.label;
         const oDesc = typeof optItem === 'object' ? optItem.desc || '' : '';
         const opt = el('option', { value: oVal, text: oLabel });
-        if (val === oVal) {
-          opt.selected = true;
-          activeDesc = oDesc;
-        }
+        if (val === oVal) { opt.selected = true; activeDesc = oDesc; }
         sel.append(opt);
       }
-      sel.addEventListener('change', () => {
-        touchParam(field.key, sel.value);
-        actions.rerender();
-      });
+      sel.addEventListener('change', () => { touchParam(field.key, sel.value); actions.rerender(); });
       group.append(sel);
-      if (activeDesc) {
-        group.append(el('small', { class: 'field-hint', text: activeDesc }));
-      }
+      if (activeDesc) group.append(el('small', { class: 'field-hint', text: activeDesc }));
     } else if (field.kind === 'range') {
       const row = el('div', { style: 'display:flex;align-items:center;gap:10px;' });
       const badge = el('strong', { text: `${val ?? 3} / ${field.max}`, style: 'font-variant-numeric:tabular-nums;' });
       const rng = el('input', { type: 'range', min: field.min, max: field.max, value: val ?? 3, style: 'flex:1;accent-color:var(--sg-red);' });
-      rng.addEventListener('input', () => {
-        badge.textContent = `${rng.value} / ${field.max}`;
-        touchParam(field.key, Number(rng.value));
-      });
+      rng.addEventListener('input', () => { badge.textContent = `${rng.value} / ${field.max}`; touchParam(field.key, Number(rng.value)); });
       row.append(rng, badge);
       group.append(row);
     } else if (field.kind === 'toggle') {
       const wrap = el('span', { style: 'display:inline-flex;align-items:center;gap:8px;font-weight:600;' });
       const cb = el('input', { type: 'checkbox', style: 'accent-color:var(--sg-red);' });
       cb.checked = Boolean(val);
-      cb.addEventListener('change', () => {
-        touchParam(field.key, cb.checked);
-        actions.rerender();
-      });
+      cb.addEventListener('change', () => { touchParam(field.key, cb.checked); actions.rerender(); });
       wrap.append(cb, el('span', { text: cb.checked ? '有効' : '無効' }));
       group.append(wrap);
     } else if (field.kind === 'multi-chip') {
       const list = Array.isArray(val) ? [...val] : [];
       const grid = el('div', { class: 'multi-chip-grid' });
       for (const item of field.options || []) {
-        const active = list.includes(item.id);
         grid.append(
           el('button', {
             type: 'button',
             class: 'multi-chip',
-            'aria-pressed': String(active),
+            'aria-pressed': String(list.includes(item.id)),
             title: item.effect || item.how || '',
             text: item.name || item.label,
             onClick: () => {
@@ -541,16 +525,14 @@ export function renderInspector(container, state, actions) {
   form.append(formFieldsHost);
   body.append(form);
 
-  // 通常時の実行ボタン（結果・設定を確認した下段に配置）
-  if (isGenerator && !node.stale) {
-    body.append(makeRunControls(!node.output?.trim() && !node.image));
-  }
+  const connSec = renderConnectionsSection(board, node, actions);
+  if (connSec) body.append(connSec);
 
-  // 配線・削除は折りたたみ
+  // 配線管理と削除は折りたたみ
   const inEdges = board.edges.filter((e) => e.toNode === node.id);
   const canDelete = !['scenario-seed', 'char-seed', 'world-seed'].includes(node.type);
   const advanced = el('details', { class: 'insp-details' }, [
-    el('summary', { text: `配線と管理 (${inEdges.length})` }),
+    el('summary', { text: `配線の解除と削除 (${inEdges.length})` }),
   ]);
   const advBody = el('div', { style: 'display:grid;gap:8px;' });
   if (inEdges.length) {
@@ -565,18 +547,12 @@ export function renderInspector(container, state, actions) {
             class: 'text-link is-danger',
             style: 'font-size:12px;',
             text: '外す',
-            onClick: () => {
-              disconnectEdge(board, e.id);
-              actions.markDirty();
-              actions.rerender();
-            },
+            onClick: () => { disconnectEdge(board, e.id); actions.markDirty(); actions.rerender(); },
           }),
         ]),
       );
     }
     advBody.append(list);
-  } else {
-    advBody.append(el('p', { text: '上流からの接続はありません。', style: 'margin:0;font-size:12px;color:var(--sg-subtle);' }));
   }
   if (canDelete) {
     advBody.append(

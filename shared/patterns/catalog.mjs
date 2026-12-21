@@ -93,6 +93,12 @@ export const GENERAL_REVIEW_FRAMEWORK = [
     targetNode: 'story-blueprint',
   },
   {
+    id: 'synergy',
+    label: '仕掛け結束・期待の誘導',
+    ask: '世界観の抑圧・主人公の共感できる傷と目的・葛藤・サブプロット・期待超えの小道具がバラバラに独立せず、1つの感情の核／共通モチーフへ絡み合っているか。',
+    targetNode: 'story-spine',
+  },
+  {
     id: 'balance',
     label: '全体の引き算と作品規模バランス',
     ask: '作品規模（絵本・短編・中編等）に対して設定や葛藤を詰め込みすぎていないか、逆に軽すぎて肩透かしになっていないか。',

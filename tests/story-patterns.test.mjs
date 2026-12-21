@@ -20,10 +20,10 @@ import { createShowcaseProjects } from '../shared/presets.mjs';
 
 const PUBLIC_DIR = resolve(process.cwd(), 'public');
 
-test('汎用4軸レビューフレームワークと全8パターンプリセットが有効に機能する', () => {
+test('汎用5軸レビューフレームワークと全8パターンプリセットが有効に機能する', () => {
   assert.deepEqual(
     GENERAL_REVIEW_FRAMEWORK.map((a) => a.id),
-    ['consistency', 'motivation', 'balance', 'prose'],
+    ['consistency', 'motivation', 'synergy', 'balance', 'prose'],
   );
   for (const cat of ['opening', 'promiseBeyond', 'conflict', 'craft', 'stressArc', 'twistReversal', 'emotionCurve', 'subplot']) {
     const presets = PATTERN_PRESETS[cat];
@@ -90,7 +90,7 @@ test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査す
   assert.equal(auditStorySpine('## 因果\n- 小さい水たまりを跳ぶ → 雲を見る → 大きい水たまりで虹を見つける。引き算して3ビートのみ。', { length: 'picture-book' }).ok, true);
 
   const fullSpine = [
-    '## 因果の背骨',
+    '## 因果設計・仕掛け結束',
     '### 時系列・因果チェーン',
     '1. 発端 → 2. 着手 → 3. 決断 → 4. 反転',
     '### 人物別の既知・未知表',
@@ -99,8 +99,13 @@ test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査す
     '30個×30分×4回＝2時間。06:45完了、07:00締切に15分余裕。',
     '### 引き算の設計',
     '悪役や過剰なサブキャラは出さない。',
+    '### 仕掛け結束マップ',
+    '共通モチーフの核へ世界観の抑圧・傷・葛藤・期待超えを連動させる。',
   ].join('\n');
   assert.equal(auditStorySpine(fullSpine, { length: 'light-novel' }).ok, true);
+
+  const disjointSpine = fullSpine.split('### 仕掛け結束マップ')[0];
+  assert.ok(auditStorySpine(disjointSpine, { length: 'light-novel' }).warnings.some((w) => w.includes('仕掛け結束')));
 });
 
 test('auditBlueprintStructure が規模別密度と絵本の詰め込み過多を汎用検査する', () => {

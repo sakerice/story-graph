@@ -114,6 +114,10 @@ export function auditStorySpine(spineText = '', opts = {}) {
     if (!/(引き算|省|削|絞|出さない|不要|焦点)/.test(raw)) {
       warnings.push('【因果骨格の不足】全体のバランスを保つ「引き算（あえて描かない・削る要素）」が明記されていません。');
     }
+    const withoutTitle = raw.replace(/^#{1,2}\s+.*$/gm, '');
+    if (!/(仕掛け結束|結束マップ|共通モチーフ|感情の核|世界観の抑圧|反動|連動|絡み|貫く)/.test(withoutTitle)) {
+      warnings.push('【仕掛け結束の不足】世界観の抑圧・傷と目的・葛藤・期待超えの小道具を1つの核／共通モチーフへ結びつける「仕掛け結束マップ」が見当たりません。');
+    }
   }
 
   return { tier, warnings, ok: warnings.length === 0 };

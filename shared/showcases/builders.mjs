@@ -18,31 +18,31 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
   const curveP = pick('emotionCurve', presetIds.emotionCurve || 'man-in-hole-sharp');
   const subplotP = pick('subplot', presetIds.subplot || 'cant-ask-deadline');
 
-  // 16ノード・4列クリーン配置（重なりゼロ、列幅310〜330px、縦間隔190〜320px）
+  // 16ノード・4列クリーン配置（役割帯＋「大きく見る」ボタン込みで重なりゼロ）
   const nodes = [
-    // 列01：入力・設定（x: 40）
-    createNodeInstance('scenario-seed', 's-seed', 40, 40, { params: seedParams }),
-    createNodeInstance('import-character-pack', 's-char-in', 40, 340, { label: 'キャラ版 取り込み' }),
-    createNodeInstance('import-world-pack', 's-world-in', 40, 560, { label: '世界観版 取り込み' }),
+    // 列01：あなたが入力する材料（x: 40）
+    createNodeInstance('scenario-seed', 's-seed', 40, 60, { params: seedParams }),
+    createNodeInstance('import-character-pack', 's-char-in', 40, 390, { label: 'キャラ版 取り込み' }),
+    createNodeInstance('import-world-pack', 's-world-in', 40, 630, { label: '世界観版 取り込み' }),
 
-    // 列02：面白さの仕掛け（x: 350）
-    createNodeInstance('pattern-opening', 's-open', 350, 20, { presetId: openP.id, params: { ...openP.params, ...(overrides.opening || {}) } }),
-    createNodeInstance('pattern-stress-arc', 's-stress', 350, 210, { presetId: stressP.id, params: { ...stressP.params, ...(overrides.stressArc || {}) } }),
-    createNodeInstance('pattern-twist-reversal', 's-twist', 350, 400, { presetId: twistP.id, params: { ...twistP.params, ...(overrides.twistReversal || {}) } }),
-    createNodeInstance('pattern-emotion-curve', 's-curve', 350, 590, { presetId: curveP.id, params: { ...curveP.params, ...(overrides.emotionCurve || {}) } }),
-    createNodeInstance('pattern-conflict', 's-conflict', 350, 780, { presetId: confP.id, params: { ...confP.params, ...(overrides.conflict || {}) } }),
-    createNodeInstance('pattern-promise-beyond', 's-beyond', 350, 970, { presetId: pbP.id, params: { ...pbP.params, ...(overrides.promiseBeyond || {}) } }),
-    createNodeInstance('pattern-subplot', 's-subplot', 350, 1160, { presetId: subplotP.id, params: { ...subplotP.params, ...(overrides.subplot || {}) } }),
+    // 列02：面白さの仕掛けを選ぶ（x: 350）
+    createNodeInstance('pattern-opening', 's-open', 350, 40, { presetId: openP.id, params: { ...openP.params, ...(overrides.opening || {}) } }),
+    createNodeInstance('pattern-stress-arc', 's-stress', 350, 260, { presetId: stressP.id, params: { ...stressP.params, ...(overrides.stressArc || {}) } }),
+    createNodeInstance('pattern-twist-reversal', 's-twist', 350, 480, { presetId: twistP.id, params: { ...twistP.params, ...(overrides.twistReversal || {}) } }),
+    createNodeInstance('pattern-emotion-curve', 's-curve', 350, 700, { presetId: curveP.id, params: { ...curveP.params, ...(overrides.emotionCurve || {}) } }),
+    createNodeInstance('pattern-conflict', 's-conflict', 350, 920, { presetId: confP.id, params: { ...confP.params, ...(overrides.conflict || {}) } }),
+    createNodeInstance('pattern-promise-beyond', 's-beyond', 350, 1140, { presetId: pbP.id, params: { ...pbP.params, ...(overrides.promiseBeyond || {}) } }),
+    createNodeInstance('pattern-subplot', 's-subplot', 350, 1360, { presetId: subplotP.id, params: { ...subplotP.params, ...(overrides.subplot || {}) } }),
 
-    // 列03：選考・因果骨格・構成・構成審査（x: 680）
-    createNodeInstance('scenario-contest', 's-contest', 680, 20),
-    createNodeInstance('story-spine', 's-spine', 680, 340),
-    createNodeInstance('story-blueprint', 's-blueprint', 680, 660),
-    createNodeInstance('blueprint-critic', 's-bp-critic', 680, 980),
+    // 列03：AIが作る設計図（x: 680）
+    createNodeInstance('scenario-contest', 's-contest', 680, 40),
+    createNodeInstance('story-spine', 's-spine', 680, 390),
+    createNodeInstance('story-blueprint', 's-blueprint', 680, 740),
+    createNodeInstance('blueprint-critic', 's-bp-critic', 680, 1090),
 
-    // 列04：執筆・最終診断（x: 1010）
-    createNodeInstance('scenario-draft', 's-draft', 1010, 120),
-    createNodeInstance('story-critic-feedback', 's-critic', 1010, 560),
+    // 列04：AIが仕上げる成果物（x: 1010）
+    createNodeInstance('scenario-draft', 's-draft', 1010, 160),
+    createNodeInstance('story-critic-feedback', 's-critic', 1010, 620),
   ];
 
   const edges = [

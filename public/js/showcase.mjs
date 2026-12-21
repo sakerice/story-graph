@@ -309,11 +309,11 @@ function renderReaderView(container, state, actions) {
 
     body.append(
       makeCard(
-        'STEP 01 · 因果の背骨',
-        '時系列・人物別の既知/未知・物理検算・引き算',
+        'STEP 01 · 因果設計・仕掛け結束',
+        '時系列・既知/未知・物理検算・引き算・仕掛け結束マップ',
         spineNode?.output?.trim()
           ? renderMarkdownSimple(spineNode.output)
-          : el('p', { text: 'まだ因果の背骨が出力されていません。ノードから生成できます。', style: 'color:var(--sg-muted);margin:0;' }),
+          : el('p', { text: 'まだ因果設計・仕掛け結束が出力されていません。ノードから生成できます。', style: 'color:var(--sg-muted);margin:0;' }),
         spineNode,
       ),
     );
@@ -334,7 +334,7 @@ function renderReaderView(container, state, actions) {
         ]),
       );
     }
-    body.append(makeCard('STEP 02 · 執筆前チェック', '場面構成と構成審査', plotBox, bpCriticNode || bpNode));
+    body.append(makeCard('STEP 02 · 執筆前チェック', 'プロット（場面構成・S1〜S4）とプロット審査', plotBox, bpCriticNode || bpNode));
 
     const criticDiag = parseDiagnosisVerdicts('story-critic-feedback', criticNode?.output || '');
     const criticBody = el('div', { style: 'display:grid;gap:12px;' });
@@ -372,8 +372,8 @@ function renderReaderView(container, state, actions) {
     );
     body.append(
       makeCard(
-        'STEP 03 · 汎用4軸の最終診断',
-        '完成本文の最終診断（因果骨格 vs 構成 vs 言葉の綴り方）',
+        'STEP 03 · 汎用5軸の最終診断',
+        '完成本文の最終診断（因果結束 vs プロット vs 本文表現）',
         criticBody,
         criticNode,
       ),
@@ -438,11 +438,23 @@ function renderReaderView(container, state, actions) {
   );
 }
 
+function appendTextWithBold(target, segment) {
+  const parts = String(segment).split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      target.append(el('strong', { text: part.slice(2, -2) }));
+    } else if (part) {
+      target.append(document.createTextNode(part));
+    }
+  }
+}
+
 function renderStoryWithXray(text, xrays, selectedId, onSelect) {
   const frag = document.createDocumentFragment();
   if (!xrays.length) return renderMarkdownSimple(text);
 
-  const lines = String(text).split('\n');
+  const [storyBody, memoBody] = String(text).split(/\n---+\n/);
+  const lines = storyBody.split('\n');
   for (const line of lines) {
     if (/^##\s+/.test(line)) {
       frag.append(el('h3', { text: stripLeadingEmoji(line.replace(/^##\s+/, '')) }));
@@ -461,7 +473,7 @@ function renderStoryWithXray(text, xrays, selectedId, onSelect) {
     let cursor = 0;
     for (const m of matches) {
       if (m.idx < cursor) continue;
-      if (m.idx > cursor) p.append(document.createTextNode(line.slice(cursor, m.idx)));
+      if (m.idx > cursor) appendTextWithBold(p, line.slice(cursor, m.idx));
       const meta = XRAY_TAGS[m.xr.tag] || XRAY_TAGS.opening;
       p.append(
         el('mark', {
@@ -474,8 +486,12 @@ function renderStoryWithXray(text, xrays, selectedId, onSelect) {
       );
       cursor = m.idx + m.len;
     }
-    if (cursor < line.length) p.append(document.createTextNode(line.slice(cursor)));
+    if (cursor < line.length) appendTextWithBold(p, line.slice(cursor));
     frag.append(p);
+  }
+  if (memoBody?.trim()) {
+    frag.append(el('hr', { class: 'sg-md-hr' }));
+    frag.append(renderMarkdownSimple(memoBody));
   }
   return frag;
 }

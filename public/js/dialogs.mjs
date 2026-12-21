@@ -23,9 +23,10 @@ export function initDialogs() {
   }
 }
 
-export function openModal(title, contentNode, wide = false) {
+export function openModal(title, contentNode, size = false) {
   const d = dialog();
-  d.classList.toggle('is-wide', wide);
+  d.classList.toggle('is-wide', size === true || size === 'wide');
+  d.classList.toggle('is-xlarge', size === 'xlarge');
   document.getElementById('sg-dialog-title').textContent = title;
   document.getElementById('sg-dialog-body').replaceChildren(contentNode);
   if (!d.open) d.showModal();
@@ -233,40 +234,115 @@ export function openNewProjectModal({ onCreateStarter, onCreateBlank, onImportJs
   openModal('新しい作品をつくる', wrap, true);
 }
 
-export function openAddNodeModal(boardKind, onAddNode) {
+export function openAddNodeModal(boardKind, onAddNode, existingTypes = []) {
   const defs = nodeTypesForBoard(boardKind);
-  const wrap = el('div', { style: 'display:grid;gap:12px;' });
+  const existingSet = new Set(existingTypes);
+  const groups = boardKind === 'scenario'
+    ? [
+        { id: 'pattern', label: '面白さの仕掛け（選ぶ）', mark: '★', tone: 'is-pattern', desc: '読者の期待・葛藤・反転を強くするルール部品' },
+        { id: 'generate', label: 'AIに作らせる工程（自動出力）', mark: '✦', tone: 'is-output', desc: '上流の材料を受け取って設計図や本文・診断を出力' },
+        { id: 'bridge', label: '他ボードから取り込む', mark: '⇄', tone: 'is-bridge', desc: 'キャラ版・世界観版・過去稿の成果物を接続' },
+        { id: 'input', label: 'あなたが入力する材料', mark: '✎', tone: 'is-input', desc: '企画・ジャンル・作品規模・共通の核' },
+      ]
+    : [
+        { id: 'input', label: 'あなたが入力する材料', mark: '✎', tone: 'is-input', desc: '原案・ベース設定を入力' },
+        { id: 'bridge', label: '他ボードから取り込む', mark: '⇄', tone: 'is-bridge', desc: '完成物語の照会を受け取る往復ノード' },
+        { id: 'generate', label: 'AIに作らせる資料・設定画（自動出力）', mark: '✦', tone: 'is-output', desc: 'テキスト資料・多面図・コンセプトアートを出力' },
+      ];
+
+  let activeCat = 'all';
+  const wrap = el('div', { style: 'display:grid;gap:14px;' });
+  const tabsRow = el('div', { class: 'node-picker-tabs', role: 'tablist' });
+  const listHost = el('div', { class: 'node-picker-groups' });
+
+  const renderTabs = () => {
+    tabsRow.replaceChildren();
+    const tabItems = [
+      { id: 'all', label: `すべて（${defs.length}）` },
+      ...groups
+        .map((g) => ({
+          id: g.id,
+          label: `${g.mark} ${g.label.replace(/（.*）/, '')}（${defs.filter((d) => d.category === g.id).length}）`,
+        }))
+        .filter((t) => defs.some((d) => d.category === t.id)),
+    ];
+    for (const t of tabItems) {
+      tabsRow.append(
+        el('button', {
+          type: 'button',
+          role: 'tab',
+          class: 'node-picker-tab',
+          'aria-selected': String(activeCat === t.id),
+          text: t.label,
+          onClick: () => {
+            activeCat = t.id;
+            renderTabs();
+            renderGroups();
+          },
+        }),
+      );
+    }
+  };
+
+  const renderGroups = () => {
+    listHost.replaceChildren();
+    for (const g of groups) {
+      if (activeCat !== 'all' && activeCat !== g.id) continue;
+      const items = defs.filter((d) => d.category === g.id);
+      if (!items.length) continue;
+
+      const sec = el('section', { class: 'node-picker-section' }, [
+        el('div', { class: 'node-picker-head' }, [
+          el('span', { class: `role-badge ${g.tone}`, text: `${g.mark} ${g.label}` }),
+          el('small', { text: g.desc }),
+        ]),
+      ]);
+      const grid = el('div', { class: 'dlg-grid' });
+      for (const def of items) {
+        const placed = existingSet.has(def.type);
+        grid.append(
+          el(
+            'button',
+            {
+              type: 'button',
+              class: `preset-pick-card node-picker-card${placed ? ' is-placed' : ''}`,
+              onClick: () => {
+                onAddNode(def.type);
+                closeModal();
+              },
+            },
+            [
+              el('div', { class: 'node-picker-card-top' }, [
+                el('strong', {}, [
+                  iconSvg(nodeIconName(def.type), 15),
+                  def.label,
+                ]),
+                placed ? el('span', { class: 'placed-badge', text: '配置済み' }) : null,
+              ]),
+              def.effectTag
+                ? el('span', { class: 'node-effect-tag', text: `効果：${def.effectTag}` })
+                : null,
+              el('span', { class: 'node-picker-desc', text: def.desc }),
+            ],
+          ),
+        );
+      }
+      sec.append(grid);
+      listHost.append(sec);
+    }
+  };
+
+  renderTabs();
+  renderGroups();
   wrap.append(
     el('p', {
-      text: 'キャンバスに追加するノードを選択してください。出力ポートから入力ポートへドラッグして接続できます。',
+      text: '役割ごとに整理してあります。効果タグを見て選び、出力ポート（右）から入力ポート（左）へドラッグして接続してください。',
       style: 'margin:0;color:var(--sg-muted);font-size:13px;',
     }),
+    tabsRow,
+    listHost,
   );
-  const grid = el('div', { class: 'dlg-grid' });
-  for (const def of defs) {
-    grid.append(
-      el(
-        'button',
-        {
-          type: 'button',
-          class: 'preset-pick-card',
-          onClick: () => {
-            onAddNode(def.type);
-            closeModal();
-          },
-        },
-        [
-          el('strong', { style: 'font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px;' }, [
-            iconSvg(nodeIconName(def.type), 15),
-            def.label,
-          ]),
-          el('span', { text: def.desc, style: 'font-size:12px;color:var(--sg-muted);' }),
-        ],
-      ),
-    );
-  }
-  wrap.append(grid);
-  openModal('ノードを追加', wrap, true);
+  openModal('ノードを追加', wrap, 'wide');
 }
 
 export function openPromptPreviewModal(title, promptText, onApplyManual) {

@@ -1,6 +1,7 @@
 // StoryGraph アプリケーション統括コントローラー
 import { api, el } from './api.mjs';
 import { initDialogs, openProviderModal, openNewProjectModal, openAddNodeModal } from './dialogs.mjs';
+import { openRichOutputModal } from './rich-viewer.mjs';
 import { setByokKey, clearByokKeys } from './browser-runner.mjs';
 import { renderPlayground } from './showcase.mjs';
 import { renderStudio } from './canvas.mjs';
@@ -253,8 +254,8 @@ const actions = {
   },
 
   openAddNode() {
+    const board = state.activeProject.boards[state.activeBoard];
     openAddNodeModal(state.activeBoard, (type) => {
-      const board = state.activeProject.boards[state.activeBoard];
       const count = board.nodes.length;
       const node = createNodeInstance(
         type,
@@ -267,7 +268,11 @@ const actions = {
       markDirty();
       toast(`「${node.label}」を追加しました`);
       rerender();
-    });
+    }, board.nodes.map((n) => n.type));
+  },
+
+  openRichOutput(node) {
+    openRichOutputModal(node, state.activeProject, actions);
   },
 
   deleteNode(boardKind, nodeId) {
@@ -324,10 +329,10 @@ const actions = {
       state.activeProject = res.project;
       state.selectedNodeId = sourceNodeId;
       const label = res.revision?.targetKind === 'spine'
-        ? '因果の背骨から根本再構築して再評価しました'
+        ? '因果設計・仕掛け結束から根本再構築して再評価しました'
         : res.revision?.targetKind === 'blueprint'
-          ? '構成から改修して再評価しました'
-          : '言葉の綴り方だけ改修して再評価しました';
+          ? 'プロットから改修して再評価しました'
+          : '本文の表現だけ改修して再評価しました';
       toast(`${label}（${res.executed?.length || 0}件更新）`);
     } catch (err) {
       toast(err.message, true);

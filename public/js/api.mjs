@@ -153,26 +153,87 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+function parseTableCells(line) {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
+}
+
+function isTableSeparator(line) {
+  return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(line.trim());
+}
+
 export function renderMarkdownSimple(text = '') {
   const frag = document.createDocumentFragment();
   const lines = String(text).split('\n');
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
+
+    // Markdown テーブル（| 列1 | 列2 |）を本格的な <table> として描画
+    if (
+      line.trim().startsWith('|') &&
+      i + 1 < lines.length &&
+      isTableSeparator(lines[i + 1])
+    ) {
+      const headers = parseTableCells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseTableCells(lines[i]));
+        i++;
+      }
+      const tableWrap = el('div', { class: 'sg-table-wrap' });
+      const table = el('table', { class: 'sg-md-table' });
+      const thead = el('thead');
+      const hr = el('tr');
+      for (const h of headers) {
+        const th = el('th');
+        appendInlineBold(th, h);
+        hr.append(th);
+      }
+      thead.append(hr);
+      const tbody = el('tbody');
+      for (const row of rows) {
+        const tr = el('tr');
+        for (let c = 0; c < headers.length; c++) {
+          const td = el('td');
+          appendInlineBold(td, row[c] || '');
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      tableWrap.append(table);
+      frag.append(tableWrap);
+      continue;
+    }
+
     if (/^###\s+/.test(line)) {
-      frag.append(el('h4', { text: line.replace(/^###\s+/, ''), style: 'margin:10px 0 4px;font-size:13.5px;font-weight:900;' }));
+      frag.append(el('h4', { text: line.replace(/^###\s+/, ''), class: 'sg-md-h4' }));
     } else if (/^##\s+/.test(line)) {
-      frag.append(el('h3', { text: line.replace(/^##\s+/, ''), style: 'margin:12px 0 6px;font-size:15px;font-weight:900;' }));
+      frag.append(el('h3', { text: line.replace(/^##\s+/, ''), class: 'sg-md-h3' }));
     } else if (/^#\s+/.test(line)) {
-      frag.append(el('h3', { text: line.replace(/^#\s+/, ''), style: 'margin:12px 0 6px;font-size:16px;font-weight:900;' }));
+      frag.append(el('h3', { text: line.replace(/^#\s+/, ''), class: 'sg-md-h2' }));
     } else if (/^---+$/.test(line.trim())) {
-      frag.append(el('hr', { style: 'border:0;border-top:2px dashed var(--sg-line);margin:10px 0;' }));
+      frag.append(el('hr', { class: 'sg-md-hr' }));
+    } else if (/^>\s*/.test(line)) {
+      const bq = el('blockquote', { class: 'sg-md-quote' });
+      appendInlineBold(bq, line.replace(/^>\s*/, ''));
+      frag.append(bq);
     } else if (/^[-*]\s+/.test(line)) {
-      const p = el('div', { style: 'padding-inline-start:12px;text-indent:-10px;margin-block:2px;' });
+      const p = el('div', { class: 'sg-md-li' });
       appendInlineBold(p, '• ' + line.replace(/^[-*]\s+/, ''));
       frag.append(p);
+    } else if (/^\d+\.\s+/.test(line)) {
+      const p = el('div', { class: 'sg-md-li is-ordered' });
+      appendInlineBold(p, line.trim());
+      frag.append(p);
     } else if (line.trim()) {
-      const p = el('p', { style: 'margin:0 0 8px;' });
+      const p = el('p', { class: 'sg-md-p' });
       appendInlineBold(p, line);
       frag.append(p);
     }

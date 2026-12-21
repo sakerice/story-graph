@@ -19,17 +19,20 @@ export function renderInspector(container, state, actions) {
   const isGenerator = def.medium === 'text' || def.medium === 'image';
 
   const inspRole = def.category === 'input'
-    ? { cls: 'is-input', label: '入力ノード（設定・材料を編集）' }
+    ? { cls: 'is-input', label: '✎ あなたが入力・編集する欄', sub: 'ここに書いた内容が下流のAI出力に反映されます' }
     : def.category === 'bridge'
-      ? { cls: 'is-bridge', label: '他ボード入力（版を受け取る）' }
+      ? { cls: 'is-bridge', label: '⇄ 他ボードから取込', sub: '別ボードで保存した版をここへ接続します' }
       : def.category === 'pattern'
-        ? { cls: 'is-pattern', label: '仕掛けノード（面白さのルール）' }
+        ? { cls: 'is-pattern', label: '★ 面白さのルールを選ぶ欄', sub: 'プリセット切替や調整で下流の展開が変わります' }
         : def.medium === 'image'
-          ? { cls: 'is-image-output', label: '画像出力ノード（設定画・アートを生成）' }
-          : { cls: 'is-output', label: '出力ノード（テキストを生成・評価）' };
+          ? { cls: 'is-image-output', label: '✦ AIが自動生成する画像出力', sub: '読み取り専用（手元の画像をドロップで差替可）' }
+          : { cls: 'is-output', label: '✦ AIが自動生成する出力（読み取り専用）', sub: 'あなたが直接書く欄ではありません。「実行」で更新されます' };
 
   const head = el('div', { class: 'inspector-head' }, [
-    el('span', { class: `role-badge ${inspRole.cls}`, style: 'justify-self:start;margin-bottom:4px;', text: inspRole.label }),
+    el('div', { class: `insp-role-banner ${inspRole.cls}` }, [
+      el('strong', { text: inspRole.label }),
+      el('span', { text: inspRole.sub }),
+    ]),
     el('h2', {}, [
       el('span', { style: `display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:${def.color}18;color:${def.color};` }, [
         iconSvg(nodeIconName(node.type), 14),
@@ -135,7 +138,21 @@ export function renderInspector(container, state, actions) {
   };
 
   const makeOutputSection = () => {
-    const outSec = el('section', { class: 'insp-section' }, [el('h3', { text: '生成結果' })]);
+    const outSec = el('section', { class: 'insp-section ai-output-sheet' }, [
+      el('div', { class: 'ai-output-head' }, [
+        el('div', {}, [
+          el('h3', { text: 'AI出力（自動生成・編集不要）' }),
+          node.origin ? el('small', { text: `生成元：${node.origin}` }) : null,
+        ]),
+        def.medium === 'text' && node.output?.trim() && actions.openRichOutput
+          ? el('button', {
+              type: 'button',
+              class: 'btn btn-sm btn-dark',
+              onClick: () => actions.openRichOutput(node),
+            }, [iconSvg('eye', 13), '大きく開いて確認 ↗'])
+          : null,
+      ]),
+    ]);
     if (def.medium === 'image') {
       const fileInput = el('input', {
         type: 'file',
@@ -355,11 +372,31 @@ export function renderInspector(container, state, actions) {
     return outSec;
   };
 
+  // 入力・仕掛け・取込ノードは「この入力が効く先 →」を表示
+  if (!isGenerator) {
+    const outEdges = board.edges.filter((e) => e.fromNode === node.id);
+    const targets = [...new Map(outEdges.map((e) => [e.toNode, board.nodes.find((n) => n.id === e.toNode)])).values()].filter(Boolean);
+    if (targets.length) {
+      const chipsWrap = el('div', { class: 'insp-downstream' });
+      for (const t of targets) {
+        chipsWrap.append(
+          el('button', {
+            type: 'button',
+            class: 'insp-downstream-chip',
+            text: `→ ${t.label}`,
+            onClick: () => actions.selectNode(t.id),
+          }),
+        );
+      }
+      body.append(el('section', { class: 'insp-section' }, [el('h3', { text: 'この入力が効く先' }), chipsWrap]));
+    }
+  }
+
   // 生成ノードで要更新のときだけ、最上部に再生成アクションを置く
   if (isGenerator && node.stale) {
     body.append(makeRunControls(true));
   }
-  // 生成ノードはまず結果を見せる（完成作品から見に来た人の視線順）
+  // 生成ノードはまず結果を見せる（入力欄と出力欄を完全に分離）
   if (isGenerator) {
     body.append(makeOutputSection());
   }
@@ -391,8 +428,11 @@ export function renderInspector(container, state, actions) {
     body.append(el('section', { class: 'insp-section' }, [el('h3', { text: 'プリセット' }), chips]));
   }
 
-  // パラメータ設定
-  const form = el('section', { class: 'insp-section' }, [el('h3', { text: isGenerator ? '設定' : 'パラメータ' })]);
+  // パラメータ設定（AI出力ノードでは任意オプションとして折りたたみ、入力欄との混同を防ぐ）
+  const form = isGenerator
+    ? el('details', { class: 'insp-details' }, [el('summary', { text: '生成オプション（任意・必要なときだけ調整）' })])
+    : el('section', { class: 'insp-section' }, [el('h3', { text: 'あなたの入力パラメータ' })]);
+  const formFieldsHost = el('div', { style: 'display:grid;gap:10px;' });
   const touchParam = (key, value) => {
     node.params = node.params || {};
     node.params[key] = value;
@@ -496,8 +536,9 @@ export function renderInspector(container, state, actions) {
       });
       group.append(sel);
     }
-    form.append(group);
+    formFieldsHost.append(group);
   }
+  form.append(formFieldsHost);
   body.append(form);
 
   // 通常時の実行ボタン（結果・設定を確認した下段に配置）

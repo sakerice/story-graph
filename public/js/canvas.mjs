@@ -86,28 +86,35 @@ export function renderStudio(container, state, actions) {
   wiresSvg.setAttribute('class', 'canvas-wires');
   const nodesLayer = el('div', { class: 'canvas-nodes' });
 
-  // 左→右の視線ガイド（ボード別・ズーム同期・操作不可）
-  const flowGuides = {
+  // フルハイト色分けスイムレーン背景（左：あなたの入力 → 右：AI自動出力）
+  const swimlanes = {
     scenario: [
-      { x: 40, text: '01 入力・設定' },
-      { x: 350, text: '02 面白さの仕掛け' },
-      { x: 680, text: '03 選考・因果骨格・構成審査' },
-      { x: 1010, text: '04 執筆・最終診断' },
+      { x: 20, w: 288, h: 1620, cls: 'is-input', step: 'STEP 1', text: 'あなたが入力する材料' },
+      { x: 330, w: 288, h: 1620, cls: 'is-pattern', step: 'STEP 2', text: '面白さの仕掛け（選ぶ）' },
+      { x: 660, w: 288, h: 1620, cls: 'is-ai-plan', step: 'STEP 3', text: 'AIが作る設計図（自動出力）' },
+      { x: 990, w: 288, h: 1620, cls: 'is-ai-final', step: 'STEP 4', text: 'AIが仕上げる成果物（自動出力）' },
     ],
     character: [
-      { x: 40, text: '01 原案・照会' },
-      { x: 360, text: '02 人物設定' },
-      { x: 690, text: '03 設定画（多面図・表情・衣装）' },
+      { x: 20, w: 288, h: 820, cls: 'is-input', step: 'STEP 1', text: 'あなたが入力・取込' },
+      { x: 340, w: 948, h: 820, cls: 'is-ai-plan', step: 'STEP 2', text: 'AIが自動生成（人物資料・設定画）' },
     ],
     world: [
-      { x: 40, text: '01 世界の骨格・照会' },
-      { x: 350, text: '02 世俗文化・言語' },
-      { x: 680, text: '03 氷山フィルタ・地域画' },
-      { x: 1000, text: '04 場面アート' },
+      { x: 20, w: 288, h: 820, cls: 'is-input', step: 'STEP 1', text: 'あなたが入力・取込' },
+      { x: 330, w: 948, h: 820, cls: 'is-ai-plan', step: 'STEP 2', text: 'AIが自動生成（文化・氷山フィルタ・環境画）' },
     ],
   };
-  for (const g of flowGuides[boardKind] || []) {
-    plane.append(el('div', { class: 'canvas-col-guide', style: `left:${g.x}px;`, text: g.text }));
+  for (const lane of swimlanes[boardKind] || []) {
+    plane.append(
+      el('div', {
+        class: `canvas-zone ${lane.cls}`,
+        style: `left:${lane.x}px;top:-26px;width:${lane.w}px;height:${lane.h}px;`,
+      }, [
+        el('div', { class: 'canvas-zone-head' }, [
+          el('span', { class: 'canvas-zone-step', text: lane.step }),
+          el('strong', { text: lane.text }),
+        ]),
+      ]),
+    );
   }
 
   plane.append(wiresSvg, nodesLayer);
@@ -148,12 +155,12 @@ export function renderStudio(container, state, actions) {
   wrap.append(hud);
 
   const legend = el('div', { class: 'canvas-legend', 'aria-label': 'ノードの役割凡例' }, [
-    el('span', { class: 'role-badge is-input', text: '入力（左ライン）' }),
+    el('span', { class: 'role-badge is-input', text: '✎ あなたの入力' }),
     el('span', { class: 'legend-sep', text: '→' }),
-    el('span', { class: 'role-badge is-pattern', text: '仕掛け' }),
+    el('span', { class: 'role-badge is-pattern', text: '★ 仕掛けの設定' }),
     el('span', { class: 'legend-sep', text: '→' }),
-    el('span', { class: 'role-badge is-output', text: '出力（右ライン）' }),
-    el('span', { class: 'role-badge is-image-output', text: '画像出力' }),
+    el('span', { class: 'role-badge is-output', text: '✦ AI自動出力' }),
+    el('span', { class: 'role-badge is-image-output', text: '✦ AI画像出力' }),
   ]);
   wrap.append(legend);
 
@@ -245,17 +252,18 @@ export function renderStudio(container, state, actions) {
           : 'output';
     const isImageOut = role === 'output' && def.medium === 'image';
     const isFinalOut = node.type === 'scenario-draft' || isImageOut;
-    const roleLabel = role === 'input'
-      ? '入力'
+    const isRichOutput = ['story-spine', 'story-blueprint', 'blueprint-critic', 'scenario-draft', 'story-critic-feedback'].includes(node.type);
+    const roleStripText = role === 'input'
+      ? '✎ あなたの入力'
       : role === 'bridge'
-        ? '他ボード入力'
+        ? '⇄ 他ボードから取込'
         : role === 'pattern'
-          ? '仕掛け'
+          ? '★ 仕掛けの設定'
           : isImageOut
-            ? '画像出力'
+            ? '✦ AI画像出力'
             : node.type === 'scenario-draft'
-              ? '最終出力'
-              : 'テキスト出力';
+              ? '✦ AI最終出力'
+              : '✦ AI自動出力';
     const roleClass = isImageOut ? 'is-image-output' : `is-${role}`;
 
     const card = el('article', {
@@ -269,6 +277,15 @@ export function renderStudio(container, state, actions) {
         actions.selectNode(node.id);
       },
     });
+
+    const rolebar = el('div', { class: `sg-node-rolebar ${roleClass}${isFinalOut && !isImageOut ? ' is-final' : ''}` }, [
+      el('span', { text: roleStripText }),
+      node.stale
+        ? el('span', { class: 'rolebar-state is-stale', text: '要更新' })
+        : (role === 'output' && ((def.medium === 'image' && node.image) || (def.medium === 'text' && node.output?.trim())))
+          ? el('span', { class: 'rolebar-state is-done', text: '出力済' })
+          : null,
+    ]);
 
     const head = el('div', { class: 'sg-node-head' }, [
       el('span', {
@@ -311,11 +328,10 @@ export function renderStudio(container, state, actions) {
     const nodeBody = el('div', { class: 'sg-node-body' });
 
     const stateRow = el('div', { class: 'sg-node-state' });
-    stateRow.append(el('span', { class: `role-badge ${roleClass}`, text: roleLabel }));
     if (isRunning) stateRow.append(el('span', { class: 'status-badge status-stale', text: '生成中' }));
-    else if (node.stale) stateRow.append(el('span', { class: 'status-badge status-stale', text: '要更新' }));
+    else if (node.stale) stateRow.append(el('span', { class: 'status-badge status-stale', text: '上流変更あり・要更新' }));
     else if (def.medium === 'pattern' || def.medium === 'data') {
-      // 役割バッジのみで明確（従来の「入力」と「完了」の緑バッジ混同を解消）
+      // 上部の役割帯で明示済み
     } else if (def.medium === 'ref') {
       const ed = project.editions.find((e) => e.id === node.params?.editionId);
       stateRow.append(el('span', { class: `status-badge ${ed ? 'status-ready' : 'status-empty'}`, text: ed ? `v${ed.number} 接続済` : '未選択' }));
@@ -330,13 +346,11 @@ export function renderStudio(container, state, actions) {
             }),
           );
         }
-      } else {
-        stateRow.append(el('span', { class: 'status-badge status-ready', text: '完了' }));
       }
     } else {
       stateRow.append(el('span', { class: 'status-badge status-empty', text: '未生成' }));
     }
-    nodeBody.append(stateRow);
+    if (stateRow.childNodes.length) nodeBody.append(stateRow);
 
     if (def.medium === 'image' && node.image) {
       nodeBody.append(el('img', { class: 'sg-node-thumb', src: node.image, alt: node.label }));
@@ -345,6 +359,20 @@ export function renderStudio(container, state, actions) {
     } else if (def.medium === 'pattern') {
       const summary = node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.curveShape || node.params.dilemmaA || node.params.beyondPattern || node.params.whyCantJustAsk || node.params.pacingCurve || '';
       if (summary) nodeBody.append(el('div', { class: 'sg-node-snippet', text: summary }));
+    }
+
+    if (isRichOutput && node.output?.trim() && actions.openRichOutput) {
+      nodeBody.append(
+        el('button', {
+          type: 'button',
+          class: 'sg-node-expand-btn',
+          onClick: (ev) => {
+            ev.stopPropagation();
+            actions.selectNode(node.id);
+            actions.openRichOutput(node);
+          },
+        }, [iconSvg('eye', 12), '大きく見る ↗']),
+      );
     }
 
     const portsRow = el('div', { class: 'sg-node-ports' });
@@ -440,7 +468,7 @@ export function renderStudio(container, state, actions) {
 
     portsRow.append(inCol, outCol);
     nodeBody.append(portsRow);
-    card.append(head, nodeBody);
+    card.append(rolebar, head, nodeBody);
     nodesLayer.append(card);
   }
 

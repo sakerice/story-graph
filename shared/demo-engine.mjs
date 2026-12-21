@@ -128,6 +128,14 @@ export async function demoGenerate(compiled) {
           '',
           '### ④ 引き算の設計（描かない・削る要素）',
           '- 作品規模に対して過剰なサブキャラ・説明セリフ・第2の事件は入れず、1つの因果線と反転へ焦点を絞る。',
+          '',
+          '### ⑤ 仕掛け結束マップ（感情の核・共通モチーフ）',
+          `- 核・共通モチーフ: **${seed.coreAnchor || twist.anchorObject || beyond.foreshadowItem || '物語全体を貫くひとつの具体物'}**`,
+          `- 世界観の抑圧 → ${stressArc.structuralWall || seed.settingSummary || '主人公が息苦しさを感じる環境・制度'}`,
+          `- 主人公の傷と反動 → ${opening.personalStake || conflict.dilemmaA || '過去の喪失や思い込みから生まれる譲れないルール'}`,
+          `- 葛藤・自力の限界 → ${conflict.dilemmaB || '規則や自分のやり方だけでは大切な相手を救えない瞬間'}`,
+          `- 反転による期待達成 → ${twist.hiddenTruth || '嫌っていた・避けていた痕跡が本当の救いだったと判明'}`,
+          `- 期待超えの解放 → ${beyond.reframedMeaning || stressArc.release || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
           nodeParams.extraNote ? `\n> 根本再構築メモ反映: ${nodeParams.extraNote}` : '',
         ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
@@ -289,8 +297,8 @@ export async function demoGenerate(compiled) {
           : '因果・構成・表現の3段階とも合格です。';
 
     const out = [
-      `## 最終診断（3段階切り分け＋汎用4軸）｜${title}`,
-      `*重点チェック: ${nodeParams.focus || '3段階切り分け＋汎用4軸（標準）'} ／ 作品レベル: ${bpAudit.tier.workLevel}*`,
+      `## 最終診断（3段階切り分け＋汎用5軸）｜${title}`,
+      `*重点チェック: ${nodeParams.focus || '3段階切り分け＋汎用5軸（標準）'} ／ 作品レベル: ${bpAudit.tier.workLevel}*`,
       '',
       `### ① 3段階の原因切り分け診断`,
       `- **因果の背骨段階**: **${spineStatus}** — ${!upstreamSpine ? '接続すると時系列・既知/未知・物理検算も自動検証されます。' : spineAudit.ok ? '時系列・人物の既知/未知・物理検算・引き算が整合しています。' : spineAudit.warnings.join(' / ')}`,
@@ -298,9 +306,10 @@ export async function demoGenerate(compiled) {
       `- **言葉・表現（執筆）段階**: **${proseStatus}** — ${proseWarnings.length ? proseWarnings.join(' / ') : '自然な語り口でメタ表現の漏洩もありません。'}`,
       `- **直し先の判定**: ${nextAction}`,
       '',
-      `### ② 汎用4軸チェック`,
+      `### ② 汎用5軸チェック`,
       `- **整合（因果・既知・物理）**: ${spineAudit.ok ? '合格' : '要再構築'}`,
       `- **動機（必然性）**: ${bpAudit.ok ? '合格' : '要補強'}`,
+      `- **結束（核・期待の誘導）**: ${spineAudit.warnings.some((w) => w.includes('仕掛け結束')) ? '要結束' : '合格'}`,
       `- **バランス（引き算）**: ${bpAudit.warnings.some((w) => w.includes('バランス過多')) ? '要整理' : '合格'}`,
       `- **表現（語感・具体性）**: ${proseWarnings.length ? '要調整' : '合格'}${curveIssues.length ? `（感情曲線注記: ${curveIssues.join(' / ')}）` : ''}`,
       '',

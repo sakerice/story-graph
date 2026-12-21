@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createStoryGraphServer } from '../server/index.mjs';
+
+test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
+  const server = createStoryGraphServer({ dataDir });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    const listRes = await fetch(`${base}/api/projects`);
+    assert.equal(listRes.status, 200);
+    const list = await listRes.json();
+    assert.equal(list.projects.length, 3);
+    assert.ok(list.projects.some((p) => p.title === '午前四時のパン焼き窯' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '軌道エレベーターの最終点検' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === 'あかい長ぐつと水たまり' && p.xrayCount >= 4));
+
+    const createRes = await fetch(`${base}/api/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'starter', presetIndex: 0 }),
+    });
+    assert.equal(createRes.status, 201);
+    const { project } = await createRes.json();
+
+    const runRes = await fetch(`${base}/api/projects/${project.id}/run-board`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ boardKind: 'scenario', provider: 'demo' }),
+    });
+    assert.equal(runRes.status, 200);
+    const runData = await runRes.json();
+    assert.ok(runData.executed.length >= 4);
+
+    // 3段階改修API（spine）
+    const revSpineRes = await fetch(`${base}/api/projects/${project.id}/apply-revision`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceNodeId: 's-critic', targetKind: 'spine', autoRun: true, provider: 'demo' }),
+    });
+    assert.equal(revSpineRes.status, 200);
+    const revSpineData = await revSpineRes.json();
+    assert.equal(revSpineData.revision.targetKind, 'spine');
+    assert.ok(revSpineData.executed.length >= 4);
+
+    // 静的配信（分割モジュール・共有 demo-engine・新作アート）
+    for (const path of [
+      '/',
+      '/css/tokens.css',
+      '/shared/story-patterns.mjs',
+      '/shared/patterns/catalog.mjs',
+      '/shared/patterns/audit.mjs',
+      '/shared/nodes/registry.mjs',
+      '/shared/showcases/dawn-bakery.mjs',
+      '/shared/demo-engine.mjs',
+      '/art/bakery/scene-art.jpg',
+      '/art/bakery/turnaround.jpg',
+    ]) {
+      const r = await fetch(base + path);
+      assert.equal(r.status, 200, `静的配信失敗: ${path}`);
+    }
+  } finally {
+    await new Promise((r) => server.close(r));
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,307 @@
+// ネイティブ <dialog closedby="any"> 管理（Safari 用ライトディスミス・フォールバック付き）
+import { el } from './api.mjs';
+import { iconSvg, nodeIconName, providerIconName, stripLeadingEmoji } from './icons.mjs';
+import { SEED_PRESETS, nodeTypesForBoard } from '/shared/node-registry.mjs';
+
+const dialog = () => document.getElementById('sg-dialog');
+const lightbox = () => document.getElementById('sg-lightbox');
+
+export function initDialogs() {
+  document.getElementById('sg-dialog-close').onclick = () => dialog().close();
+  document.getElementById('sg-lightbox-close').onclick = () => lightbox().close();
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      const outside = (e) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      d.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      d.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) d.close(); });
+    }
+  }
+}
+
+export function openModal(title, contentNode, wide = false) {
+  const d = dialog();
+  d.classList.toggle('is-wide', wide);
+  document.getElementById('sg-dialog-title').textContent = title;
+  document.getElementById('sg-dialog-body').replaceChildren(contentNode);
+  if (!d.open) d.showModal();
+}
+
+export function closeModal() {
+  const d = dialog();
+  if (d.open) d.close();
+}
+
+export function openLightbox(src, title = '設定画プレビュー', caption = '') {
+  const lb = lightbox();
+  const img = document.getElementById('sg-lightbox-img');
+  img.src = src;
+  img.alt = title;
+  document.getElementById('sg-lightbox-title').textContent = title;
+  document.getElementById('sg-lightbox-caption').textContent = caption;
+  if (!lb.open) lb.showModal();
+}
+
+export function openProviderModal(status, currentId, onSelect, byokHandlers = {}) {
+  const isStatic = status?.mode === 'static';
+  const wrap = el('div', { style: 'display:grid;gap:14px;' });
+  wrap.append(
+    el('p', {
+      style: 'margin:0;color:var(--sg-muted);font-size:13px;line-height:1.6;',
+      text: isStatic
+        ? 'ブラウザ完結モードで動作しています（作品データはこのブラウザ内の IndexedDB に保存されます）。標準の「デモ即生成」は無料・登録不要です。AI生成を使う場合は、ご自身の API キーをこのブラウザだけに保存して直接呼び出せます。'
+        : '開発中は課金を避けるため「デモ即生成」またはローカル CLI（通常のサブスク枠）を利用できます。有償APIは環境変数 STORYGRAPH_ENABLE_PAID_API=1 がない限り安全ロックされます。',
+    }),
+  );
+
+  const grid = el('div', { class: 'dlg-grid' });
+  for (const p of status?.providers || []) {
+    const isSelected = p.id === currentId;
+    grid.append(
+      el(
+        'button',
+        {
+          type: 'button',
+          class: `provider-card${isSelected ? ' is-selected' : ''}`,
+          disabled: !p.available,
+          onClick: () => {
+            onSelect(p.id);
+            closeModal();
+          },
+        },
+        [
+          el('span', { class: 'p-ico' }, [iconSvg(providerIconName(p.id), 18)]),
+          el('div', {}, [
+            el('strong', { text: `${p.label}${isSelected ? '（選択中）' : ''}` }),
+            el('span', { text: p.note }),
+          ]),
+        ],
+      ),
+    );
+  }
+  wrap.append(grid);
+
+  if (isStatic && byokHandlers.onSaveByokKey) {
+    const keySection = el('div', {
+      style: 'border-top:1px solid var(--sg-line);padding-top:14px;display:grid;gap:10px;',
+    }, [
+      el('div', {}, [
+        el('h3', { text: 'ご自身のAPIキー設定（BYOK・任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
+        el('p', {
+          text: '入力したキーはこのブラウザの localStorage のみに保存され、StoryGraph のサーバーへは送信されません。',
+          style: 'margin:0;font-size:12px;color:var(--sg-muted);',
+        }),
+      ]),
+    ]);
+
+    const defs = [
+      { id: 'gemini', label: 'Gemini API キー', placeholder: 'AIza...' },
+      { id: 'openai', label: 'OpenAI API キー', placeholder: 'sk-...' },
+      { id: 'anthropic', label: 'Claude API キー', placeholder: 'sk-ant-...' },
+    ];
+    for (const d of defs) {
+      const inp = el('input', {
+        type: 'password',
+        autocomplete: 'off',
+        placeholder: d.placeholder,
+        style: 'flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--sg-line-strong);border-radius:10px;font-size:12.5px;',
+      });
+      const hasSaved = Boolean(status.providers?.find((p) => p.id === d.id)?.hasKey);
+      keySection.append(
+        el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;' }, [
+          el('span', { text: d.label, style: 'min-width:128px;font-size:12.5px;font-weight:700;' }),
+          inp,
+          el('button', {
+            type: 'button',
+            class: 'btn btn-sm',
+            text: hasSaved ? '上書き保存' : '保存',
+            onClick: async () => {
+              if (!inp.value.trim()) return;
+              await byokHandlers.onSaveByokKey(d.id, inp.value.trim());
+            },
+          }),
+        ]),
+      );
+    }
+
+    if (byokHandlers.onClearByokKeys) {
+      keySection.append(
+        el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;' }, [
+          el('small', {
+            text: 'ヒント：無料チャットを使う場合は、各ノードの「プロンプトを確認」からコピーし、回答をそのまま貼り付けられます。',
+            style: 'color:var(--sg-muted);font-size:11.5px;',
+          }),
+          el('button', {
+            type: 'button',
+            class: 'text-link is-danger',
+            style: 'font-size:12px;',
+            text: '保存したキーを削除',
+            onClick: () => byokHandlers.onClearByokKeys(),
+          }),
+        ]),
+      );
+    }
+    wrap.append(keySection);
+  }
+
+  openModal('AIプロバイダ設定', wrap, true);
+}
+
+export function openNewProjectModal({ onCreateStarter, onCreateBlank, onImportJson }) {
+  const wrap = el('div', { style: 'display:grid;gap:18px;' });
+  wrap.append(
+    el('div', {}, [
+      el('h3', { text: '01 クイックスタート（プリセット済み）', style: 'margin:0 0 6px;font-size:14.5px;font-weight:800;' }),
+      el('p', { text: '面白さパターンと設定がすでにつながった状態で始まります。選んですぐ試せます。', style: 'margin:0;font-size:12.5px;color:var(--sg-muted);' }),
+    ]),
+  );
+
+  const grid = el('div', { class: 'dlg-grid' });
+  SEED_PRESETS.scenario.slice(0, 3).forEach((preset, idx) => {
+    grid.append(
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'preset-pick-card',
+          onClick: () => {
+            onCreateStarter(idx);
+            closeModal();
+          },
+        },
+        [
+          el('strong', { text: stripLeadingEmoji(preset.label), style: 'font-size:14.5px;font-weight:800;' }),
+          el('span', { text: `${preset.params.genre} · ${preset.params.medium}`, style: 'font-size:11.5px;color:var(--sg-blue-text);font-weight:700;' }),
+          el('span', { text: preset.params.logline, style: 'font-size:12px;color:var(--sg-muted);line-height:1.5;' }),
+        ],
+      ),
+    );
+  });
+  wrap.append(grid);
+
+  const titleInput = el('input', {
+    type: 'text',
+    placeholder: '例：放課後の約束',
+    style: 'padding:9px 12px;border:1px solid var(--sg-line-strong);border-radius:10px;flex:1;',
+  });
+
+  wrap.append(
+    el('div', { style: 'border-top:1px solid var(--sg-line);padding-top:16px;display:grid;gap:10px;' }, [
+      el('h3', { text: '02 まっさらから組む（自由配線）', style: 'margin:0;font-size:14.5px;font-weight:800;' }),
+      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+        titleInput,
+        el('button', {
+          type: 'button',
+          class: 'btn btn-dark',
+          text: '新規作成',
+          onClick: () => {
+            onCreateBlank(titleInput.value);
+            closeModal();
+          },
+        }),
+      ]),
+    ]),
+  );
+
+  const fileInput = el('input', {
+    type: 'file',
+    accept: '.json,application/json',
+    style: 'display:none;',
+    onChange: async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const text = await f.text();
+      onImportJson(JSON.parse(text));
+      closeModal();
+    },
+  });
+
+  wrap.append(
+    el('div', { style: 'border-top:1px solid var(--sg-line);padding-top:14px;display:flex;gap:8px;align-items:center;' }, [
+      fileInput,
+      el('button', { type: 'button', class: 'btn btn-sm', onClick: () => fileInput.click() }, [
+        iconSvg('folder', 14),
+        '作品JSONを読み込む',
+      ]),
+    ]),
+  );
+
+  openModal('新しい作品をつくる', wrap, true);
+}
+
+export function openAddNodeModal(boardKind, onAddNode) {
+  const defs = nodeTypesForBoard(boardKind);
+  const wrap = el('div', { style: 'display:grid;gap:12px;' });
+  wrap.append(
+    el('p', {
+      text: 'キャンバスに追加するノードを選択してください。出力ポートから入力ポートへドラッグして接続できます。',
+      style: 'margin:0;color:var(--sg-muted);font-size:13px;',
+    }),
+  );
+  const grid = el('div', { class: 'dlg-grid' });
+  for (const def of defs) {
+    grid.append(
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'preset-pick-card',
+          onClick: () => {
+            onAddNode(def.type);
+            closeModal();
+          },
+        },
+        [
+          el('strong', { style: 'font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px;' }, [
+            iconSvg(nodeIconName(def.type), 15),
+            def.label,
+          ]),
+          el('span', { text: def.desc, style: 'font-size:12px;color:var(--sg-muted);' }),
+        ],
+      ),
+    );
+  }
+  wrap.append(grid);
+  openModal('ノードを追加', wrap, true);
+}
+
+export function openPromptPreviewModal(title, promptText, onApplyManual) {
+  const manualBox = el('textarea', {
+    rows: 5,
+    placeholder: '外部チャットで得た結果をここに貼ってノードへ反映できます',
+    style: 'width:100%;padding:10px;border:1px solid var(--sg-line-strong);border-radius:10px;',
+  });
+  const wrap = el('div', { style: 'display:grid;gap:12px;' }, [
+    el('p', { text: 'このノードに渡されるコンパイル済みプロンプト：', style: 'margin:0;font-size:12.5px;color:var(--sg-muted);' }),
+    el('pre', {
+      text: promptText,
+      style: 'margin:0;padding:12px;border-radius:10px;background:var(--sg-surface-soft);border:1px solid var(--sg-line);white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;',
+    }),
+    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;' }, [
+      el('button', {
+        type: 'button',
+        class: 'btn btn-sm',
+        onClick: async () => { await navigator.clipboard?.writeText(promptText); },
+      }, [iconSvg('copy', 14), 'プロンプトをコピー']),
+    ]),
+    el('div', { style: 'border-top:1px solid var(--sg-line);padding-top:12px;display:grid;gap:8px;' }, [
+      el('strong', { text: '手動チャット結果の取り込み（任意）', style: 'font-size:13px;' }),
+      manualBox,
+      el('button', {
+        type: 'button',
+        class: 'btn btn-mint',
+        text: 'この結果をノードに反映',
+        onClick: () => {
+          if (!manualBox.value.trim()) return;
+          onApplyManual(manualBox.value.trim());
+          closeModal();
+        },
+      }),
+    ]),
+  ]);
+  openModal(`プロンプト確認：${title}`, wrap, true);
+}

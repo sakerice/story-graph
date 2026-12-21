@@ -1,0 +1,134 @@
+// 面白さデザインパターン・ノードのパラメータをLLMプロンプト向けの設計指示文へ変換
+import {
+  HOOK_TYPES,
+  FULFILLMENT_MODES,
+  BEYOND_PATTERNS,
+  STORY_ARCHETYPES,
+  PACING_CURVES,
+  CRAFT_TECHNIQUES,
+  ENDING_TYPES,
+  CURVE_SHAPES,
+  SUBPLOT_ROLES,
+  REJECT_SLOP_RULE,
+} from './catalog.mjs';
+
+function labelOf(list, id) {
+  return list.find((x) => x.id === id)?.label || id || '未設定';
+}
+
+function descOf(list, id) {
+  return list.find((x) => x.id === id)?.desc || '';
+}
+
+export function compilePatternDirective(category, params = {}) {
+  if (category === 'opening') {
+    const hookLabel = labelOf(HOOK_TYPES, params.hookType);
+    const hookDesc = descOf(HOOK_TYPES, params.hookType);
+    return [
+      `【面白さパターン：導入フック＆動機点火（${hookLabel}）】`,
+      hookDesc ? `- 型の方針: ${hookDesc}` : '',
+      params.problem ? `- ① 問題（何が困るか）: ${params.problem}` : '',
+      params.emotionalVoice ? `- ② 感情で支える声: ${params.emotionalVoice}` : '',
+      params.rootCause ? `- ③ 課題（問題のWhy）: ${params.rootCause}` : '',
+      params.spark ? `- ④ 乗り出すきっかけ: ${params.spark}` : '',
+      params.personalStake ? `- ⑤ 自分ごとにする理由: ${params.personalStake}` : '',
+      params.initialGoal ? `- ⑥ 最初の明確な目標: ${params.initialGoal}` : '',
+      `- 冒頭の明快さ強度: ${params.promiseClarity ?? 4}/5`,
+      params.secretGuard ? '- 秘密保護: 冒頭で結末の真相やオチを言い切らない。表の読みで読者を引く。' : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'promiseBeyond') {
+    const fLabel = labelOf(FULFILLMENT_MODES, params.fulfillmentMode);
+    const bLabel = labelOf(BEYOND_PATTERNS, params.beyondPattern);
+    return [
+      `【面白さパターン：目的回収＆期待超え設計】`,
+      `- 本筋の応答の型: ${fLabel}（${descOf(FULFILLMENT_MODES, params.fulfillmentMode)}）`,
+      `- 期待の先の型: ${bLabel}（${descOf(BEYOND_PATTERNS, params.beyondPattern)}）`,
+      params.foreshadowItem ? `- 仕込みの物・言葉（冒頭）: ${params.foreshadowItem}` : '',
+      params.reframedMeaning ? `- 結末で反転する意味: ${params.reframedMeaning}` : '',
+      params.aftertaste ? `- 残したい読後感: ${params.aftertaste}` : '',
+      '- 検証必須: 「導入の約束」「本筋の応答」「期待の先」の3点が本文に実在する場面として成立していること。',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'conflict') {
+    const archDesc = descOf(STORY_ARCHETYPES, params.storyArchetype);
+    return [
+      `【面白さパターン：葛藤＆代償デザイン（${params.storyArchetype || '自由'}）】`,
+      archDesc ? `- 物語アーキタイプ: ${archDesc}` : '',
+      params.dilemmaA ? `- 譲れない価値A: ${params.dilemmaA}` : '',
+      params.dilemmaB ? `- 譲れない価値B: ${params.dilemmaB}` : '',
+      params.pressure ? `- 選択を迫る圧力: ${params.pressure}` : '',
+      `- 代償の見える化レベル: ${params.costVisibility ?? 4}/5`,
+      params.noCheapVillain ? '- 安易な悪役を作らない: 対立する相手にも正当な守りたいものを与える。' : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'craft') {
+    const curveLabel = labelOf(PACING_CURVES, params.pacingCurve);
+    const selectedIds = Array.isArray(params.techniques) ? params.techniques : [];
+    const techLines = selectedIds
+      .map((id) => CRAFT_TECHNIQUES.find((t) => t.id === id))
+      .filter(Boolean)
+      .map((t) => `  - ${t.icon} ${t.name}: ${t.how}（狙う効果：${t.effect}）`);
+    return [
+      `【面白さパターン：演出＆リズム設計（${curveLabel}）】`,
+      `- 緩急カーブ: ${descOf(PACING_CURVES, params.pacingCurve)}`,
+      techLines.length ? '- 適用する演出技法:\n' + techLines.join('\n') : '- 演出技法: 自然な語り口を優先',
+    ].join('\n');
+  }
+
+  if (category === 'stressArc') {
+    const endLabel = labelOf(ENDING_TYPES, params.endingType);
+    return [
+      `【面白さパターン：ストレス曲線＆落差設計（${endLabel}）】`,
+      params.treasure ? `- ① 大事なもの（温かさ）: ${params.treasure}` : '',
+      params.loss ? `- ② 失う（痛み）: ${params.loss}` : '',
+      params.structuralWall ? `- ③ 構造的な壁（最大圧力）: ${params.structuralWall}` : '',
+      params.costlyStep ? `- ④ 乗り越える一歩（重い代償の選択）: ${params.costlyStep}` : '',
+      params.release ? `- ⑤ 解放（${descOf(ENDING_TYPES, params.endingType)}）: ${params.release}` : '',
+      params.worldPieceRole ? `- 世界設定ピースの役回り: 「${params.worldPieceRole}」（葛藤そのものにしない）` : '',
+      params.withoutGimmickTest ? `- 設定語なし成立テスト: ${params.withoutGimmickTest}` : '',
+      `- 却下ルール: ${REJECT_SLOP_RULE}`,
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'twistReversal') {
+    return [
+      '【面白さパターン：表の読み×真相反転】',
+      params.surfaceReading ? `- 表の読み（読者に最初信じさせる）: ${params.surfaceReading}` : '',
+      params.hiddenTruth ? `- 真相（意味をひっくり返す事実）: ${params.hiddenTruth}` : '',
+      params.anchorObject ? `- 反転する具体物・言葉: ${params.anchorObject}` : '',
+      params.surfaceMeaning ? `- 冒頭の意味: ${params.surfaceMeaning}` : '',
+      params.reversedMeaning ? `- 真相後の意味: ${params.reversedMeaning}` : '',
+      params.fairClue ? `- 事前配置する公平な手掛かり: ${params.fairClue}` : '',
+      params.revealTiming ? `- 開示タイミング: ${params.revealTiming}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'emotionCurve') {
+    const curveLabel = labelOf(CURVE_SHAPES, params.curveShape);
+    return [
+      `【面白さパターン：感情カーブ＆起伏制御（${curveLabel}）】`,
+      `- 曲線形状: ${descOf(CURVE_SHAPES, params.curveShape)}`,
+      params.lowestBeat ? `- 最底辺の配置: ${params.lowestBeat}` : '',
+      params.forbidFlatRun !== false ? '- 平坦防止: 希望(hope)と喪失(loss)を3段以上連続させない。' : '',
+      params.midpointFlip !== false ? '- 中間点反転: 物語の中盤で感情の向きを必ず反転させる。' : '',
+      `- 山場の強度指定: ${params.climaxIntensity ?? 5}/5`,
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'subplot') {
+    const roleLabel = labelOf(SUBPLOT_ROLES, params.subplotRole);
+    return [
+      `【面白さパターン：サブプロット＆裏の事情（${roleLabel}）】`,
+      params.whyCantJustAsk ? `- 「直接聞けば済む」を塞ぐ理由: ${params.whyCantJustAsk}` : '',
+      params.urgencyBackstory ? `- 「明日でいい」を塞ぐ切実な期限: ${params.urgencyBackstory}` : '',
+      params.parallelThread ? `- 水面下で動くもう一本の線: ${params.parallelThread}` : '',
+      params.mergeBeat ? `- 主プロットとの合流場面: ${params.mergeBeat}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  return '';
+}

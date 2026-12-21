@@ -1,0 +1,84 @@
+/* StoryGraph デザイントークン（現代の任天堂デザイン言語：Switch 2 / Nintendo Today / Museum 志向） */
+:root {
+  color-scheme: light;
+
+  /* 清潔で光のあるニュートラルサーフェス */
+  --sg-bg: #F5F6F8;
+  --sg-canvas: #F7F8FA;
+  --sg-dot: #D5DBE5;
+  --sg-surface: #FFFFFF;
+  --sg-surface-soft: #F8FAFC;
+  --sg-surface-muted: #EFF1F5;
+
+  /* インク・ヘアライン */
+  --sg-ink: #111827;
+  --sg-muted: #525B6B;
+  --sg-subtle: #6B7485;
+  --sg-line: rgba(17, 24, 39, 0.09);
+  --sg-line-strong: rgba(17, 24, 39, 0.16);
+
+  /* ブランド＆セマンティックカラー（モダン任天堂レッド ＋ 品のある識別色） */
+  --sg-red: #E60012;
+  --sg-red-dark: #C40010;
+  --sg-red-text: #C40010;
+  --sg-red-soft: #FFF1F2;
+
+  --sg-orange: #EA580C;
+  --sg-orange-dark: #C2410C;
+  --sg-orange-text: #B4410A;
+  --sg-orange-soft: #FFF4ED;
+
+  --sg-blue: #0284C7;
+  --sg-blue-dark: #0369A1;
+  --sg-blue-text: #0369A1;
+  --sg-blue-soft: #F0F9FF;
+
+  --sg-violet: #6D28D9;
+  --sg-violet-dark: #5B21B6;
+  --sg-violet-text: #5B21B6;
+  --sg-violet-soft: #F5F3FF;
+
+  --sg-mint: #059669;
+  --sg-mint-dark: #047857;
+  --sg-mint-text: #047857;
+  --sg-mint-soft: #ECFDF5;
+
+  --sg-gold: #D97706;
+  --sg-gold-dark: #B45309;
+  --sg-gold-text: #92400E;
+  --sg-gold-soft: #FFFBEB;
+
+  /* Switch風クリーン選択・フォーカスリング */
+  --sg-focus: #00A0E9;
+
+  /* モダンサンセリフ */
+  --sg-font-sans: "Inter", "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --sg-font-read: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Noto Sans JP", system-ui, sans-serif;
+
+  /* 角丸・柔らかアンビエントシャドウ */
+  --sg-r-sm: 10px;
+  --sg-r-md: 14px;
+  --sg-r-lg: 20px;
+  --sg-r-xl: 24px;
+  --sg-r-pill: 999px;
+
+  --sg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sg-shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --sg-shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.04);
+  --sg-shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055), 0 1px 3px rgba(17, 24, 39, 0.04);
+  --sg-shadow-hover: 0 14px 32px rgba(17, 24, 39, 0.09), 0 2px 6px rgba(17, 24, 39, 0.04);
+  --sg-shadow-float: 0 18px 48px rgba(17, 24, 39, 0.14), 0 2px 8px rgba(17, 24, 39, 0.06);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --sg-bg: Canvas;
+    --sg-canvas: Canvas;
+    --sg-surface: Canvas;
+    --sg-surface-soft: Canvas;
+    --sg-ink: CanvasText;
+    --sg-muted: GrayText;
+    --sg-line: ButtonBorder;
+    --sg-line-strong: CanvasText;
+  }
+}

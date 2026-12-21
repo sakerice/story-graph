@@ -1,0 +1,270 @@
+// 面白さデザインパターン・評価軸・作品規模のカタログ定義
+
+export const PATTERN_CATEGORIES = {
+  opening: {
+    id: 'opening',
+    label: '導入フック＆動機点火',
+    icon: '🚀',
+    color: '#FF3355',
+    textColor: '#B80028',
+    tagline: '「なぜ今、この人が動くのか」を冒頭30秒で腑に落とす',
+    origin: 'echoglass 導入の連鎖（setup.chain）＆ コールドオープン一般化',
+  },
+  promiseBeyond: {
+    id: 'promiseBeyond',
+    label: '目的回収＆期待超え',
+    icon: '🎁',
+    color: '#7C3AED',
+    textColor: '#5B21B6',
+    tagline: '約束した目的に応えつつ、この物語だけの嬉しい発見を足す',
+    origin: 'echoglass 導入の約束・本筋の応答・期待の先（promiseBeats）一般化',
+  },
+  conflict: {
+    id: 'conflict',
+    label: '葛藤＆代償デザイン',
+    icon: '⚖️',
+    color: '#FF8800',
+    textColor: '#A84A00',
+    tagline: 'どちらにも正当な価値があり、選べば必ず何かを手放す',
+    origin: 'echoglass 心の葛藤（struggles）＆ ストレス曲線（misfortune）一般化',
+  },
+  craft: {
+    id: 'craft',
+    label: '演出＆リズム設計',
+    icon: '🎬',
+    color: '#0099FF',
+    textColor: '#005EA8',
+    tagline: '緩急・伏線・制限・言い回しで、同じ筋を何倍も面白く見せる',
+    origin: '作劇技法・演出パターン統合カタログ',
+  },
+  stressArc: {
+    id: 'stressArc',
+    label: 'ストレス曲線＆落差',
+    icon: '📈',
+    color: '#DC2626',
+    textColor: '#991B1B',
+    tagline: '温かさ→喪失→構造的な壁→重い代償の一歩→解放で強いカタルシスを作る',
+    origin: 'echoglass ストレス曲線5段（misfortune.ts）一般化',
+  },
+  twistReversal: {
+    id: 'twistReversal',
+    label: '表の読み×真相反転',
+    icon: '🔁',
+    color: '#9333EA',
+    textColor: '#6B21A8',
+    tagline: '読者が信じていた表の読みを真相で裏切り、冒頭の同じ一瞬を別意味に反転させる',
+    origin: 'echoglass twist.surface / truth ＆ reversal 一般化',
+  },
+  emotionCurve: {
+    id: 'emotionCurve',
+    label: '感情カーブ＆起伏制御',
+    icon: '〰️',
+    color: '#0891B2',
+    textColor: '#0E7490',
+    tagline: '3連続同トーン禁止・中間点反転・最底辺設計で、平坦な優等生展開を機械的に防ぐ',
+    origin: 'echoglass 感情の曲線6形（curves.ts）一般化',
+  },
+  subplot: {
+    id: 'subplot',
+    label: 'サブプロット＆裏の事情',
+    icon: '🧵',
+    color: '#0D9488',
+    textColor: '#0F766E',
+    tagline: '「直接聞けば済む・明日でいい」の論理穴を塞ぎ、裏の線を結末で合流させる',
+    origin: '主プロットを支える裏の線・因果補強パターン',
+  },
+};
+
+/**
+ * 作品非依存の汎用4軸レビューフレームワーク
+ * 物語固有の単語チェックを一切持たず、あらゆるジャンル・規模を構造で診断する
+ */
+export const GENERAL_REVIEW_FRAMEWORK = [
+  {
+    id: 'consistency',
+    label: '因果・時系列・既知/未知・物理の整合',
+    ask: '原因が結果より前に起きているか。人物がまだ知り得ない情報を口にしていないか。時刻・距離・作業時間・物理条件に矛盾はないか。',
+    targetNode: 'story-spine',
+  },
+  {
+    id: 'motivation',
+    label: '動機の必然性',
+    ask: '「直接聞けば済む」「明日でいい」という安易な逃げ道が塞がれているか。主人公が今この瞬間に動く切実な理由があるか。',
+    targetNode: 'story-blueprint',
+  },
+  {
+    id: 'balance',
+    label: '全体の引き算と作品規模バランス',
+    ask: '作品規模（絵本・短編・中編等）に対して設定や葛藤を詰め込みすぎていないか、逆に軽すぎて肩透かしになっていないか。',
+    targetNode: 'story-spine',
+  },
+  {
+    id: 'prose',
+    label: '語り口・語感・具体性',
+    ask: '舞台と人物に合った自然な言葉選びで五感に届いているか。制作メモやメタ説明（S番号・「という設定だ」等）が本文に漏れていないか。',
+    targetNode: 'scenario-draft',
+  },
+];
+
+export const SUBPLOT_ROLES = [
+  { id: 'communication-block', label: 'すれ違い・聞けない事情型', desc: '疎遠・通信遮断・面会制限・言えない事情などで「直接聞けば済む」を塞ぎ、すれ違いの切なさを生む' },
+  { id: 'ticking-backstory', label: '裏で進むカウントダウン型', desc: '締切・出発・天候・閉鎖など「明日でいい」を塞ぐ裏事情が主筋の外側で進んでいる' },
+  { id: 'parallel-bond', label: '過去のわだかまり・関係修復型', desc: '過去の事故や衝突の痛みが、現在のルールや行動を重く縛っている' },
+  { id: 'secret-preparation', label: '水面下の準備・隠し事型', desc: '相手側が先回りして準備していた裏の行動が、終盤で主筋と1本に合流する' },
+];
+
+export const ENDING_TYPES = [
+  { id: 'release', label: '解放（カタルシス）', desc: '溜め込んだ圧力が解かれ、確かな救いや温かさが残る' },
+  { id: 'bittersweet', label: 'ほろ苦い前進', desc: '失ったものは戻らないが、自分の意思で次の扉を開く' },
+  { id: 'merry-bad', label: '本人だけの救い（メリーバッド）', desc: '外から見れば失ったままだが、本人にとってはかけがえのない救いが残る' },
+  { id: 'bad', label: '圧力は残る（バッド）', desc: '構造は解けないまま終わるが、何を選んだかの重みが焼き付く' },
+];
+
+export const WORLD_PIECE_ROLES = [
+  { id: '障害', label: '障害（行く手を阻む）' },
+  { id: '圧力', label: '圧力（全体に掛かる重さ）' },
+  { id: '道具', label: '道具（真実を知る手段）' },
+  { id: '演出', label: '演出（想いを可視化する）' },
+];
+
+export const CURVE_SHAPES = [
+  { id: 'man_in_hole', label: '穴に落ちて出る', desc: '最底辺（すべてを失う）まで落ち、そこから立ち上がって終わる' },
+  { id: 'cinderella', label: '上がり・落ち・上がる', desc: '中間点で希望に上がり、大きく落ちてから決着で上がる' },
+  { id: 'rags_to_riches', label: '立身（右肩上がり）', desc: '低い場所から始まり、前半に底を打って最後がいちばん高い' },
+  { id: 'tragedy', label: '悲劇（下降）', desc: '終わりが始まりより低い。最底辺は後半〜結末' },
+  { id: 'icarus', label: '上がって落ちる', desc: '前半の中間点で頂点に達し、そこから急降下して終わる' },
+  { id: 'oedipus', label: '落ち・上がり・落ちる', desc: '序盤で深く落ち、中間点で一度希望が見え、最後に喪失で終わる' },
+];
+
+export const DRAMA_RUBRIC = [
+  { id: 'goal', label: '目的と対立の強さ', ask: '主要人物が望みのために動き、別の正当な望みと正面からぶつかっているか' },
+  { id: 'conflict', label: '正当な相手と重い代償', ask: '安易な悪役なしで、どちらを選んでも本当に痛いものを失う設計か' },
+  { id: 'contrast', label: '静と動・希望と喪失の落差', ask: '温かさを見せたあとの痛み、希望と喪失の明確な反転があるか' },
+  { id: 'reversal', label: '冒頭の意味反転', ask: '真相を知ったあと、冒頭の同じ台詞・物・一瞬がまったく違う意味に見えるか' },
+  { id: 'heart', label: '具体物で届く泣き所・余韻', ask: '世界設定の専門語を外しても、小さな具体物や約束で胸が震えるか' },
+  { id: 'clarity', label: '初見のわかりやすさと空間把握', ask: '冒頭3段落以内に舞台とルールが専門語なしで一発で頭に浮かび、位置関係で迷わないか' },
+];
+
+export const STORY_SCALE_TIERS = [
+  {
+    id: 'picture-book',
+    label: '幼児絵本・掌編レベル（400〜800字／3〜6歳・1分読了）',
+    workLevel: '幼児絵本・読み聞かせ掌編',
+    targetAudience: '3〜6歳・親子／SNS1分読了',
+    plotDepth: 'simple',
+    needsEmpathySetup: false,
+    needsSubplot: false,
+    desc: '必要な構成密度：シンプル（1つの約束・1つの気づき・繰り返しリズム重視。重い葛藤の事前エピソードやサブプロットは不要）',
+  },
+  {
+    id: 'children-short',
+    label: '児童読み物・ショートショート（1200〜2000字／小学生〜一般・3分読了）',
+    workLevel: '児童読み物・ショートショート',
+    targetAudience: '小学生〜一般読者（3分でスッキリ）',
+    plotDepth: 'standard',
+    needsEmpathySetup: false,
+    needsSubplot: 'recommended',
+    desc: '必要な構成密度：標準（明確な1つの選択と反転。短い裏事情を1本添えると納得感がぐっと増す）',
+  },
+  {
+    id: 'light-novel',
+    label: '短編小説・ラノベ1話レベル（2000〜4500字／中高生〜大人・5〜10分読了）',
+    workLevel: '短編小説・ライトノベル1話',
+    targetAudience: '中高生〜大人（読み応え重視）',
+    plotDepth: 'detailed',
+    needsEmpathySetup: true,
+    needsSubplot: true,
+    desc: '必要な構成密度：緻密（因果の背骨＋事前共感エピソード＋「聞けば済む・明日でいい」を塞ぐ裏の線＋伏線を必須審査）',
+  },
+  {
+    id: 'novella-script',
+    label: '中編小説・読み切り脚本レベル（6000〜12000字／本格読者・15〜30分読了）',
+    workLevel: '中編小説・読み切り脚本',
+    targetAudience: '本格小説・ドラマ脚本の読者',
+    plotDepth: 'deep',
+    needsEmpathySetup: true,
+    needsSubplot: true,
+    desc: '必要な構成密度：重厚（時系列と既知/未知の全表化・複数人物の立場を掘る事前エピソード・複線回収を厳格審査）',
+  },
+];
+
+export function getStoryScaleTier(value = '') {
+  const raw = String(value || '');
+  const exact = STORY_SCALE_TIERS.find((t) => t.id === raw || t.label === raw);
+  if (exact) return exact;
+  if (/絵本|超短編|800/.test(raw)) return STORY_SCALE_TIERS[0];
+  if (/児童|ショート|1800/.test(raw)) return STORY_SCALE_TIERS[1];
+  if (/中編|6000|12000|3500/.test(raw)) return STORY_SCALE_TIERS[3];
+  return STORY_SCALE_TIERS[2];
+}
+
+export const WORLD_CLARITY_RULES = [
+  { id: 'one-line', label: '1行で絵が浮かぶ骨格', desc: '現実との違いはまず1つだけ。初見の読者が10秒で情景を思い浮かべられる前提に絞る。' },
+  { id: 'spatial', label: '空間の迷子ゼロ', desc: '主要地点は2〜3箇所に絞り、どこからどこへ何分で動けるかの位置関係を先に揃える。' },
+  { id: 'budget', label: '固有語・ルールの予算', desc: '冒頭で読者に覚えさせる独自ルールや地名は1〜2個まで。残りの設定は氷山の水面下に置く。' },
+  { id: 'show', label: '動作で見せる', desc: '設定をセリフや地の文で講義せず、生活の動作・光・音・小道具のひとコマで伝える。' },
+];
+
+export const REJECT_SLOP_RULE = '誰も傷つかず、無難な気遣いや説教だけで丸く収まる「優等生プロット」は即却下する。必ず取り返しのつかない選択・痛み・意味の反転を入れること（ただし絵本・掌編レベルは純粋な発見とリズムを優先）。';
+
+export const HOOK_TYPES = [
+  { id: 'incident', label: '目の前の事件型', desc: '主人公が大切にしているものに異変が起きる瞬間から始める' },
+  { id: 'duty', label: '断れない頼まれごと型', desc: '立場や約束上、引き受けざるを得ない依頼でエンジンをかける' },
+  { id: 'cold-open', label: '結果直前カット型', desc: '一番気になる一瞬を結果が出る直前で切り、過去や発端へ戻す' },
+  { id: 'mystery-delivery', label: '不思議な預かり物型', desc: '説明のつかない物・手紙・依頼品が手元に届き、問いが生まれる' },
+  { id: 'countdown', label: '期限カウントダウン型', desc: '「あと1時間」「夜明けまで」など明確な締め切りを最初に突きつける' },
+];
+
+export const FULFILLMENT_MODES = [
+  { id: 'win-and-reframe', label: '達成して意味が反転', desc: '目標は達成するが、その過程で目標自体の本当の価値が見えてくる' },
+  { id: 'noble-refusal', label: 'あえて譲って報われる', desc: '目の前の相手を優先して目先の成果を手放し、より確かな信頼を得る' },
+  { id: 'bittersweet-gain', label: 'ほろ苦い前進', desc: '失うものは残しつつ、自分の意思で次の扉を一つ開く' },
+  { id: 'double-payoff', label: '二重のごほうび回収', desc: '最初の課題解決が、そのまま別の小さな願いも叶える' },
+];
+
+export const BEYOND_PATTERNS = [
+  { id: 'refrain-meaning-flip', label: '同じひと言の意味反転', desc: '冒頭で使った一言や道具を、結末ではまったく違う温度で返す' },
+  { id: 'unexpected-reciprocity', label: '思いがけない恩返し', desc: '主人公が払った代償に、相手や世界が静かに応えてくれる' },
+  { id: 'creative-limit-use', label: '制約を逆手に取った一手', desc: 'できないこと・足りない道具こそが、唯一の解決策になる' },
+  { id: 'role-reversal', label: '立場・役割の入れ替え', desc: '教える側と教わる側、守る側と守られる側が気持ちよく逆転する' },
+  { id: 'passing-the-torch', label: '自分の名で引き継ぐ', desc: '誰かのやり残しを、コピーではなく自分のやり方で引き受ける' },
+];
+
+export const STORY_ARCHETYPES = [
+  { id: '取り違え', label: '取り違え', desc: '同じ仕草や言葉を二人が違う意味に取り、正そうとした行為で事情が変わる' },
+  { id: '引き継ぎ', label: '引き継ぎ', desc: '受け取れるはずの役目を、条件を知った人物が自分の意思で選び直す' },
+  { id: '期限のある約束', label: '期限のある約束', desc: '一度きりの機会が訪れ、約束した当時とは違う選択を迫られる' },
+  { id: '小さな勝負', label: '小さな勝負', desc: '競う二人が、勝ったら本当に何を失うかに途中で気づく' },
+  { id: '謎と再解釈', label: '謎と再解釈', desc: '当たり前に見えた証拠の用途が反転し、答えを告げること自体が選択になる' },
+  { id: '交換', label: '交換', desc: '欲しいものを交換すると、交換前には見えなかった負担が現れる' },
+  { id: '失敗の反復', label: '失敗の反復', desc: '同じ試みを繰り返すたび関係が変わり、最後の一回だけ違う応答が返る' },
+  { id: '帰還', label: '帰還', desc: '戻って初めて、残された人が守っていたものの意味が変わる' },
+];
+
+export const PACING_CURVES = [
+  { id: 'jo-ha-kyu', label: '序破急（王道加速）', desc: 'ゆったり呼吸を合わせ、中盤で流れを変え、最後は短い動作で一気に決める' },
+  { id: 'rollercoaster', label: 'ジェットコースター', desc: '最初から山場を見せ、緊張と安心の波を短く繰り返してクライマックスへ' },
+  { id: 'slow-burn', label: 'じわじわ反転', desc: '穏やかな細部を積み上げ、小さな違和感から静かに感情が溢れ出す' },
+  { id: 'comedy-escalation', label: '勘違いエスカレーション', desc: '小さなすれ違いが雪だるま式に膨らみ、最後に爽快にほどける' },
+];
+
+export const CRAFT_TECHNIQUES = [
+  { id: 'suspense', name: '観客だけ先に気づかせる', icon: '⏳', effect: '普通の動作がハラハラに変わる', how: '人物がまだ知らない期限や障害を、観客にだけ先に見せる。' },
+  { id: 'refrain', name: '同じひと言を二度鳴らす', icon: '🔁', effect: '変化の大きさが一撃で伝わる', how: '冒頭の短い台詞や音を結末で戻し、二度目は関係や意味を変える。' },
+  { id: 'reversal', name: '善意の一手で逆転させる', icon: '🔄', effect: '納得感のある驚きを生む', how: '良かれと思って選んだ行動そのものが、思いがけない結果を生む。' },
+  { id: 'fair-clue', name: '解ける手掛かりを先置き', icon: '🔍', effect: '「そういうことか！」の快感', how: '答えを明かす前に、読者にも見える公平な証拠を必ず配置する。' },
+  { id: 'sanderson-limit', name: '制約から知恵を引き出す', icon: '🧩', effect: '世界のリアリティと痛快さ', how: '道具や能力に明快な制限を一つ置き、その制限の内側で突破する。' },
+  { id: 'register', name: '呼び方で距離を描く', icon: '💬', effect: '説明なしで心の揺れが聞こえる', how: '公の呼称と親しい呼称を決め、ここぞという場面で切り替える。' },
+  { id: 'space-trace', name: '場所に過去の痕跡を残す', icon: '🏛️', effect: 'セリフを削っても世界が語る', how: '傷・印・置き方など、過去の出来事が滲む小道具を空間に置く。' },
+  { id: 'last-image', name: '最後の絵から逆算して仕込む', icon: '🌅', effect: '読後に消えない余韻が残る', how: '結末で残したい物や音を、冒頭では日常の別の用途で出しておく。' },
+];
+
+export const XRAY_TAGS = {
+  spine: { id: 'spine', label: '因果の背骨', icon: '🦴', color: '#4338CA', bg: '#EEF2FF' },
+  opening: { id: 'opening', label: '導入の約束', icon: '🚀', color: '#FF3355', bg: '#FFE8EC' },
+  motive: { id: 'motive', label: '動機の点火', icon: '🔥', color: '#D95D00', bg: '#FFF0E0' },
+  conflict: { id: 'conflict', label: '葛藤の選択', icon: '⚖️', color: '#B45309', bg: '#FEF3C7' },
+  beyond: { id: 'beyond', label: '期待の先', icon: '🎁', color: '#7C3AED', bg: '#F3E8FF' },
+  character: { id: 'character', label: 'キャラ反映', icon: '🧡', color: '#EA580C', bg: '#FFEDD5' },
+  world: { id: 'world', label: '世界観反映', icon: '🌍', color: '#0284C7', bg: '#E0F2FE' },
+};

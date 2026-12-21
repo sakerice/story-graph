@@ -1,0 +1,449 @@
+// StoryGraph アプリケーション統括コントローラー
+import { api, el } from './api.mjs';
+import { initDialogs, openProviderModal, openNewProjectModal, openAddNodeModal } from './dialogs.mjs';
+import { setByokKey, clearByokKeys } from './browser-runner.mjs';
+import { renderPlayground } from './showcase.mjs';
+import { renderStudio } from './canvas.mjs';
+import { renderRoundtripHub } from './roundtrip-ui.mjs';
+import { createNodeInstance } from '/shared/node-registry.mjs';
+
+const state = {
+  view: 'playground',
+  readingOpen: false,
+  providerStatus: null,
+  provider: 'demo',
+  summaries: [],
+  activeProject: null,
+  activeBoard: 'scenario',
+  selectedNodeId: 's-open',
+  xrayOn: false,
+  compareMode: false,
+  readerTab: 'story',
+  selectedXrayId: 'xr-1',
+  busy: false,
+  runningNodeId: null,
+  canvasView: {
+    scenario: { x: 18, y: 36, scale: 0.56 },
+    character: { x: 20, y: 36, scale: 0.66 },
+    world: { x: 20, y: 36, scale: 0.66 },
+  },
+};
+
+let saveTimer = null;
+let toastTimer = null;
+
+function toast(message, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = message;
+  t.className = `toast is-open${isError ? ' is-error' : ''}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, isError ? 5200 : 2800);
+}
+
+function updateProviderButton() {
+  const btn = document.getElementById('btn-provider');
+  const p = state.providerStatus?.providers?.find((x) => x.id === state.provider);
+  const label = state.provider === 'demo' ? 'AI接続' : (p ? p.label.split('（')[0] : 'AI接続');
+  btn.textContent = label;
+}
+
+function syncHeader() {
+  for (const tab of document.querySelectorAll('.nav-tab')) {
+    tab.setAttribute('aria-pressed', String(tab.dataset.view === state.view));
+  }
+  document.getElementById('view-playground').hidden = state.view !== 'playground';
+  document.getElementById('view-studio').hidden = state.view !== 'studio';
+  document.getElementById('view-roundtrip').hidden = state.view !== 'roundtrip';
+}
+
+function rerender() {
+  syncHeader();
+  if (state.view === 'playground') {
+    renderPlayground(document.getElementById('view-playground'), state, actions);
+  } else if (state.view === 'studio') {
+    renderStudio(document.getElementById('view-studio'), state, actions);
+  } else {
+    renderRoundtripHub(document.getElementById('view-roundtrip'), state, actions);
+  }
+}
+
+function markDirty() {
+  if (!state.activeProject) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await api.saveProject(state.activeProject);
+      const list = await api.listProjects();
+      state.summaries = list.projects;
+    } catch {}
+  }, 500);
+}
+
+async function refreshListAndSelect(id) {
+  const list = await api.listProjects();
+  state.summaries = list.projects;
+  if (id) {
+    const res = await api.getProject(id);
+    state.activeProject = res.project;
+    state.selectedXrayId = res.project.xray?.[0]?.id || null;
+  }
+  rerender();
+}
+
+const actions = {
+  toast,
+  rerender,
+  markDirty,
+
+  setView(view) {
+    state.view = view;
+    rerender();
+  },
+
+  async openReader(id) {
+    try {
+      const res = await api.getProject(id);
+      state.activeProject = res.project;
+      state.readerTab = 'story';
+      state.selectedXrayId = res.project.xray?.[0]?.id || null;
+      state.compareMode = false;
+      state.xrayOn = false;
+      state.readingOpen = true;
+      state.view = 'playground';
+      rerender();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  closeReader() {
+    state.readingOpen = false;
+    state.xrayOn = false;
+    state.compareMode = false;
+    rerender();
+  },
+
+  async openStudio(id) {
+    if (id && state.activeProject?.id !== id) {
+      const res = await api.getProject(id);
+      state.activeProject = res.project;
+    }
+    state.activeBoard = 'scenario';
+    state.selectedNodeId = state.activeProject?.boards?.scenario?.nodes?.find((n) => n.id === 's-open')?.id
+      || state.activeProject?.boards?.scenario?.nodes?.[0]?.id || null;
+    state.view = 'studio';
+    rerender();
+  },
+
+  async openNodeInStudio(projectId, boardKind, nodeId) {
+    if (projectId && state.activeProject?.id !== projectId) {
+      const res = await api.getProject(projectId);
+      state.activeProject = res.project;
+    }
+    state.activeBoard = boardKind || 'scenario';
+    state.selectedNodeId = nodeId || state.activeProject?.boards?.[state.activeBoard]?.nodes?.[0]?.id || null;
+    state.view = 'studio';
+    rerender();
+  },
+
+  switchBoard(boardKind) {
+    state.activeBoard = boardKind;
+    state.selectedNodeId = state.activeProject?.boards?.[boardKind]?.nodes?.[0]?.id || null;
+    rerender();
+  },
+
+  selectNode(nodeId) {
+    state.selectedNodeId = nodeId;
+    rerender();
+  },
+
+  toggleXray() {
+    state.xrayOn = !state.xrayOn;
+    state.compareMode = false;
+    rerender();
+  },
+
+  toggleCompare() {
+    state.compareMode = !state.compareMode;
+    rerender();
+  },
+
+  setReaderTab(tab) {
+    state.readerTab = tab;
+    rerender();
+  },
+
+  selectXray(id) {
+    state.selectedXrayId = id;
+    rerender();
+  },
+
+  async createQuickStart(presetIndex = 0) {
+    try {
+      const res = await api.createProject({ mode: 'starter', presetIndex });
+      await refreshListAndSelect(res.project.id);
+      state.activeBoard = 'scenario';
+      state.selectedNodeId = 's-open';
+      state.view = 'studio';
+      rerender();
+      toast(`「${res.project.title}」を作成しました`);
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  async remixProject(sourceId) {
+    try {
+      const res = await api.createProject({ mode: 'remix', sourceId });
+      await refreshListAndSelect(res.project.id);
+      state.activeBoard = 'scenario';
+      state.selectedNodeId = 's-beyond';
+      state.view = 'studio';
+      rerender();
+      toast('リミックス版を作成しました');
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  async deleteProject(id) {
+    try {
+      await api.deleteProject(id);
+      const list = await api.listProjects();
+      state.summaries = list.projects;
+      state.readingOpen = false;
+      const nextId = list.projects[0]?.id;
+      if (nextId) state.activeProject = (await api.getProject(nextId)).project;
+      toast('作品を削除しました');
+      rerender();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  openNewProject() {
+    openNewProjectModal({
+      onCreateStarter: (idx) => actions.createQuickStart(idx),
+      onCreateBlank: async (title) => {
+        try {
+          const res = await api.createProject({ mode: 'blank', title });
+          await refreshListAndSelect(res.project.id);
+          state.activeBoard = 'scenario';
+          state.selectedNodeId = res.project.boards.scenario.nodes[0]?.id || null;
+          state.view = 'studio';
+          rerender();
+          toast('新規プロジェクトを作成しました');
+        } catch (err) {
+          toast(err.message, true);
+        }
+      },
+      onImportJson: async (jsonObj) => {
+        try {
+          const res = await api.createProject({ mode: 'import', project: jsonObj });
+          await refreshListAndSelect(res.project.id);
+          state.view = 'studio';
+          rerender();
+          toast('作品JSONを読み込みました');
+        } catch (err) {
+          toast(err.message, true);
+        }
+      },
+    });
+  },
+
+  openAddNode() {
+    openAddNodeModal(state.activeBoard, (type) => {
+      const board = state.activeProject.boards[state.activeBoard];
+      const count = board.nodes.length;
+      const node = createNodeInstance(
+        type,
+        `n-${crypto.randomUUID().slice(0, 6)}`,
+        140 + (count % 4) * 90,
+        90 + (count % 3) * 110,
+      );
+      board.nodes.push(node);
+      state.selectedNodeId = node.id;
+      markDirty();
+      toast(`「${node.label}」を追加しました`);
+      rerender();
+    });
+  },
+
+  deleteNode(boardKind, nodeId) {
+    const board = state.activeProject.boards[boardKind];
+    board.nodes = board.nodes.filter((n) => n.id !== nodeId);
+    board.edges = board.edges.filter((e) => e.fromNode !== nodeId && e.toNode !== nodeId);
+    state.selectedNodeId = board.nodes[0]?.id || null;
+    markDirty();
+    toast('ノードを削除しました');
+    rerender();
+  },
+
+  async runNode(boardKind, nodeId) {
+    if (state.busy) return;
+    state.busy = true;
+    state.runningNodeId = nodeId;
+    rerender();
+    try {
+      const res = await api.runNode(state.activeProject, boardKind, nodeId, state.provider);
+      state.activeProject = res.project;
+      toast(`「${res.node.label}」を生成しました（${res.origin}）`);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      state.busy = false;
+      state.runningNodeId = null;
+      rerender();
+    }
+  },
+
+  async runBoard(boardKind, onlyStaleOrEmpty = true) {
+    if (state.busy) return;
+    state.busy = true;
+    rerender();
+    try {
+      const res = await api.runBoard(state.activeProject, boardKind, state.provider, { onlyStaleOrEmpty });
+      state.activeProject = res.project;
+      toast(res.executed.length ? `${res.executed.length}件のノードを生成しました` : 'すべて最新です');
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      state.busy = false;
+      rerender();
+    }
+  },
+
+  async applyRevision(sourceNodeId, targetKind = 'auto') {
+    if (state.busy) return;
+    state.busy = true;
+    state.runningNodeId = sourceNodeId;
+    rerender();
+    try {
+      const res = await api.applyRevision(state.activeProject, sourceNodeId, targetKind, state.provider, true);
+      state.activeProject = res.project;
+      state.selectedNodeId = sourceNodeId;
+      const label = res.revision?.targetKind === 'spine'
+        ? '因果の背骨から根本再構築して再評価しました'
+        : res.revision?.targetKind === 'blueprint'
+          ? '構成から改修して再評価しました'
+          : '言葉の綴り方だけ改修して再評価しました';
+      toast(`${label}（${res.executed?.length || 0}件更新）`);
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      state.busy = false;
+      state.runningNodeId = null;
+      rerender();
+    }
+  },
+
+  async saveEdition(boardKind) {
+    try {
+      const res = await api.saveEdition(state.activeProject, boardKind, null, state.activeProject.title);
+      state.activeProject = res.project;
+      toast(`v${res.edition.number} を保存しました`);
+      rerender();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  async sendToSpecialists(editionId) {
+    try {
+      const res = await api.sendToSpecialists(state.activeProject, editionId, ['character', 'world']);
+      state.activeProject = res.project;
+      toast('キャラ・世界観ボードへ送信しました');
+      rerender();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  async returnToScenario(editionId) {
+    try {
+      const res = await api.returnToScenario(state.activeProject, editionId);
+      state.activeProject = res.project;
+      state.activeBoard = 'scenario';
+      state.selectedNodeId = state.activeProject.boards.scenario.nodes.find((n) => n.type === 'scenario-draft')?.id || null;
+      toast('シナリオボードへ返却しました');
+      rerender();
+    } catch (err) {
+      toast(err.message, true);
+    }
+  },
+
+  exportJson() {
+    if (!state.activeProject) return;
+    const blob = new Blob([JSON.stringify(state.activeProject, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${state.activeProject.title || 'storygraph'}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('作品JSONを書き出しました');
+  },
+};
+
+async function boot() {
+  initDialogs();
+
+  document.getElementById('btn-home').onclick = () => {
+    state.readingOpen = false;
+    state.view = 'playground';
+    rerender();
+  };
+  document.getElementById('btn-provider').onclick = () => {
+    const reopen = async () => {
+      state.providerStatus = await api.status();
+      if (!state.providerStatus.providers?.find((p) => p.id === state.provider && p.available)) {
+        state.provider = 'demo';
+      }
+      updateProviderButton();
+      openProviderModal(state.providerStatus, state.provider, (id) => {
+        state.provider = id;
+        updateProviderButton();
+        toast(`生成エンジンを「${id}」に切り替えました`);
+      }, {
+        onSaveByokKey: async (providerId, key) => {
+          setByokKey(providerId, key);
+          toast(`${providerId} APIキーをこのブラウザに保存しました`);
+          await reopen();
+        },
+        onClearByokKeys: async () => {
+          clearByokKeys();
+          toast('保存していたAPIキーを削除しました');
+          await reopen();
+        },
+      });
+    };
+    reopen();
+  };
+
+  for (const tab of document.querySelectorAll('.nav-tab')) {
+    tab.onclick = () => {
+      if (tab.dataset.view === 'playground') state.readingOpen = false;
+      actions.setView(tab.dataset.view);
+    };
+  }
+
+  try {
+    const [status, list] = await Promise.all([api.status(), api.listProjects()]);
+    state.providerStatus = status;
+    state.provider = status.defaultProvider || 'demo';
+    updateProviderButton();
+    state.summaries = list.projects;
+    if (list.projects.length) {
+      const first = await api.getProject(list.projects[0].id);
+      state.activeProject = first.project;
+      state.selectedXrayId = first.project.xray?.[0]?.id || null;
+      state.selectedNodeId = first.project.boards.scenario.nodes[1]?.id || first.project.boards.scenario.nodes[0]?.id || null;
+    }
+    rerender();
+  } catch (err) {
+    toast('初期化に失敗しました: ' + err.message, true);
+  }
+}
+
+boot();

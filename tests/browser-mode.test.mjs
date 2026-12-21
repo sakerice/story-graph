@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BrowserProjectStore } from '../public/js/browser-store.mjs';
+import { createBrowserApi, runBrowserProvider } from '../public/js/browser-runner.mjs';
+
+test('静的ブラウザモード（IndexedDB代替メモリ）がサーバーなしで作成・実行・3段階改修・往復連携まで完結する', async () => {
+  const store = new BrowserProjectStore({ forceMemory: true });
+  const browserApi = createBrowserApi(store, {
+    getKeys: () => ({ gemini: '', openai: '', anthropic: '' }),
+  });
+
+  const status = await browserApi.status();
+  assert.equal(status.mode, 'static');
+  assert.equal(status.defaultProvider, 'demo');
+
+  const list = await browserApi.listProjects();
+  assert.equal(list.projects.length, 3);
+  assert.deepEqual(
+    list.projects.map((p) => p.title),
+    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', 'あかい長ぐつと水たまり'],
+  );
+
+  // 新規スターター作成 → ボード実行 → 3段階改修（spine）→ 往復連携
+  const { project } = await browserApi.createProject({ mode: 'starter', presetIndex: 0 });
+  const runRes = await browserApi.runBoard(project, 'scenario', 'demo');
+  assert.ok(runRes.executed.length >= 4);
+
+  const revRes = await browserApi.applyRevision(runRes.project, 's-critic', 'spine', 'demo', true);
+  assert.equal(revRes.revision.targetKind, 'spine');
+  assert.ok(revRes.executed.length >= 4);
+
+  const edRes = await browserApi.saveEdition(revRes.project, 'scenario', null, 'テスト版');
+  assert.equal(edRes.edition.number, 1);
+
+  const sentRes = await browserApi.sendToSpecialists(edRes.project, edRes.edition.id, ['character', 'world']);
+  assert.equal(sentRes.updated.length, 2);
+
+  const chRun = await browserApi.runBoard(sentRes.project, 'character', 'demo');
+  const chEd = await browserApi.saveEdition(chRun.project, 'character', null, 'キャラ版');
+  const retRes = await browserApi.returnToScenario(chEd.project, chEd.edition.id);
+  assert.ok(retRes.project.boards.scenario.nodes.find((n) => n.id === 's-spine').stale);
+});
+
+test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定エラーが正しい', async () => {
+  await assert.rejects(
+    () => runBrowserProvider('gemini', { medium: 'text', prompt: 'hi' }, fetch, { gemini: '' }),
+    /APIキーが設定されていません/,
+  );
+
+  const gm = await runBrowserProvider(
+    'gemini',
+    { medium: 'text', prompt: 'hello' },
+    async (url) => {
+      assert.match(url, /generativelanguage\.googleapis\.com.*key=gm-test/);
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'gm-browser-ok' }] } }] }) };
+    },
+    { gemini: 'gm-test' },
+  );
+  assert.equal(gm.value, 'gm-browser-ok');
+
+  const oa = await runBrowserProvider(
+    'openai',
+    { medium: 'text', prompt: 'hello' },
+    async (url, init) => {
+      assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+      assert.equal(init.headers.Authorization, 'Bearer sk-test');
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'oa-browser-ok' } }] }) };
+    },
+    { openai: 'sk-test' },
+  );
+  assert.equal(oa.value, 'oa-browser-ok');
+
+  const an = await runBrowserProvider(
+    'anthropic',
+    { medium: 'text', prompt: 'hello' },
+    async (url, init) => {
+      assert.equal(url, 'https://api.anthropic.com/v1/messages');
+      assert.equal(init.headers['anthropic-dangerous-direct-browser-access'], 'true');
+      return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'an-browser-ok' }] }) };
+    },
+    { anthropic: 'an-test' },
+  );
+  assert.equal(an.value, 'an-browser-ok');
+});

@@ -1,0 +1,204 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  PATTERN_PRESETS,
+  GENERAL_REVIEW_FRAMEWORK,
+  compilePatternDirective,
+  CRAFT_TECHNIQUES,
+  validateEmotionCurve,
+  auditWorldClarity,
+  STORY_SCALE_TIERS,
+  getStoryScaleTier,
+  auditStorySpine,
+  auditBlueprintStructure,
+  auditProseCraft,
+  parseDiagnosisVerdicts,
+} from '../shared/story-patterns.mjs';
+import { createShowcaseProjects } from '../shared/presets.mjs';
+
+const PUBLIC_DIR = resolve(process.cwd(), 'public');
+
+test('汎用4軸レビューフレームワークと全8パターンプリセットが有効に機能する', () => {
+  assert.deepEqual(
+    GENERAL_REVIEW_FRAMEWORK.map((a) => a.id),
+    ['consistency', 'motivation', 'balance', 'prose'],
+  );
+  for (const cat of ['opening', 'promiseBeyond', 'conflict', 'craft', 'stressArc', 'twistReversal', 'emotionCurve', 'subplot']) {
+    const presets = PATTERN_PRESETS[cat];
+    assert.ok(Array.isArray(presets) && presets.length >= 4, `${cat} のプリセット数が不足`);
+    for (const preset of presets) {
+      const directive = compilePatternDirective(cat, preset.params);
+      assert.ok(directive.length > 40, `${cat}/${preset.id} の指示文が短すぎます`);
+    }
+  }
+  const craftText = compilePatternDirective('craft', {
+    pacingCurve: 'jo-ha-kyu',
+    techniques: CRAFT_TECHNIQUES.map((t) => t.id),
+  });
+  assert.match(craftText, /観客だけ先に気づかせる/);
+});
+
+test('PATTERN_PRESETS.subplot に旧作固有の語句が混入していない', () => {
+  const raw = JSON.stringify(PATTERN_PRESETS);
+  for (const legacy of ['転院搬送', 'バスの電圧低下', '姉の手帳', 'コインランドリー', '潮待ち', '七秒ルール']) {
+    assert.ok(!raw.includes(legacy), `プリセットに旧作固有語が混入しています: ${legacy}`);
+  }
+});
+
+test('validateEmotionCurve が3連続同トーン・中間点非反転・強度不足・浅い底を検出する', () => {
+  const flat = [
+    { id: 'S1', tone: 'hope', intensity: 2 },
+    { id: 'S2', tone: 'hope', intensity: 3 },
+    { id: 'S3', tone: 'hope', intensity: 4 },
+    { id: 'S4', tone: 'hope', intensity: 4 },
+  ];
+  const errs = validateEmotionCurve(flat, { curveShape: 'man_in_hole', forbidFlatRun: true, midpointFlip: true, climaxIntensity: 5 });
+  assert.ok(errs.some((m) => m.includes('3段連続')));
+  assert.ok(errs.some((m) => m.includes('反転していません')));
+  assert.ok(errs.some((m) => m.includes('最大強度')));
+  assert.ok(errs.some((m) => m.includes('最底辺が浅すぎます')));
+
+  const sharpWithFlip = [
+    { id: 'S1', tone: 'hope', intensity: 2 },
+    { id: 'S2', tone: 'loss', intensity: 5 },
+    { id: 'S3', tone: 'hope', intensity: 4 },
+    { id: 'S4', tone: 'hope', intensity: 5 },
+  ];
+  assert.equal(validateEmotionCurve(sharpWithFlip, { curveShape: 'man_in_hole', forbidFlatRun: true, midpointFlip: true, climaxIntensity: 5 }).length, 0);
+});
+
+test('auditWorldClarity が冒頭の設定語過密・裏設定漏れを検出し、クリアな冒頭を通過させる', () => {
+  const messy = '## テスト\n\n「用語A」「用語B」「用語C」「用語D」「用語E」「用語F」が交差する。';
+  assert.ok(auditWorldClarity(messy, { minLength: 20 }).some((w) => w.includes('固有語・特殊語が多すぎます')));
+
+  const leak = '## テスト\n\n朝の道。\n- **W01**: ルール説明。' + 'あ'.repeat(240);
+  assert.ok(auditWorldClarity(leak).some((w) => w.includes('W01')));
+
+  const clean = '## テスト\n\n' + '夜明け前の商店街で、小さな石窯パン屋の窓だけがオレンジ色に光っている。約束はひとつだけ。'.repeat(5);
+  assert.equal(auditWorldClarity(clean).length, 0);
+});
+
+test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査する', () => {
+  assert.equal(STORY_SCALE_TIERS.length, 4);
+  assert.equal(getStoryScaleTier('picture-book').needsEmpathySetup, false);
+  assert.equal(getStoryScaleTier('light-novel').needsEmpathySetup, true);
+
+  const shortSpine = '## 因果\n- 小さい → 中くらい → 大きい、と進む。';
+  assert.equal(auditStorySpine(shortSpine, { length: 'light-novel' }).ok, false);
+  assert.equal(auditStorySpine('## 因果\n- 小さい水たまりを跳ぶ → 雲を見る → 大きい水たまりで虹を見つける。引き算して3ビートのみ。', { length: 'picture-book' }).ok, true);
+
+  const fullSpine = [
+    '## 因果の背骨',
+    '### 時系列・因果チェーン',
+    '1. 発端 → 2. 着手 → 3. 決断 → 4. 反転',
+    '### 人物別の既知・未知表',
+    '主人公は裏の積立を知らない。終盤で知る。',
+    '### 時刻・距離・物理の検算',
+    '30個×30分×4回＝2時間。06:45完了、07:00締切に15分余裕。',
+    '### 引き算の設計',
+    '悪役や過剰なサブキャラは出さない。',
+  ].join('\n');
+  assert.equal(auditStorySpine(fullSpine, { length: 'light-novel' }).ok, true);
+});
+
+test('auditBlueprintStructure が規模別密度と絵本の詰め込み過多を汎用検査する', () => {
+  const thinPlot = '## 構成\n- S1 町に塔がある。毎朝光が届く。\n- S2 嵐が来て危ない。\n- S3 助ける。';
+  assert.equal(auditBlueprintStructure(thinPlot, { length: 'light-novel', hasConflict: true }).ok, false);
+  assert.equal(auditBlueprintStructure(thinPlot, { length: 'picture-book', hasConflict: true }).ok, true);
+
+  const bloatedPictureBook = '## 構成\n' + '設定と過去の対立と裏事情。'.repeat(160);
+  assert.ok(auditBlueprintStructure(bloatedPictureBook, { length: 'picture-book' }).warnings.some((w) => w.includes('バランス過多')));
+
+  const solidPlot = '## 構成\n- S1 過去の記憶と日常で守ってきた価値の重みに事前共感。連絡を絶った事情と今限りの期限がある。\n- S2 自分の夢 vs 約束で板挟みになり迷う。\n- S3 決断の直後に裏の線と合流して反転。';
+  assert.equal(auditBlueprintStructure(solidPlot, { length: 'light-novel', hasConflict: true }).ok, true);
+});
+
+test('auditProseCraft が汎用メタ表現と小説S番号漏れのみを検出し、特定物語の単語に誤反応しない', () => {
+  assert.ok(auditProseCraft('この町ではそういう設定だ。').some((w) => w.includes('メタ表現')));
+  assert.ok(auditProseCraft('## タイトル\n\n### S1 冒頭\n本文。', { medium: '短編小説' }).some((w) => w.includes('構成コード')));
+  // 日常語・任意語（合言葉など）をハードコードで弾かない
+  assert.equal(auditProseCraft('子どもたちが秘密基地の合言葉を決めて笑った。', { medium: '短編小説' }).length, 0);
+});
+
+test('parseDiagnosisVerdicts が3段階（因果骨格 / 構成 / 表現）の判定ピルと改修フラグを正しく抽出する', () => {
+  const bpSpineWarn = parseDiagnosisVerdicts(
+    'blueprint-critic',
+    '- 因果の背骨段階: **要修正** — 時刻検算が未記入。\n- 構成（プロット）段階: **合格** — 構成自体は整理済み。\n- 判定: **要修正（因果の背骨から作り直し）**',
+  );
+  assert.equal(bpSpineWarn.spineNeedsFix, true);
+  assert.equal(bpSpineWarn.plotNeedsFix, false);
+  assert.equal(bpSpineWarn.pills.length, 2);
+
+  const finalSplit = parseDiagnosisVerdicts(
+    'story-critic-feedback',
+    '### ① 3段階の原因切り分け診断\n- **因果の背骨段階**: **合格** — 整合済み。\n- **構成（プロット）段階**: **合格** — 問題なし。\n- **言葉・表現（執筆）段階**: **要調整** — メタ表現が漏れている。\n- **直し先の判定**: 表現だけ直してください。',
+  );
+  assert.equal(finalSplit.spineNeedsFix, false);
+  assert.equal(finalSplit.plotNeedsFix, false);
+  assert.equal(finalSplit.proseNeedsFix, true);
+  assert.equal(finalSplit.pills.length, 3);
+  assert.match(finalSplit.nextAction, /表現だけ/);
+});
+
+test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在・因果/構成/表現全合格・X-Ray完全一致である', () => {
+  const works = createShowcaseProjects();
+  assert.equal(works.length, 3);
+  assert.deepEqual(
+    works.map((w) => w.title),
+    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', 'あかい長ぐつと水たまり'],
+  );
+
+  const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉'];
+  for (const work of works) {
+    const serialized = JSON.stringify(work);
+    for (const term of forbidden) {
+      assert.ok(!serialized.includes(term), `${work.title} に旧作残骸が残っています: ${term}`);
+    }
+
+    const spineOut = work.boards.scenario.nodes.find((n) => n.type === 'story-spine')?.output || '';
+    const bpOut = work.boards.scenario.nodes.find((n) => n.type === 'story-blueprint')?.output || '';
+    const bpCriticOut = work.boards.scenario.nodes.find((n) => n.type === 'blueprint-critic')?.output || '';
+    const draft = work.boards.scenario.nodes.find((n) => n.type === 'scenario-draft')?.output || '';
+    const finalCriticOut = work.boards.scenario.nodes.find((n) => n.type === 'story-critic-feedback')?.output || '';
+    const seed = work.boards.scenario.nodes.find((n) => n.type === 'scenario-seed')?.params || {};
+
+    assert.ok(spineOut.length >= 60, `${work.title} に因果の背骨がありません`);
+    assert.ok(bpOut.length >= 80, `${work.title} に場面構成がありません`);
+    assert.equal(auditStorySpine(spineOut, { length: seed.length }).ok, true, `${work.title} の因果の背骨が警告あり: ${auditStorySpine(spineOut, { length: seed.length }).warnings.join(' / ')}`);
+    assert.equal(auditWorldClarity(draft).length, 0, `${work.title} の冒頭クリア検査警告`);
+    assert.equal(auditProseCraft(draft, { medium: seed.medium }).length, 0, `${work.title} の表現メタ漏洩警告`);
+
+    // 3段階診断ピルがすべて合格判定
+    const bpVerdict = parseDiagnosisVerdicts('blueprint-critic', bpCriticOut);
+    const finalVerdict = parseDiagnosisVerdicts('story-critic-feedback', finalCriticOut);
+    assert.equal(bpVerdict.spineNeedsFix, false, `${work.title} 構成審査の因果骨格が要修正`);
+    assert.equal(bpVerdict.plotNeedsFix, false, `${work.title} 構成審査の構成が要修正`);
+    assert.equal(finalVerdict.spineNeedsFix, false, `${work.title} 最終診断の因果骨格が要修正`);
+    assert.equal(finalVerdict.plotNeedsFix, false, `${work.title} 最終診断の構成が要修正`);
+    assert.equal(finalVerdict.proseNeedsFix, false, `${work.title} 最終診断の表現が要修正`);
+
+    // X-Ray 注釈が本文完全一致＆参照ノード実在
+    assert.ok(work.xray.length >= 4, `${work.title} の X-Ray が不足`);
+    for (const xr of work.xray) {
+      assert.ok(draft.includes(xr.quote), `${work.title} の X-Ray quote が本文に見つかりません: ${xr.quote}`);
+      assert.ok(work.boards[xr.board]?.nodes?.some((n) => n.id === xr.nodeId), `${work.title} の参照ノードが存在しません: ${xr.board}/${xr.nodeId}`);
+    }
+
+    // 氷山フィルタと5枚の実画像（ディスク存在確認）
+    assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-story-brief'), `${work.title} に氷山フィルタがありません`);
+    assert.match(work.coverImage, /^\/art\/(bakery|elevator|boots)\/scene-art\.jpg$/);
+    const imgNodes = [
+      ...work.boards.character.nodes.filter((n) => n.image),
+      ...work.boards.world.nodes.filter((n) => n.image),
+    ];
+    assert.equal(imgNodes.length, 5, `${work.title} の画像ノード数が5枚ではありません`);
+    for (const imgNode of imgNodes) {
+      assert.match(imgNode.image, /^\/art\/(bakery|elevator|boots)\/[^/]+\.jpg$/);
+      if (existsSync(resolve(PUBLIC_DIR, 'art/boots/scene-art.jpg'))) {
+        assert.ok(existsSync(resolve(PUBLIC_DIR, '.' + imgNode.image)), `画像ファイルが存在しません: ${imgNode.image}`);
+      }
+    }
+  }
+});

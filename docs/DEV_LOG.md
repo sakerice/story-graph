@@ -13,8 +13,7 @@
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
 | 1 | **iOS 1.0 アプリ版（`feat/native-ios-app`）の確認と AdMob ID 発行** | Capacitor 8 + SPM で `ios/` プロジェクト生成・AdMob/ATT・共有・Haptics・2本指ピンチズーム・スマホ用ボトムシート・1024pxアイコン・`PrivacyInfo.xcprivacy` 実装済み（33/33テスト PASS、`xcodebuild` Simulator Build 成功）。現在は Google 公式テスト ID。 | 実機/シミュレータで確認の上、StoryGraph 専用の AdMob アプリ/ユニット ID を発行するか、および [IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md) の App Store Connect 登録内容で問題ないか。 | テスト確認後に AdMob ID 発行＆TestFlight |
-| 2 | **v6 のローカル確認と `main` マージ／本番デプロイ** | `feat/diverse-synergy-modes`（`db17606`〜`25f2a2d`）および派生 `feat/native-ios-app` に保存済み。ローカル `http://127.0.0.1:4320/` で全6見本が v6 へ自動同期・全30枚 HTTP 200。本番 `story-graph.pages.dev` はまだ v3（`1863256`）。 | 本文の厚み・人称安定・6異種メディアのアートワーク違いを確認の上、`main` へマージ＆Cloudflare Pages 本番デプロイしてよいか。 | ローカル確認OK後にマージ＆デプロイ |
-| 3 | **カスタムドメイン `story-graph.srapps.us` の紐付け** | Cloudflare Pages 上の `story-graph.pages.dev` は公開済み。`story-graph.srapps.us` は DNS 未解決／未紐付け。 | Pages カスタムドメイン登録と DNS 設定を今進めるか、v6 デプロイと同時に行うか。 | v6 デプロイ承認後に同時実施 |
+| 2 | **v6 のローカル確認と `main` マージ／本番デプロイ** | `feat/diverse-synergy-modes`（`db17606`〜`25f2a2d`）および派生 `feat/native-ios-app` に保存済み。ローカル `http://127.0.0.1:4320/` で全6見本が v6 へ自動同期・全30枚 HTTP 200。本番 `story-graph.srapps.us` / `story-graph.pages.dev` はまだ v3（`1863256`）。 | 本文の厚み・人称安定・6異種メディアのアートワーク違いを確認の上、`main` へマージ＆Cloudflare Pages 本番デプロイしてよいか。 | ローカル確認OK後にマージ＆デプロイ |
 
 ---
 
@@ -22,6 +21,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-23 | **カスタムドメイン `story-graph.srapps.us` 開通** | Cloudflare Pages へのカスタムドメイン紐付け・HTTPS 200・静的アセット（CSS/JS）配信を確認済み。 |
 | 2026-12-23 | **iOS ネイティブアプリは Capacitor 8 + SPM／無料＋AdMob/ATT／iPhone・iPad 両対応** | `srapps-billing/README.md`・`kasanete`・`buzzmap` の共通流儀に揃え、既存 Web ソース（ゼロバンドラ ESM）をそのまま包装する。Bundle ID は `us.srapps.storygraph`（開発 `.dev`）。他アプリの AdMob ID は絶対に流用しない。 |
 | 2026-12-23 | **6異種メディア・1作品内5枚完全統一のアート方針** | 画材名だけでは黒主線・アニメ顔に収束し、同一作品内で旧画風と新画風が混在していたため。「表現メディア × 主線ポリシー × 頭身造形 × 収束禁止指定（`negativeGuard`）」の4軸で6画風を定義し、全5枚（場面・地域・多面図・表情・小道具）を統一する。 |
 | 2026-12-23 | **POV・人称ロック＆2段目のWhy3点厳格監査をエンジン標準化** | 単語1語マッチでは「ある出来事」等の空洞表現・代替案未棄却・人称ブレ（`俺⇔僕` 等）・媒体混在（小説内の脚本ト書き等）を素通りするため、`audit.mjs` に構造監査を実装。 |
@@ -37,6 +37,10 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-23 08:09｜カスタムドメイン `story-graph.srapps.us` 開通確認
+- **ブランチ**: `feat/native-ios-app`（記録更新）
+- **内容**: Cloudflare Pages に登録されたカスタムドメイン `https://story-graph.srapps.us/` の開通を確認。初回確認直後の伝播中 `HTTP/2 522` の後、`HTTP/2 200`・タイトル `<title>StoryGraph — ノードで組み立てるストーリー創作スタジオ</title>`・`/css/app.css`（200）・`/js/main.mjs`（200）の正常配信を確認済み（現在配信中は `main` ブランチの v3 `1863256`）。
 
 ### 2026-12-23 07:45｜iOS ネイティブアプリ化（Capacitor 8 + SPM + AdMob/ATT + モバイルタッチUI最適化）
 - **ブランチ**: `feat/native-ios-app`（`feat/diverse-synergy-modes` から派生・未マージ）

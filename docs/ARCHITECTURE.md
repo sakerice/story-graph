@@ -157,7 +157,7 @@ flowchart TD
   - `npm run build:ios` → `npm run build && npx cap sync ios`（Capacitor 8 + SPM / `ios/`）
   - `npm run open:ios` → Xcode で `ios/App/App.xcodeproj` を開く
   - Cloudflare Pages 本番：`https://story-graph.pages.dev/`（`wrangler@3` 使用、`main` マージ・デプロイはユーザー承認後のみ）。
-  - カスタムドメイン：`https://story-graph.srapps.us/`（DNS/紐付け未完了）。
+  - カスタムドメイン：`https://story-graph.srapps.us/`（開通・HTTPS 200 確認済み）。
 
 ---
 

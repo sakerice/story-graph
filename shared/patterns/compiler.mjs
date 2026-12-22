@@ -1,6 +1,11 @@
 // 面白さデザインパターン・ノードのパラメータをLLMプロンプト向けの設計指示文へ変換
 import {
   SYNERGY_MODES,
+  ART_STYLES,
+  CHAR_ARCHETYPE_PATTERNS,
+  SHAPE_LANGUAGES,
+  WORLD_DESIGN_PATTERNS,
+  LIGHTING_SCRIPTS,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -159,6 +164,56 @@ export function compilePatternDirective(category, params = {}) {
       params.whyPayoffLink ? `- 2段目のWhyへの反転応答: ${params.whyPayoffLink}` : '',
       params.groundedFacts ? `- 逸脱禁止の確定事実（未設定主張の防止）: ${params.groundedFacts}` : '',
       '- 厳守: 表の事情だけでなく2段目のWhyまで掘り下げ、確定事実にない設定（勝手な異動・離脱・背景等）を勢いで本文に書かないこと。',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'charPersona') {
+    const arch = labelOf(CHAR_ARCHETYPE_PATTERNS, params.archetypePattern);
+    const shape = labelOf(SHAPE_LANGUAGES, params.shapeLanguage);
+    return [
+      `【キャラ造形・魅力パターン｜${arch}】`,
+      `- 役割方針: ${descOf(CHAR_ARCHETYPE_PATTERNS, params.archetypePattern)}`,
+      `- シェイプランゲージ: ${shape}（${descOf(SHAPE_LANGUAGES, params.shapeLanguage)}）`,
+      params.silhouetteKey ? `- 黒塗りシルエット3点: ${params.silhouetteKey}` : '',
+      params.habitOrTic ? `- 記憶に残る身体の癖・所作: ${params.habitOrTic}` : '',
+      params.surfaceVsInner ? `- 外見と内面のギャップ（二面性）: ${params.surfaceVsInner}` : '',
+      params.buddyContrast ? `- 相棒・世界とのコントラスト: ${params.buddyContrast}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'charArtDir') {
+    const style = labelOf(ART_STYLES, params.artMovement);
+    return [
+      `【キャラ画風・配色ディレクション｜${style}】`,
+      `- 画風ムーブメント: ${style}（${descOf(ART_STYLES, params.artMovement)}）`,
+      params.colorRatio ? `- 60-30-10配色設計: ${params.colorRatio}` : '',
+      params.textureAndLine ? `- 描線・質感ルール: ${params.textureAndLine}` : '',
+      params.compositionNote ? `- 構図・カメラ意図: ${params.compositionNote}` : '',
+      '- 厳守: ありきたりな均一アニメ調に寄せず、指定された画風ムーブメント特有の筆致・紙目・線幅・色面を前面に出すこと。文字や透かしは入れない。',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'worldDesign') {
+    const wp = labelOf(WORLD_DESIGN_PATTERNS, params.worldPattern);
+    return [
+      `【世界設計・生活感パターン｜${wp}】`,
+      `- 設計メソッド: ${descOf(WORLD_DESIGN_PATTERNS, params.worldPattern)}`,
+      params.sensoryAnchor ? `- 五感アンカー（匂い・音・手触り）: ${params.sensoryAnchor}` : '',
+      params.envStorytelling ? `- 環境ストーリーテリング（語らず見せる痕跡）: ${params.envStorytelling}` : '',
+      params.socialRuleDetail ? `- 社会・暗黙ルールの厚み: ${params.socialRuleDetail}` : '',
+    ].filter(Boolean).join('\n');
+  }
+
+  if (category === 'worldArtDir') {
+    const style = labelOf(ART_STYLES, params.artMovement);
+    const light = labelOf(LIGHTING_SCRIPTS, params.lightingScript);
+    return [
+      `【世界画風・光カラースクリプト｜${style} × ${light}】`,
+      `- 画風ムーブメント: ${style}（${descOf(ART_STYLES, params.artMovement)}）`,
+      `- 光のカラースクリプト: ${light}（${descOf(LIGHTING_SCRIPTS, params.lightingScript)}）`,
+      params.archRule ? `- 建築・空間フォルム規則: ${params.archRule}` : '',
+      params.envPalette ? `- 環境60-30-10配色: ${params.envPalette}` : '',
+      '- 厳守: 画風ムーブメントと光設計を世界観アート全体で一貫させ、文字・看板文字・透かしは一切入れない。',
     ].filter(Boolean).join('\n');
   }
 

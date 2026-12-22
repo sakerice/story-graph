@@ -221,18 +221,35 @@ export function buildMemoryClinicShowcase(now = '2026-12-23T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'カズヤ',
-    role: '38歳・誠実な記憶消去技師',
-    ageLook: '38歳・端正で落ち着いた佇まい、曇りのない眼差し',
-    silhouette: '真っ白なミニマル白衣、銀縁メガネ、左胸に星印のない銀バッジ',
-    palette: 'ピュアホワイト × アイスシルバー × コバルトブルー',
-    signatureMark: '銀縁メガネと、カルテ右肩へ押す星印スタンプ',
-    desireAndFear: '患者に穏やかな明日を渡したい。その善意が永遠のすれ違いを生むとは知らなかった',
-    speechSample: '「はじめまして」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'カズヤ',
+      role: '38歳・誠実な記憶消去技師',
+      ageLook: '38歳・端正で落ち着いた佇まい、曇りのない眼差し',
+      silhouette: '真っ白なミニマル白衣、銀縁メガネ、左胸に星印のない銀バッジ',
+      palette: 'ピュアホワイト × アイスシルバー × コバルトブルー',
+      signatureMark: '銀縁メガネと、カルテ右肩へ押す星印スタンプ',
+      desireAndFear: '患者に穏やかな明日を渡したい。その善意が永遠のすれ違いを生むとは知らなかった',
+      speechSample: '「はじめまして」',
+    },
+    { charPersona: 'flaw-strength-minimal', charArtDir: 'art-swiss' },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
-  if (cProf) { cProf.output = '## 人物設定｜カズヤ\n\n- 38歳の誠実な専門職。善意を貫くからこそビターなループから抜けられない。'; cProf.origin = '完成見本'; }
+  if (cProf) {
+    cProf.output = `## 人物設定・魅力設計｜カズヤ（38）
+
+### 造形パターン＆二面性
+- **魅力パターン**: 長所と短所の表裏一体（Pixar型）
+- **シェイプランゲージ**: 四角ベース（直線的な白衣・整った前髪・空白の銀バッジ）
+- **表 vs 裏**: 表は「患者を救う誠実で完璧な合理主義者」／ 裏は「善意そのものが盲点となり自分と恋人を永遠のループへ閉じ込める」
+- **記憶に残る癖**: 確信しているときほど声を荒げず、銀縁眼鏡の位置を静かに一度だけ直す
+
+### 画風・60-30-10配色（スイス・ミニマル／硬質グラフィックSF）
+- **60% ベース**: マットな純白
+- **30% サブ**: クールシルバー・スレートグレー
+- **10% 差し色**: コバルトブルー（ホログラムと青いバラ1色のみ）`;
+    cProf.origin = '完成見本';
+  }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
   if (cTurn) { cTurn.image = '/art/clinic/turnaround.jpg'; cTurn.output = 'カズヤの4面図設定シート'; cTurn.origin = '新規生成アート'; }
   const cExpr = charBoard.nodes.find((n) => n.id === 'c-expr');
@@ -240,17 +257,30 @@ export function buildMemoryClinicShowcase(now = '2026-12-23T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/clinic/costume.jpg'; cCost.output = '白タブレット・星印スタンプ・青いバラ・ヘッドセット設定画'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '純白の記憶消去クリニック',
-    oneLinePicture: '靴音も響かない純白のガラス空間に、一輪の青いバラだけが鮮やかに浮かぶ近未来クリニック。',
-    coreRule: '消去対象の確認でホログラム映像を照合したあと、カルテ右肩に再診の星印を押して完了する。',
-    spatialMap: '青いバラの待合室 ━━ 純白の廊下 ━━ 施術室・モニター',
-    dailyLife: '痛みだけを静かに切り抜き、翌日には軽やかな笑顔で社会へ戻す清潔な日常。',
-    customsAndFood: '消去完了のたびに星印スタンプを1つ押す静かな儀式。',
-    languageRule: '余計な形容詞を削ぎ落とした透明で硬質なショートショート文体。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '純白の記憶消去クリニック',
+      oneLinePicture: '靴音も響かない純白のガラス空間に、一輪の青いバラだけが鮮やかに浮かぶ近未来クリニック。',
+      coreRule: '消去対象の確認でホログラム映像を照合したあと、カルテ右肩に再診の星印を押して完了する。',
+      spatialMap: '青いバラの待合室 ━━ 純白の廊下 ━━ 施術室・モニター',
+      dailyLife: '痛みだけを静かに切り抜き、翌日には軽やかな笑顔で社会へ戻す清潔な日常。',
+      customsAndFood: '消去完了のたびに星印スタンプを1つ押す静かな儀式。',
+      languageRule: '余計な形容詞を削ぎ落とした透明で硬質なショートショート文体。',
+    },
+    { worldDesign: 'wd-uncanny', worldArtDir: 'w-art-swiss' },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
-  if (wCul) { wCul.output = '## 世界観｜記憶消去クリニック\n\n- 悪意ではなく「合理的な善意」で成り立つ清潔な医療制度の冷たさ。'; wCul.origin = '完成見本'; }
+  if (wCul) {
+    wCul.output = `## 世俗文化・暮らし・習慣｜純白の記憶消去クリニック
+*メソッド: 清潔すぎる異和感（秩序＋1点異物） × スイス・ミニマル×無機質単色光*
+
+### 【表のルール】
+- 消去対象をホログラムで確認し、完了後にカルテ右肩へ再診の星印を押す。
+### 【氷山の水面下（五感・環境ストーリーテリング）】
+- **五感アンカー**: 無音に近い廊下・ガラスの反射・消毒液の静けさと、青いバラ1輪だけの鮮烈な色彩。
+- **環境語り**: 塵ひとつない空間に1つだけ増え続ける「6→7つの星印」が、繰り返される善意のループを無言で語る。`;
+    wCul.origin = '完成見本';
+  }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');
   if (wLang) { wLang.output = '## 表現制御｜記憶消去クリニック\n\n- 同じ「はじめまして」の反復と、静かな体言止めだけで戦慄を残す。'; wLang.origin = '完成見本'; }
   const wBrief = worldBoard.nodes.find((n) => n.id === 'w-brief');

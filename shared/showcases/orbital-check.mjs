@@ -344,18 +344,34 @@ export function buildOrbitalCheckShowcase(now = '2026-12-22T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'ミオ',
-    role: '軌道エレベーター高度12km中継ゴンドラの主任点検技師',
-    ageLook: '26歳・機敏だが張り詰めた表情、規則への厳格さが滲む姿勢',
-    silhouette: 'まとめた濃い茶髪、白×オレンジ×ネイビーの高高度防護ジャケット、安全帯ハーネス',
-    palette: 'シグナルオレンジ × スノーホワイト × ディープネイビー',
-    signatureMark: '右肩の安全帯カラビナ、腰の工具ポーチ、胸ポケットの防水チェックボード（タカシのメモ入り）',
-    desireAndFear: 'こんな現場から無事に降りたいだけ。タカシを失った反動から規則を絶対に破れない',
-    speechSample: '「規則どおりにやれ。あの人のメモは、もう触らないで」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'ミオ',
+      role: '軌道エレベーター高度12km中継ゴンドラの主任点検技師',
+      ageLook: '26歳・機敏だが張り詰めた表情、規則への厳格さが滲む姿勢',
+      silhouette: 'まとめた濃い茶髪、白×オレンジ×ネイビーの高高度防護ジャケット、安全帯ハーネス',
+      palette: 'シグナルオレンジ × スノーホワイト × ディープネイビー',
+      signatureMark: '右肩の安全帯カラビナ、腰の工具ポーチ、胸ポケットの防水チェックボード（タカシのメモ入り）',
+      desireAndFear: 'こんな現場から無事に降りたいだけ。タカシを失った反動から規則を絶対に破れない',
+      speechSample: '「規則どおりにやれ。あの人のメモは、もう触らないで」',
+    },
+    { charPersona: 'armor-crack-square', charArtDir: 'art-cinematic' },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
-  if (cProf) { cProf.output = '## 人物設定｜ミオ\n\n- **心理の核**: タカシの死を規則破りのせいと誤解し、反動で厳格化。メモと青い絶縁体を嫌い続けている。\n- **変化**: 正規手順の限界 → 血のにじむメモで真意を知る → 安全帯（規則）を外す → 絶縁体を引いて仕事とタカシへの想いを解き放つ。'; cProf.origin = '完成見本'; }
+  if (cProf) {
+    cProf.output = `## 人物設定・魅力設計｜ミオ（26）
+
+### 造形パターン＆二面性
+- **魅力パターン**: 鎧とほころび型（規律の裏の人間味）
+- **シェイプランゲージ**: 四角ベース（防護ジャケット・安全帯ハーネス・堅く結んだ髪）
+- **記憶に残る癖**: 動揺するほど胸ポケットのチェックボード（タカシのメモ入り）を強く押さえる
+
+### 画風・60-30-10配色（シネマティック厚塗り・映画光影）
+- **60% ベース**: 濃紺・金属スレート
+- **30% サブ**: スノーホワイト・防具グレー
+- **10% 差し色**: シグナルオレンジ＆成層圏の青`;
+    cProf.origin = '完成見本';
+  }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
   if (cTurn) { cTurn.image = '/art/elevator/turnaround.jpg'; cTurn.output = 'ミオの4面図設定シート'; cTurn.origin = '新規生成アート'; }
   const cExpr = charBoard.nodes.find((n) => n.id === 'c-expr');
@@ -363,17 +379,28 @@ export function buildOrbitalCheckShowcase(now = '2026-12-22T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/elevator/costume.jpg'; cCost.output = '防護ジャケット・外れない青い絶縁体・チェックボード設定画'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '赤道軌道エレベーター・中継ゴンドラ4号',
-    oneLinePicture: '荒廃した地球から富裕層だけを宇宙へ運ぶ白い軌道エレベーター。雲海の上で薄給の保守員が命を削る金属の中継ゴンドラ。',
-    coreRule: '積乱雲が接近する14時30分になると落雷回避のため強制シャットダウンがかかり、外壁ハッチが開かなくなる。',
-    spatialMap: 'メインデッキ ━━ 外壁ハッチ（安全帯で30秒） ━━ 側面の狭い点検口（幅50cm・青い絶縁体）',
-    dailyLife: '裕福な乗客が見向きもしない薄給の保守区画で、2人1組が厳しい規則に縛られながら働く。',
-    customsAndFood: '3年前に殉職した先輩が残した青い絶縁体は固着して外れない。',
-    languageRule: '専門用語は最小限。色・秒数・動作・圧倒的な成層圏の光で語る。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '赤道軌道エレベーター・中継ゴンドラ4号',
+      oneLinePicture: '荒廃した地球から富裕層だけを宇宙へ運ぶ白い軌道エレベーター。雲海の上で薄給の保守員が命を削る金属の中継ゴンドラ。',
+      coreRule: '積乱雲が接近する14時30分になると落雷回避のため強制シャットダウンがかかり、外壁ハッチが開かなくなる。',
+      spatialMap: 'メインデッキ ━━ 外壁ハッチ（安全帯で30秒） ━━ 側面の狭い点検口（幅50cm・青い絶縁体）',
+      dailyLife: '裕福な乗客が見向きもしない薄給の保守区画で、2人1組が厳しい規則に縛られながら働く。',
+      customsAndFood: '3年前に殉職した先輩が残した青い絶縁体は固着して外れない。',
+      languageRule: '専門用語は最小限。色・秒数・動作・圧倒的な成層圏の光で語る。',
+    },
+    { worldDesign: 'wd-scale-contrast', worldArtDir: 'w-art-cinematic' },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
-  if (wCul) { wCul.output = '## 世俗文化・抑圧構造｜中継ゴンドラ4号\n\n- 富裕層専用のインフラを薄給の技師が支える格差構造が、ミオの「この仕事が嫌い」という感情とタカシの言葉の落差を補強する。'; wCul.origin = '完成見本'; }
+  if (wCul) {
+    wCul.output = `## 世俗文化・抑圧構造｜中継ゴンドラ4号
+*メソッド: スケール対比（極小現場×極大世界） × シネマティック厚塗り・明暗二分*
+
+### 【五感・環境ストーリーテリング】
+- 剥げ落ちた安全標識・固着した青い絶縁体・狭い保守デッキと、遮光シャッターの向こうの無限の成層圏。
+- 富裕層専用のインフラを薄給の技師が支える格差構造が、ミオの嫌悪感と結末の絶景解放の落差を最大化する。`;
+    wCul.origin = '完成見本';
+  }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');
   if (wLang) { wLang.output = '## 言語体系｜中継ゴンドラ4号\n\n- 抑圧された現場の短い命令口調から、解放後の柔らかな対話へ温度を切り替える。'; wLang.origin = '完成見本'; }
   const wBrief = worldBoard.nodes.find((n) => n.id === 'w-brief');

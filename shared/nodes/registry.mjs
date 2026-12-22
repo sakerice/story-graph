@@ -1,6 +1,11 @@
 // 3ボード（シナリオ・キャラクター・世界観）＋パターン＋因果の背骨＋連携ノードの型付きレジストリ
 import {
   SYNERGY_MODES,
+  ART_STYLES,
+  CHAR_ARCHETYPE_PATTERNS,
+  SHAPE_LANGUAGES,
+  WORLD_DESIGN_PATTERNS,
+  LIGHTING_SCRIPTS,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -612,18 +617,67 @@ export const NODE_TYPES = {
     defaultParams: () => ({ editionId: '' }),
   },
 
+  'char-pattern-persona': {
+    type: 'char-pattern-persona',
+    board: 'character',
+    category: 'pattern',
+    patternCategory: 'charPersona',
+    label: 'キャラ造形・魅力パターン',
+    effectTag: '二面性・シェイプランゲージ・癖でキャラを立てる',
+    icon: '🎭',
+    color: '#EA580C',
+    medium: 'pattern',
+    desc: 'Pixar/Disney標準のシェイプランゲージ・二面性ギャップ・黒塗りシルエット3点・身体の癖で魅力を設計する',
+    inputs: [{ name: 'seed', label: '原案', type: 'CHARACTER', optional: true }],
+    outputs: [{ name: 'pattern', label: '造形設計', type: 'PATTERN' }],
+    presets: PATTERN_PRESETS.charPersona,
+    fields: [
+      { key: 'archetypePattern', label: '魅力・二面性パターン', kind: 'select', options: CHAR_ARCHETYPE_PATTERNS },
+      { key: 'shapeLanguage', label: 'シェイプランゲージ（シルエット理論）', kind: 'select', options: SHAPE_LANGUAGES },
+      { key: 'silhouetteKey', label: '黒塗りシルエットの3点要素', kind: 'text' },
+      { key: 'habitOrTic', label: '感情が出る身体の癖・所作', kind: 'textarea', rows: 2 },
+      { key: 'surfaceVsInner', label: '外見と内面のギャップ（表 vs 裏）', kind: 'textarea', rows: 2 },
+      { key: 'buddyContrast', label: '相棒・世界との温度差／サイズ比', kind: 'textarea', rows: 2 },
+    ],
+    defaultParams: () => ({ ...PATTERN_PRESETS.charPersona[0].params }),
+  },
+
+  'char-pattern-artdir': {
+    type: 'char-pattern-artdir',
+    board: 'character',
+    category: 'pattern',
+    patternCategory: 'charArtDir',
+    label: 'キャラ画風・配色ディレクション',
+    effectTag: '浮世絵・バンドデシネ・60-30-10配色で画風を制御',
+    icon: '🖌️',
+    color: '#9333EA',
+    medium: 'pattern',
+    desc: '均一アニメ調を脱し、浮世絵木版・バンド・デシネ・スイスミニマル・ガッシュ絵本等の画風と60-30-10配色を指定する',
+    inputs: [{ name: 'seed', label: '原案', type: 'CHARACTER', optional: true }],
+    outputs: [{ name: 'pattern', label: '画風設計', type: 'PATTERN' }],
+    presets: PATTERN_PRESETS.charArtDir,
+    fields: [
+      { key: 'artMovement', label: '画風ムーブメント（アート様式）', kind: 'select', options: ART_STYLES },
+      { key: 'colorRatio', label: '60-30-10配色ルール', kind: 'text' },
+      { key: 'textureAndLine', label: '描線・素材質感', kind: 'textarea', rows: 2 },
+      { key: 'compositionNote', label: '構図・デフォルメ方針', kind: 'textarea', rows: 2 },
+    ],
+    defaultParams: () => ({ ...PATTERN_PRESETS.charArtDir[0].params }),
+  },
+
   'char-profile': {
     type: 'char-profile',
     board: 'character',
     category: 'generate',
     label: '人物設定・継続性資料',
-    effectTag: '場面別の状態変化と左右識別点を資料化',
+    effectTag: '造形パターン・癖・左右識別点を統合資料化',
     icon: '📋',
     color: '#FF8800',
     medium: 'text',
-    desc: '物語の進行に合わせた場面別の状態変化・口調・左右の識別点を資料化',
+    desc: 'シェイプランゲージ・二面性・癖・60-30-10配色・場面別変化を1枚の設計資料にまとめる',
     inputs: [
       { name: 'seed', label: '人物', type: 'CHARACTER' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'character', label: '人物資料', type: 'CHARACTER' }],
@@ -632,7 +686,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: 'ブラッシュアップ指示（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ sceneFocus: '出会いの場面・決断の場面・結末', extraNote: '' }),
-    instruction: '日本語Markdownで「人物像」「作画基準（年齢・体格・左右固定の識別点）」「場面別の状態変化」「物語照会への回答と改稿差分」「シナリオ版へ返す提案」を整理してください。',
+    instruction: '接続された造形パターン（二面性・シェイプランゲージ・癖・対比）と画風ディレクション（60-30-10配色・描線）を最優先で反映し、日本語Markdownで「人物像とギャップ」「シルエット・造形設計」「60-30-10配色と質感」「左右固定の識別点と場面変化」「シナリオ版への提案」を魅力的に整理してください。',
   },
 
   'char-turnaround': {
@@ -640,23 +694,24 @@ export const NODE_TYPES = {
     board: 'character',
     category: 'generate',
     label: '多面図シート（画像）',
-    effectTag: '前後左右を揃えた全身設定画を生成',
+    effectTag: '指定画風で前後左右を揃えた全身設定画を生成',
     icon: '🧍',
     color: '#D97706',
     medium: 'image',
     imageSlot: 'turnaround',
-    desc: '正面・左側面・背面・右側面の頭身と左右を揃えた全身設定画',
+    desc: '正面・側面・背面の頭身と左右・画風ムーブメントを揃えた全身設定画',
     inputs: [
       { name: 'profile', label: '人物資料', type: 'CHARACTER' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'image', label: '多面図', type: 'IMAGE' }],
     fields: [
-      { key: 'artStyle', label: 'タッチ', kind: 'select', options: ['明るいアニメ設定画', 'インク＆水彩', 'セルルックゲーム設定', '絵本タッチ'] },
+      { key: 'artStyle', label: 'タッチ', kind: 'select', options: ART_STYLES.map((a) => a.label) },
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
-    defaultParams: () => ({ artStyle: '明るいアニメ設定画', extraNote: '' }),
-    instruction: '同一人物の正面・左側面・背面・右側面を等身長で横一列に並べた全身多面図設定シートを作成してください。左右の傷・持ち物・髪型を本人基準で統一し、無地背景で文字は入れません。',
+    defaultParams: () => ({ artStyle: ART_STYLES[0].label, extraNote: '' }),
+    instruction: '接続された画風ムーブメントとシェイプランゲージ・60-30-10配色を最優先で反映し、同一人物の正面・側面・背面を等身長で横一列に並べた全身多面図設定シートを作成してください。左右の傷・持ち物・髪型を本人基準で統一し、文字は一切入れません。',
   },
 
   'char-expressions': {
@@ -672,6 +727,7 @@ export const NODE_TYPES = {
     desc: '物語の展開に合わせた4つの表情変化（迷い・決断・驚き・安堵など）',
     inputs: [
       { name: 'profile', label: '人物資料', type: 'CHARACTER' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'turnaround', label: '多面図', type: 'IMAGE', optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
@@ -681,7 +737,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ emotions: '①平常・観察 / ②気づき・驚き / ③迷いと決断 / ④安堵の微笑み', extraNote: '' }),
-    instruction: '多面図と同一人物で、指定された4つの状況別表情を胸上構図で等間隔に並べた表情シートを作成してください。骨格・髪・左右の識別点を揃えます。',
+    instruction: '多面図と同一人物・同一画風ムーブメントで、指定された4つの状況別表情を胸上構図で等間隔に並べた表情シートを作成してください。骨格・髪・左右の識別点を揃えます。',
   },
 
   'char-costume': {
@@ -697,6 +753,7 @@ export const NODE_TYPES = {
     desc: '職業と気候に合った服の構造・留め具・携行品アップを含む衣装資料',
     inputs: [
       { name: 'profile', label: '人物資料', type: 'CHARACTER' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'turnaround', label: '多面図', type: 'IMAGE', optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
@@ -735,6 +792,52 @@ export const NODE_TYPES = {
     defaultParams: () => structuredClone(SEED_PRESETS.world[0].params),
   },
 
+  'world-pattern-design': {
+    type: 'world-pattern-design',
+    board: 'world',
+    category: 'pattern',
+    patternCategory: 'worldDesign',
+    label: '世界設計・生活感パターン',
+    effectTag: 'サンダーソン制約・環境語りで世界の密度を上げる',
+    icon: '🧭',
+    color: '#0284C7',
+    medium: 'pattern',
+    desc: 'サンダーソン制約・生活感リアリズム・スケール対比・清潔すぎる異和感など確立された世界観メソッドを適用する',
+    inputs: [{ name: 'seed', label: '原案', type: 'WORLD', optional: true }],
+    outputs: [{ name: 'pattern', label: '世界設計', type: 'PATTERN' }],
+    presets: PATTERN_PRESETS.worldDesign,
+    fields: [
+      { key: 'worldPattern', label: '世界設計メソッド', kind: 'select', options: WORLD_DESIGN_PATTERNS },
+      { key: 'sensoryAnchor', label: '五感アンカー（匂い・音・手触り）', kind: 'textarea', rows: 2 },
+      { key: 'envStorytelling', label: '環境ストーリーテリング（語らず見せる痕跡）', kind: 'textarea', rows: 2 },
+      { key: 'socialRuleDetail', label: '社会の空気・暗黙ルール・裏技', kind: 'textarea', rows: 2 },
+    ],
+    defaultParams: () => ({ ...PATTERN_PRESETS.worldDesign[0].params }),
+  },
+
+  'world-pattern-artdir': {
+    type: 'world-pattern-artdir',
+    board: 'world',
+    category: 'pattern',
+    patternCategory: 'worldArtDir',
+    label: '世界画風・光カラースクリプト',
+    effectTag: '画風ムーブメント・光設計・建築規則で世界を描く',
+    icon: '🎨',
+    color: '#7C3AED',
+    medium: 'pattern',
+    desc: '画風ムーブメント・Pixar式光のカラースクリプト・建築フォルム規則・環境60-30-10配色で世界のルックを統一する',
+    inputs: [{ name: 'seed', label: '原案', type: 'WORLD', optional: true }],
+    outputs: [{ name: 'pattern', label: '画風・光', type: 'PATTERN' }],
+    presets: PATTERN_PRESETS.worldArtDir,
+    fields: [
+      { key: 'artMovement', label: '画風ムーブメント（アート様式）', kind: 'select', options: ART_STYLES },
+      { key: 'lightingScript', label: '光のカラースクリプト', kind: 'select', options: LIGHTING_SCRIPTS },
+      { key: 'archRule', label: '建築・空間フォルム規則', kind: 'textarea', rows: 2 },
+      { key: 'envPalette', label: '環境60-30-10配色ルール', kind: 'text' },
+    ],
+    defaultParams: () => ({ ...PATTERN_PRESETS.worldArtDir[0].params }),
+  },
+
   'world-culture': {
     type: 'world-culture',
     board: 'world',
@@ -747,6 +850,7 @@ export const NODE_TYPES = {
     desc: '気候・仕事から生まれる具体的な生活動作・道具・ルールを「表」と「裏」に分けて資料化',
     inputs: [
       { name: 'seed', label: '世界', type: 'WORLD' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'world', label: '文化資料', type: 'WORLD' }],
@@ -756,7 +860,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: 'ブラッシュアップ指示（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ depth: '生活リズムと仕事', maxReaderTerms: '1〜2個（超わかりやすい）', extraNote: '' }),
-    instruction: '日本語Markdownで必ず次の3ブロックに分けて出力してください。①【表のルール（本文に出してよい・最大2つ）】 ②【氷山の水面下（裏設定・作画や空気感の根拠のみ）】 ③【動作で見せる演出メモ（説明セリフ禁止）】。',
+    instruction: '接続された世界設計メソッド（五感アンカー・環境ストーリーテリング）と画風・光設計を反映し、日本語Markdownで必ず次の3ブロックに分けて出力してください。①【表のルール（本文に出してよい・最大2つ）】 ②【氷山の水面下（裏設定・五感と環境ストーリーテリングの根拠）】 ③【動作で見せる演出メモ（説明セリフ禁止）】。',
   },
 
   'world-language': {
@@ -771,6 +875,7 @@ export const NODE_TYPES = {
     desc: '挨拶・合図・呼び分けの規則を設計しつつ、本文に持ち込む表現は1〜2個に厳選',
     inputs: [
       { name: 'culture', label: '文化資料', type: 'WORLD' },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'world', label: '言語資料', type: 'WORLD' }],
@@ -795,6 +900,7 @@ export const NODE_TYPES = {
     inputs: [
       { name: 'culture', label: '文化資料', type: 'WORLD' },
       { name: 'language', label: '言語資料', type: 'WORLD', optional: true },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'world', label: '露出ガイド', type: 'WORLD' }],
@@ -810,7 +916,7 @@ export const NODE_TYPES = {
       spatialClarityCheck: true,
       extraNote: '',
     }),
-    instruction: '上流の文化・言語資料を仕分けし、日本語Markdownで必ず次の4セクションを出力してください。①【10秒で絵が浮かぶ前提（1〜2文）】 ②【位置関係ミニ地図（2〜3地点と移動時間）】 ③【本文に出す固有語・ルール（予算内のみ）】 ④【水面下に隠す裏設定（説明禁止・空気感と作画の根拠のみ）】。',
+    instruction: '上流の文化・言語資料・世界設計パターン・光カラースクリプトを仕分けし、日本語Markdownで必ず次の4セクションを出力してください。①【10秒で絵が浮かぶ前提（1〜2文）】 ②【位置関係ミニ地図（2〜3地点と移動時間）】 ③【本文に出す固有語・ルール（予算内のみ）】 ④【水面下に隠す裏設定（説明禁止・空気感と作画の根拠のみ）】。',
   },
 
   'world-region-art': {
@@ -818,7 +924,7 @@ export const NODE_TYPES = {
     board: 'world',
     category: 'generate',
     label: '地域コンセプトアート（画像）',
-    effectTag: '地形と生活動線が一望できる俯瞰環境画',
+    effectTag: '指定画風・光設計で俯瞰環境画を生成',
     icon: '🏞️',
     color: '#D97706',
     medium: 'image',
@@ -827,6 +933,7 @@ export const NODE_TYPES = {
     inputs: [
       { name: 'culture', label: '文化資料', type: 'WORLD' },
       { name: 'language', label: '言語資料', type: 'WORLD', optional: true },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'image', label: '地域画', type: 'IMAGE' }],
@@ -835,7 +942,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ weatherTime: '朝の澄んだ光', extraNote: '' }),
-    instruction: '指定地域の地形・建築・主要な生業・動線が一望できる横長の斜め俯瞰コンセプトアートを作成してください。文字やラベルは入れません。',
+    instruction: '接続された画風ムーブメント・光のカラースクリプト・建築フォルム規則・60-30-10配色を最優先で反映し、指定地域の地形・建築・主要な生業・動線が一望できる横長の斜め俯瞰コンセプトアートを作成してください。文字やラベルは一切入れません。',
   },
 
   'world-scene-art': {
@@ -843,7 +950,7 @@ export const NODE_TYPES = {
     board: 'world',
     category: 'generate',
     label: '場面コンセプトアート（画像）',
-    effectTag: '物語の決断・発見の瞬間を描く代表画',
+    effectTag: '物語の決断・発見の瞬間を代表画として生成',
     icon: '🎨',
     color: '#D97706',
     medium: 'image',
@@ -852,6 +959,7 @@ export const NODE_TYPES = {
     inputs: [
       { name: 'culture', label: '文化資料', type: 'WORLD' },
       { name: 'region', label: '地域画', type: 'IMAGE', optional: true },
+      { name: 'patterns', label: '設計・画風', type: 'PATTERN', multi: true, optional: true },
       { name: 'feedback', label: '物語照会', type: 'FEEDBACK', optional: true },
     ],
     outputs: [{ name: 'image', label: '場面画', type: 'IMAGE' }],

@@ -223,18 +223,36 @@ export function buildDragonTaxShowcase(now = '2026-12-23T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'リノ',
-    role: '14歳・天空都市の見習い会計少女',
-    ageLook: '14歳・機敏で利発な瞳、いたずらっぽい度胸',
-    silhouette: '赤茶のショートポニーテール、エメラルドグリーンのケープ、腰の木製そろばんと革帳簿',
-    palette: 'エメラルドグリーン × コッパーゴールド × スカイブルー',
-    signatureMark: '腰の小さなそろばんと、指先で弾く銅貨1枚',
-    desireAndFear: '大人たちのあきらめを帳簿と機転でひっくり返したい。街を飢えさせたくない',
-    speechSample: '「——絶対に退屈させませんから、来年も！」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'リノ',
+      role: '14歳・天空都市の見習い会計少女',
+      ageLook: '14歳・機敏で利発な瞳、いたずらっぽい度胸',
+      silhouette: '赤茶のショートポニーテール、エメラルドグリーンのケープ、腰の木製そろばんと革帳簿',
+      palette: 'エメラルドグリーン × コッパーゴールド × スカイブルー',
+      signatureMark: '腰の小さなそろばんと、指先で弾く銅貨1枚',
+      desireAndFear: '大人たちのあきらめを帳簿と機転でひっくり返したい。街を飢えさせたくない',
+      speechSample: '「——絶対に退屈させませんから、来年も！」',
+    },
+    { charPersona: 'bold-underdog-triangle', charArtDir: 'art-bande' },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
-  if (cProf) { cProf.output = '## 人物設定｜リノ\n\n- 14歳の明るい頭脳派主人公。武力ゼロ・算盤と条文の穴だけで古竜を笑わせる。'; cProf.origin = '完成見本'; }
+  if (cProf) {
+    cProf.output = `## 人物設定・魅力設計｜リノ（14）
+
+### 造形パターン＆二面性
+- **魅力パターン**: 強気な弱者・機転勝負型
+- **シェイプランゲージ**: 三角ベース（なびくケープ・斜めのポニーテール・指先の銅貨）
+- **表 vs 裏**: 表は「無鉄砲に飛び出す小さな見習い」／ 裏は「3ヶ月後の破綻を数字で見抜いた実務家」
+- **記憶に残る癖**: 窮地に立つほどニヤリと笑い、親指で銅貨1枚を高く弾いて思考を切り替える
+
+### 画風・60-30-10配色（欧州バンド・デシネ／リニュ・クレール）
+- **60% ベース**: 青空・砂岩クリーム
+- **30% サブ**: エメラルドグリーン・真鍮
+- **10% 差し色**: 銅貨コッパー・赤茶の髪
+- **スケール比**: 小さな三角少女 × 500歳の巨大金鱗竜で痛快な落差を強調`;
+    cProf.origin = '完成見本';
+  }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
   if (cTurn) { cTurn.image = '/art/dragon/turnaround.jpg'; cTurn.output = 'リノの4面図設定シート'; cTurn.origin = '新規生成アート'; }
   const cExpr = charBoard.nodes.find((n) => n.id === 'c-expr');
@@ -242,17 +260,31 @@ export function buildDragonTaxShowcase(now = '2026-12-23T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/dragon/costume.jpg'; cCost.output = '真鍮天秤・銅貨1枚・そろばん・革帳簿・ケープ設定画'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '青空の天空城塞都市',
-    oneLinePicture: '真っ青な空と白雲の上に浮かぶカラフルな石畳の市場都市と、中央広場の巨大な真鍮天秤。',
-    coreRule: '納税の鐘が正午に鳴るまでに、「竜が認める価値あるもの」で巨大天秤を傾ければ納税完了。',
-    spatialMap: '市場の露店街 ━━ 巨大真鍮天秤の中央広場 ━━ 古竜が降りる雲の縁',
-    dailyLife: '空の交易とパン焼き・鍛冶の職人が賑やかに暮らす明るい空中都市。',
-    customsAndFood: '計算を決めるときは銅貨を指で弾く合図。',
-    languageRule: '明快で弾む冒険ファンタジー調。難しい魔法用語ゼロ。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '青空の天空城塞都市',
+      oneLinePicture: '真っ青な空と白雲の上に浮かぶカラフルな石畳の市場都市と、中央広場の巨大な真鍮天秤。',
+      coreRule: '納税の鐘が正午に鳴るまでに、「竜が認める価値あるもの」で巨大天秤を傾ければ納税完了。',
+      spatialMap: '市場の露店街 ━━ 巨大真鍮天秤の中央広場 ━━ 古竜が降りる雲の縁',
+      dailyLife: '空の交易とパン焼き・鍛冶の職人が賑やかに暮らす明るい空中都市。',
+      customsAndFood: '計算を決めるときは銅貨を指で弾く合図。',
+      languageRule: '明快で弾む冒険ファンタジー調。難しい魔法用語ゼロ。',
+    },
+    { worldDesign: 'wd-sanderson', worldArtDir: 'w-art-bande' },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
-  if (wCul) { wCul.output = '## 世界観｜天空城塞都市\n\n- 活気ある空の市場と、毎月2倍の金貨税がもたらす契約スリル。'; wCul.origin = '完成見本'; }
+  if (wCul) {
+    wCul.output = `## 世俗文化・暮らし・習慣｜青空の天空城塞都市
+*メソッド: サンダーソン式（明確な制約とルールの穴） × 欧州バンド・デシネ×抜ける青空光*
+
+### 【表のルール】
+- 納税は正午まで。巨大真鍮天秤が「竜が認める価値」で傾けば完了。
+### 【氷山の水面下（五感・環境ストーリーテリング）】
+- **五感アンカー**: 真鍮天秤の重低音・納税の鐘・風にはためく色鮮やかな日よけ布と焼きたてパンの香り。
+- **環境語り**: 摩耗した石畳の広場、年ごとに刻みが深くなる天秤の台座、帳簿の余白に記された昔の笑い話。
+- **建築規則**: 段々広場とアーチ橋が青空へ抜け、見上げるほど巨大な竜と小さな市場人の尺度差が映える。`;
+    wCul.origin = '完成見本';
+  }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');
   if (wLang) { wLang.output = '## 口調とテンポ｜天空城塞都市\n\n- 勢いのある掛け合いと倒置法で、冒険の爽快感を押し出す。'; wLang.origin = '完成見本'; }
   const wBrief = worldBoard.nodes.find((n) => n.id === 'w-brief');

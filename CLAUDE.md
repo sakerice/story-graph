@@ -40,8 +40,8 @@ StoryGraph は、ComfyUI のようにノードとパラメータをつないで 
 
 ### ディレクトリ構成
 - `shared/` — ブラウザ・Node 共通コア（パターン定義・ノード定義・グラフエンジン・往復連携・`demo-engine.mjs`・完成見本6作品）
-  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`SYNERGY_MODES` 5種・`RHETORIC_DEVICES` 含む）、`presets.mjs`（全9カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain`・`auditProseSemantics`・`auditPortfolioDiversity` 含む）
-  - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（`pattern-synergy`・`pattern-craft`・`story-spine` 含む）
+  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`SYNERGY_MODES` 5種・`ART_STYLES` 6種・`CHAR_ARCHETYPE_PATTERNS`・`SHAPE_LANGUAGES`・`WORLD_DESIGN_PATTERNS`・`LIGHTING_SCRIPTS`・`RHETORIC_DEVICES`）、`presets.mjs`（シナリオ9＋キャラ/世界観4カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain`・`auditProseSemantics`・`auditPortfolioDiversity` 含む）
+  - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（シナリオ・キャラ・世界観それぞれの造形/画風パターンノード含む）
   - `shared/showcases/` — `builders.mjs`、`rakugo-scam.mjs`、`dragon-tax.mjs`、`memory-clinic.mjs`、`orbital-check.mjs`、`dawn-bakery.mjs`、`red-boots.mjs`、`index.mjs`（`SHOWCASE_VERSION` による自動同期＆退役見本プルーニング）
 - `public/` — フロントエンド UI、CSS、設定画・コンセプトアート（`public/art/{rakugo,dragon,clinic,bakery,elevator,boots}/*.jpg`）
   - 静的公開時は `browser-store.mjs`（IndexedDB）＋ `browser-runner.mjs`（デモ即生成＋任意BYOK）で完全動作

@@ -583,6 +583,7 @@ export function auditPortfolioDiversity(projects = []) {
   });
 
   const modeCounts = {};
+  const artStyleCounts = {};
   let mentorHeirloomCount = 0;
   const genreSet = new Set();
 
@@ -599,6 +600,13 @@ export function auditPortfolioDiversity(projects = []) {
     }
   }
 
+  for (const p of projects) {
+    const cArt = (p.boards?.character?.nodes || []).find((n) => n.type === 'char-pattern-artdir')?.params?.artMovement;
+    const wArt = (p.boards?.world?.nodes || []).find((n) => n.type === 'world-pattern-artdir')?.params?.artMovement;
+    const art = wArt || cArt;
+    if (art) artStyleCounts[art] = (artStyleCounts[art] || 0) + 1;
+  }
+
   if (adult.length >= 4) {
     for (const [mode, count] of Object.entries(modeCounts)) {
       if (count / adult.length > 0.6) {
@@ -613,7 +621,27 @@ export function auditPortfolioDiversity(projects = []) {
     }
   }
 
-  return { adultCount: adult.length, modeCounts, mentorHeirloomCount, genreCount: genreSet.size, warnings, ok: warnings.length === 0 };
+  const artTotal = Object.values(artStyleCounts).reduce((a, b) => a + b, 0);
+  if (artTotal >= 4) {
+    if (Object.keys(artStyleCounts).length < 3) {
+      warnings.push(`【画風バリエーション不足】${artTotal}作品で画風ムーブメントが${Object.keys(artStyleCounts).length}種類しかありません。浮世絵・バンドデシネ・ミニマルSF・ガッシュ絵本などを織り交ぜてください。`);
+    }
+    for (const [art, count] of Object.entries(artStyleCounts)) {
+      if (count / artTotal > 0.6) {
+        warnings.push(`【画風の偏重】${artTotal}作品中${count}作品が「${art}」画風に偏っています。`);
+      }
+    }
+  }
+
+  return {
+    adultCount: adult.length,
+    modeCounts,
+    artStyleCounts,
+    mentorHeirloomCount,
+    genreCount: genreSet.size,
+    warnings,
+    ok: warnings.length === 0,
+  };
 }
 
 /**

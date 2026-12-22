@@ -312,19 +312,25 @@ export function buildDawnBakeryShowcase(now = '2026-12-22T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'ソラ',
-    role: '都会のベーカリーで働く青年（石窯パン屋の息子）',
-    ageLook: '23歳・引き締まった手首と数値に厳しい眼差し',
-    silhouette: '短めの黒髪、白いコックシャツにネイビーの胸当てエプロン',
-    palette: 'ネイビー × 焼きたてアンバー × クリームホワイト',
-    signatureMark: '左腕のデジタル時計、左胸ポケットに差した細身の温度計',
-    desireAndFear: '数値の正しさで店と自分を証明したいが、父の仕事まで切り捨ててしまった負い目がある',
-    speechSample: '「7時までに120個。温度は僕の計算どおりに合わせます」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'ソラ',
+      role: '都会のベーカリーで働く青年（石窯パン屋の息子）',
+      ageLook: '23歳・引き締まった手首と数値に厳しい眼差し',
+      silhouette: '短めの黒髪、白いコックシャツにネイビーの胸当てエプロン',
+      palette: 'ネイビー × 焼きたてアンバー × クリームホワイト',
+      signatureMark: '左腕のデジタル時計、左胸ポケットに差した細身の温度計',
+      desireAndFear: '数値の正しさで店と自分を証明したいが、父の仕事まで切り捨ててしまった負い目がある',
+      speechSample: '「7時までに120個。温度は僕の計算どおりに合わせます」',
+    },
+    {
+      charPersona: 'armor-crack-square',
+      charArtDir: 'art-celpop',
+    },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
   if (cProf) {
-    cProf.output = `## 人物設定・継続性資料｜ソラ\n\n- **心理の核**: 商店街の衰退への焦りから感覚を嫌い、数値管理にしがみついて青いノートを見下す。\n- **変化**: 1回目生焼けで数値の限界 → 父が翻訳してくれた補正式に気づく → ノート最終ページに自分の名を書き足す。\n- **左右固定**: 左腕のデジタル時計、左胸ポケットの温度計。父は右腕三角巾固定のため全動作を**左手**に統一。`;
+    cProf.output = `## 人物設定・造形＆継続性資料｜ソラ\n\n### 【造形パターン】鎧とひび割れ（四角×実直）\n- **外面の鎧**: 白いコックシャツをきっちり着込み、数字とタイマーで感情を隠す。\n- **ひび割れの瞬間**: 1回目の生焼けを前に左腕のデジタル時計を見つめながら肩を落とすギャップ。\n- **シェイプ言語**: 四角い肩幅と整えた短髪で「誠実さと頑固さ」をひと目で伝える。\n\n### 【性格の核・変化】\n- **心理の核**: 商店街の衰退への焦りから感覚を嫌い、数値管理にしがみついて青いノートを見下す。\n- **変化**: 1回目生焼けで数値の限界 → 父が翻訳してくれた補正式に気づく → ノート最終ページに自分の名を書き足す。\n- **左右固定**: 左腕のデジタル時計、左胸ポケットの温度計。父は右腕三角巾固定のため全動作を**左手**に統一。`;
     cProf.origin = '完成見本';
   }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
@@ -334,17 +340,23 @@ export function buildDawnBakeryShowcase(now = '2026-12-22T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/bakery/costume.jpg'; cCost.output = 'パン職人エプロン・耐熱ミトン・青い温度記録ノート・丸パン設定画'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '商店街の石窯パン屋『麦の鐘』',
-    oneLinePicture: '駅前モールの自動工場に押されてシャッターが並ぶ青い朝霧の通りで、レンガ煙突の窓だけがオレンジ色に光っている。',
-    coreRule: '石窯は一度に30個×30分。朝霧の日は左奥が冷え、補正式を知らなければ生焼けになる。',
-    spatialMap: 'レンガの石窯厨房 ━━ 小さな売り場・レジカウンター ━━ 朝霧の商店街へ出る勝手口',
-    dailyLife: '夜21時に元種150個分を仕込み、午前4時に窯へ火を入れて朝7時の配達へ間に合わせるリズム。',
-    customsAndFood: '毎朝の温度と湿度を青いノートに鉛筆で記録し、焼き立ての香りで朝霧の通りを目覚めさせる。',
-    languageRule: '造語ゼロ。温度・時刻・生焼けの白さと焼き色のオレンジだけで距離感を描く。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '商店街の石窯パン屋『麦の鐘』',
+      oneLinePicture: '駅前モールの自動工場に押されてシャッターが並ぶ青い朝霧の通りで、レンガ煙突の窓だけがオレンジ色に光っている。',
+      coreRule: '石窯は一度に30個×30分。朝霧の日は左奥が冷え、補正式を知らなければ生焼けになる。',
+      spatialMap: 'レンガの石窯厨房 ━━ 小さな売り場・レジカウンター ━━ 朝霧の商店街へ出る勝手口',
+      dailyLife: '夜21時に元種150個分を仕込み、午前4時に窯へ火を入れて朝7時の配達へ間に合わせるリズム。',
+      customsAndFood: '毎朝の温度と湿度を青いノートに鉛筆で記録し、焼き立ての香りで朝霧の通りを目覚めさせる。',
+      languageRule: '造語ゼロ。温度・時刻・生焼けの白さと焼き色のオレンジだけで距離感を描く。',
+    },
+    {
+      worldDesign: 'wd-lived-in',
+      worldArtDir: 'w-art-celpop',
+    },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
-  if (wCul) { wCul.output = `## 世俗文化・抑圧構造｜『麦の鐘』\n\n### 【世界観の抑圧】\n- 駅前の大型商業モールにできた24時間自動パン工場に客を奪われ、シャッターが閉まり続ける古い商店街。\n### 【氷山の水面下】\n- 毎朝3年間、父が職人勘をデジタル温度計用の補正式に翻訳して青いノートへ残してきた習慣。`; wCul.origin = '完成見本'; }
+  if (wCul) { wCul.output = `## 世俗文化・抑圧構造・生活感｜『麦の鐘』\n\n### 【世界観デザイン】生活感（Lived-in World）\n- 窯の取っ手の焦げ跡、粉が白く積もった木の作業台、鉛筆の角が丸まった青いノート。\n### 【世界観の抑圧】\n- 駅前の大型商業モールにできた24時間自動パン工場に客を奪われ、シャッターが閉まり続ける古い商店街。\n### 【氷山の水面下】\n- 毎朝3年間、父が職人勘をデジタル温度計用の補正式に翻訳して青いノートへ残してきた習慣。\n### 【五感アンカー】\n- 青い朝霧のひんやりした空気 × 石窯の熾火のオレンジ色 × 焼きたての小麦と焦がしバターの香り。`; wCul.origin = '完成見本'; }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');
   if (wLang) { wLang.output = `## 言語体系・呼称・方言｜『麦の鐘』\n\n- 造語ゼロ。「お前／お父さん」の呼び分けと、補正式の短い数字だけで親子の距離が縮まる過程を描く。`; wLang.origin = '完成見本'; }
   const wBrief = worldBoard.nodes.find((n) => n.id === 'w-brief');

@@ -171,18 +171,24 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'ユウ',
-    role: '雨あがりにおでかけする4歳の子',
-    ageLook: '4歳・丸いほっぺと元気な足取り',
-    silhouette: '黄色いレインコート、ぴかぴかの鮮やかな赤い長ぐつ、小さなカエルの傘',
-    palette: 'サニーイエロー × アップルレッド × レインドロップブルー',
-    signatureMark: 'つやつやの赤い長ぐつ、フードの丸い留めボタン',
-    desireAndFear: 'ぴかぴかの長ぐつを汚したくないけれど、大きな水たまりの中を覗いてみたい',
-    speechSample: '「えいっ、ぱしゃん！」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'ユウ',
+      role: '雨あがりにおでかけする4歳の子',
+      ageLook: '4歳・丸いほっぺと元気な足取り',
+      silhouette: '黄色いレインコート、ぴかぴかの鮮やかな赤い長ぐつ、小さなカエルの傘',
+      palette: 'サニーイエロー × アップルレッド × レインドロップブルー',
+      signatureMark: 'つやつやの赤い長ぐつ、フードの丸い留めボタン',
+      desireAndFear: 'ぴかぴかの長ぐつを汚したくないけれど、大きな水たまりの中を覗いてみたい',
+      speechSample: '「えいっ、ぱしゃん！」',
+    },
+    { charPersona: 'pure-curiosity-round', charArtDir: 'art-gouache' },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
-  if (cProf) { cProf.output = '## 人物設定｜ユウ\n\n- 黄色いレインコートとぴかぴかの赤い長ぐつで、雨あがりの道に映える高彩度シルエット。'; cProf.origin = '完成見本'; }
+  if (cProf) {
+    cProf.output = `## 人物設定・絵本造形｜ユウ（4）\n- **シェイプランゲージ**: 丸ベース（丸いフード・丸いほっぺ・ぽってり長ぐつ）\n- **画風**: 不透明水彩ガッシュ＆色鉛筆輪郭の絵本原画タッチ\n- **配色（60-30-10）**: クリーム画用紙60% / 黄色レインコート30% / 赤い長ぐつ10%`;
+    cProf.origin = '完成見本';
+  }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
   if (cTurn) { cTurn.image = '/art/boots/turnaround.jpg'; cTurn.output = 'ユウの4面図（絵本水彩タッチ）'; cTurn.origin = '新規生成アート'; }
   const cExpr = charBoard.nodes.find((n) => n.id === 'c-expr');
@@ -190,15 +196,18 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/boots/costume.jpg'; cCost.output = '黄色いレインコート・赤い長ぐつ・カエルの傘シート'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '雨あがりの朝のパン屋さんへの道',
-    oneLinePicture: '雨が上がったばかりの住宅地の小道に、お空を映した水たまりがきらきら並んでいる。',
-    coreRule: '水たまりはぜんぶで3つ。ちいさな・まん中・いちばん大きな水たまりの順にステップアップする。',
-    spatialMap: 'おうちの玄関 ━━ 小・中・大の水たまり ━━ 角のパン屋さん',
-    dailyLife: '雨あがりに朝のパンを買いに出かける小さな冒険。',
-    customsAndFood: '「ぴょん」「そーっと」「ぱしゃん！」の3拍子。',
-    languageRule: '3〜6歳にすっと届くひらがな中心の言葉だけを使う。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '雨あがりの朝のパン屋さんへの道',
+      oneLinePicture: '雨が上がったばかりの住宅地の小道に、お空を映した水たまりがきらきら並んでいる。',
+      coreRule: '水たまりはぜんぶで3つ。ちいさな・まん中・いちばん大きな水たまりの順にステップアップする。',
+      spatialMap: 'おうちの玄関 ━━ 小・中・大の水たまり ━━ 角のパン屋さん',
+      dailyLife: '雨あがりに朝のパンを買いに出かける小さな冒険。',
+      customsAndFood: '「ぴょん」「そーっと」「ぱしゃん！」の3拍子。',
+      languageRule: '3〜6歳にすっと届くひらがな中心の言葉だけを使う。',
+    },
+    { worldDesign: 'wd-storybook', worldArtDir: 'w-art-gouache' },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
   if (wCul) { wCul.output = '## 世界観メモ｜雨あがりの小道\n\n- 玄関からパン屋さんまで一直線の見通しのよい小道。'; wCul.origin = '完成見本'; }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');

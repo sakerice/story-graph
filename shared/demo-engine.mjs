@@ -4,6 +4,11 @@
 import { buildConceptSvg, svgToDataUri } from './svg-art.mjs';
 import {
   SYNERGY_MODES,
+  ART_STYLES,
+  CHAR_ARCHETYPE_PATTERNS,
+  SHAPE_LANGUAGES,
+  WORLD_DESIGN_PATTERNS,
+  LIGHTING_SCRIPTS,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -38,6 +43,10 @@ export async function demoGenerate(compiled) {
   const twist = patterns.find((p) => p.category === 'twistReversal')?.params || {};
   const emotion = patterns.find((p) => p.category === 'emotionCurve')?.params || {};
   const subplot = patterns.find((p) => p.category === 'subplot')?.params || {};
+  const charPersona = patterns.find((p) => p.category === 'charPersona')?.params || {};
+  const charArtDir = patterns.find((p) => p.category === 'charArtDir')?.params || {};
+  const worldDesign = patterns.find((p) => p.category === 'worldDesign')?.params || {};
+  const worldArtDir = patterns.find((p) => p.category === 'worldArtDir')?.params || {};
   const hasFeedback = (context.importedEditions || []).some((e) => e.kind === 'scenario');
   const charEdition = (context.importedEditions || []).find((e) => e.kind === 'character');
   const worldEdition = (context.importedEditions || []).find((e) => e.kind === 'world');
@@ -51,19 +60,30 @@ export async function demoGenerate(compiled) {
     const charName = seed.name || charEdition?.title || title;
     const worldName = seed.worldName || worldEdition?.title || title;
     const badge = hasFeedback ? '往復改稿済み' : 'デモ即生成';
+    const activeArtId = (isChar ? charArtDir.artMovement : worldArtDir.artMovement) || 'cel-pop-nintendo';
+    const artLabel = findLabel(ART_STYLES, activeArtId);
+    const paletteMap = {
+      'ukiyoe-sumi-modern': { hue: 222, primary: '#1E3A5F', secondary: '#C99A2E', accent: '#C83E2B', skyTop: '#EAE1CC', skyBot: '#F7F1E1' },
+      'european-bande': { hue: 204, primary: '#0F766E', secondary: '#C89B3C', accent: '#DC2626', skyTop: '#7DD3FC', skyBot: '#E0F2FE' },
+      'swiss-noir-minimal': { hue: 215, primary: '#334155', secondary: '#94A3B8', accent: '#2563EB', skyTop: '#E2E8F0', skyBot: '#F8FAFC' },
+      'gouache-picturebook': { hue: 40, primary: '#EAB308', secondary: '#EF4444', accent: '#0EA5E9', skyTop: '#BAE6FD', skyBot: '#FEF9C3' },
+      'cinematic-oil-mood': { hue: 210, primary: '#0F172A', secondary: '#F97316', accent: '#38BDF8', skyTop: '#1E293B', skyBot: '#475569' },
+      'cel-pop-nintendo': {},
+    };
     const svg = buildConceptSvg(slot, {
+      ...(paletteMap[activeArtId] || {}),
       name: isChar ? charName : worldName,
       subtitle: isChar
-        ? `${seed.role || '主要人物'} / ${nodeParams.artStyle || nodeParams.season || seed.palette || '明るい設定画'}`
-        : `${nodeParams.weatherTime || nodeParams.shotMood || seed.eraMood || 'コンセプトアート'}${hasFeedback ? '（物語照会反映）' : ''}`,
+        ? `${seed.role || '主要人物'} / ${artLabel}`
+        : `${artLabel} / ${nodeParams.weatherTime || nodeParams.shotMood || 'コンセプトアート'}${hasFeedback ? '（物語照会反映）' : ''}`,
       emotions: nodeParams.emotions,
       weatherTime: nodeParams.weatherTime,
       season: nodeParams.season,
       badge,
     });
     const caption = hasFeedback
-      ? `【往復ブラッシュアップ反映】${isChar ? charName : worldName}の${compiled.nodeLabel}。シナリオの照会内容と設定を反映したデモ設定画です。`
-      : `【デモ生成】${isChar ? charName : worldName}の${compiled.nodeLabel}。外部画像ツールで生成したJPGをドラッグ＆ドロップで差し替えできます。`;
+      ? `【往復ブラッシュアップ反映】${isChar ? charName : worldName}の${compiled.nodeLabel}（${artLabel}）。`
+      : `【デモ生成】${isChar ? charName : worldName}の${compiled.nodeLabel}（${artLabel}）。外部画像ツールで生成したJPGを差し替えできます。`;
     return { value: caption, image: svgToDataUri(svg), origin: 'デモ即生成' };
   }
 
@@ -380,17 +400,22 @@ export async function demoGenerate(compiled) {
       `## 人物設定・継続性資料｜${seed.name || title}`,
       hasFeedback ? '*🔁 シナリオからの往復照会を反映済み*' : '*初版デモ生成*',
       '',
-      `### 人物像`,
+      `### 人物像と魅力パターン`,
       `- 役割: ${seed.role || '主要キャラクター'}`,
+      charPersona.archetypePattern ? `- 魅力パターン: ${findLabel(CHAR_ARCHETYPE_PATTERNS, charPersona.archetypePattern)}` : '',
+      charPersona.surfaceVsInner ? `- 二面性ギャップ: ${charPersona.surfaceVsInner}` : '',
+      charPersona.habitOrTic ? `- 身体の癖・所作: ${charPersona.habitOrTic}` : '',
       `- 望みと恐れ: ${seed.desireAndFear || '大切なものを守りたいが、失敗を恐れている'}`,
       `- 代表セリフ: ${seed.speechSample || '「まず確かめよう」'}`,
       '',
-      `### 作画基準（左右固定）`,
+      `### 造形・画風・60-30-10配色`,
+      charPersona.shapeLanguage ? `- シェイプランゲージ: ${findLabel(SHAPE_LANGUAGES, charPersona.shapeLanguage)}` : '',
+      charPersona.silhouetteKey ? `- 黒塗りシルエット3点: ${charPersona.silhouetteKey}` : '',
+      charArtDir.artMovement ? `- 画風ムーブメント: ${findLabel(ART_STYLES, charArtDir.artMovement)}` : '',
+      charArtDir.colorRatio ? `- 60-30-10配色: ${charArtDir.colorRatio}` : `- テーマ配色: ${seed.palette || '明るく整理された3色'}`,
       `- 年齢感・体格: ${seed.ageLook || '均整の取れた体格'}`,
-      `- シルエット・持ち物: ${seed.silhouette || '特徴的なアウターと小物'}`,
-      `- テーマ配色: ${seed.palette || '明るく整理された3色'}`,
       `- 左右固定の識別点: ${seed.signatureMark || '右側の携行品'}`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
   }
 
@@ -398,17 +423,21 @@ export async function demoGenerate(compiled) {
     const out = [
       `## 世俗文化・暮らし・習慣資料｜${seed.worldName || title}`,
       `*掘り下げ軸: ${nodeParams.depth || '生活リズムと仕事'} ／ 本文上限: ${nodeParams.maxReaderTerms || '1〜2個'}*`,
+      worldDesign.worldPattern ? `*世界設計メソッド: ${findLabel(WORLD_DESIGN_PATTERNS, worldDesign.worldPattern)}*` : '',
       '',
       `### 【表のルール（本文に出してよい・最大2つ）】`,
       `- ${seed.coreRule || '読者に伝える唯一の約束事'}`,
       seed.spatialMap ? `- 位置関係: ${seed.spatialMap}` : '',
       '',
-      `### 【氷山の水面下（裏設定・空気感の根拠のみ）】`,
+      `### 【氷山の水面下（五感・環境ストーリーテリング）】`,
+      worldDesign.sensoryAnchor ? `- 五感アンカー: ${worldDesign.sensoryAnchor}` : '',
+      worldDesign.envStorytelling ? `- 環境ストーリーテリング: ${worldDesign.envStorytelling}` : '',
+      worldDesign.socialRuleDetail ? `- 社会の空気・暗黙ルール: ${worldDesign.socialRuleDetail}` : '',
       `- 一日の暮らし: ${seed.dailyLife || '生活のリズムと道具の使い方'}`,
       `- 習慣・食文化: ${seed.customsAndFood || '地域の小さな習慣'}`,
       '',
       `### 【動作で見せる演出メモ】`,
-      '- 説明セリフを避け、手元の動作・光・音だけで伝える。',
+      worldArtDir.artMovement ? `- 画風＆光: ${findLabel(ART_STYLES, worldArtDir.artMovement)} × ${findLabel(LIGHTING_SCRIPTS, worldArtDir.lightingScript)}` : '- 説明セリフを避け、手元の動作・光・音だけで伝える。',
     ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
   }

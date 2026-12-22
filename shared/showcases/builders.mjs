@@ -135,17 +135,33 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
   return { kind: 'scenario', nodes, edges };
 }
 
-export function buildCharacterBaseBoard(charParams) {
+export function buildCharacterBaseBoard(charParams, presetIds = {}, overrides = {}) {
+  const pick = (cat, id) =>
+    PATTERN_PRESETS[cat].find((p) => p.id === id) || PATTERN_PRESETS[cat][0];
+  const pPersona = pick('charPersona', presetIds.charPersona || 'armor-crack-square');
+  const pArt = pick('charArtDir', presetIds.charArtDir || 'art-celpop');
+
   const nodes = [
-    createNodeInstance('char-seed', 'c-seed', 40, 120, { params: charParams }),
-    createNodeInstance('import-scenario-feedback', 'c-fb-in', 40, 390, { label: 'シナリオ取り込み（往復）' }),
-    createNodeInstance('char-profile', 'c-profile', 360, 160),
-    createNodeInstance('char-turnaround', 'c-turn', 690, 40),
-    createNodeInstance('char-expressions', 'c-expr', 1020, 40),
-    createNodeInstance('char-costume', 'c-costume', 1020, 410),
+    createNodeInstance('char-seed', 'c-seed', 40, 80, { params: charParams }),
+    createNodeInstance('import-scenario-feedback', 'c-fb-in', 40, 410, { label: 'シナリオ取り込み（往復）' }),
+    createNodeInstance('char-pattern-persona', 'c-persona', 340, 60, { presetId: pPersona.id, params: { ...pPersona.params, ...(overrides.charPersona || {}) } }),
+    createNodeInstance('char-pattern-artdir', 'c-artdir', 340, 340, { presetId: pArt.id, params: { ...pArt.params, ...(overrides.charArtDir || {}) } }),
+    createNodeInstance('char-profile', 'c-profile', 660, 140),
+    createNodeInstance('char-turnaround', 'c-turn', 980, 40),
+    createNodeInstance('char-expressions', 'c-expr', 1290, 40),
+    createNodeInstance('char-costume', 'c-costume', 1290, 410),
   ];
   const edges = [
     makeEdge('ce-1', 'c-seed', 'character', 'c-profile', 'seed'),
+    makeEdge('ce-p1', 'c-seed', 'character', 'c-persona', 'seed'),
+    makeEdge('ce-p2', 'c-seed', 'character', 'c-artdir', 'seed'),
+    makeEdge('ce-p3', 'c-persona', 'pattern', 'c-profile', 'patterns'),
+    makeEdge('ce-p4', 'c-artdir', 'pattern', 'c-profile', 'patterns'),
+    makeEdge('ce-p5', 'c-persona', 'pattern', 'c-turn', 'patterns'),
+    makeEdge('ce-p6', 'c-artdir', 'pattern', 'c-turn', 'patterns'),
+    makeEdge('ce-p7', 'c-persona', 'pattern', 'c-expr', 'patterns'),
+    makeEdge('ce-p8', 'c-artdir', 'pattern', 'c-expr', 'patterns'),
+    makeEdge('ce-p9', 'c-artdir', 'pattern', 'c-costume', 'patterns'),
     makeEdge('ce-2', 'c-profile', 'character', 'c-turn', 'profile'),
     makeEdge('ce-3', 'c-profile', 'character', 'c-expr', 'profile'),
     makeEdge('ce-4', 'c-turn', 'image', 'c-expr', 'turnaround'),
@@ -155,18 +171,34 @@ export function buildCharacterBaseBoard(charParams) {
   return { kind: 'character', nodes, edges };
 }
 
-export function buildWorldBaseBoard(worldParams) {
+export function buildWorldBaseBoard(worldParams, presetIds = {}, overrides = {}) {
+  const pick = (cat, id) =>
+    PATTERN_PRESETS[cat].find((p) => p.id === id) || PATTERN_PRESETS[cat][0];
+  const pDesign = pick('worldDesign', presetIds.worldDesign || 'wd-lived-in');
+  const pArt = pick('worldArtDir', presetIds.worldArtDir || 'w-art-celpop');
+
   const nodes = [
     createNodeInstance('world-seed', 'w-seed', 40, 80, { params: worldParams }),
     createNodeInstance('import-scenario-feedback', 'w-fb-in', 40, 410, { label: 'シナリオ取り込み（往復）' }),
-    createNodeInstance('world-culture', 'w-culture', 350, 60),
-    createNodeInstance('world-language', 'w-lang', 350, 380),
-    createNodeInstance('world-story-brief', 'w-brief', 680, 60),
-    createNodeInstance('world-region-art', 'w-region', 680, 380),
-    createNodeInstance('world-scene-art', 'w-scene', 1000, 200),
+    createNodeInstance('world-pattern-design', 'w-design', 340, 60, { presetId: pDesign.id, params: { ...pDesign.params, ...(overrides.worldDesign || {}) } }),
+    createNodeInstance('world-pattern-artdir', 'w-artdir', 340, 340, { presetId: pArt.id, params: { ...pArt.params, ...(overrides.worldArtDir || {}) } }),
+    createNodeInstance('world-culture', 'w-culture', 660, 60),
+    createNodeInstance('world-language', 'w-lang', 660, 380),
+    createNodeInstance('world-story-brief', 'w-brief', 980, 60),
+    createNodeInstance('world-region-art', 'w-region', 980, 380),
+    createNodeInstance('world-scene-art', 'w-scene', 1290, 200),
   ];
   const edges = [
     makeEdge('we-1', 'w-seed', 'world', 'w-culture', 'seed'),
+    makeEdge('we-p1', 'w-seed', 'world', 'w-design', 'seed'),
+    makeEdge('we-p2', 'w-seed', 'world', 'w-artdir', 'seed'),
+    makeEdge('we-p3', 'w-design', 'pattern', 'w-culture', 'patterns'),
+    makeEdge('we-p4', 'w-artdir', 'pattern', 'w-culture', 'patterns'),
+    makeEdge('we-p5', 'w-design', 'pattern', 'w-brief', 'patterns'),
+    makeEdge('we-p6', 'w-artdir', 'pattern', 'w-brief', 'patterns'),
+    makeEdge('we-p7', 'w-design', 'pattern', 'w-region', 'patterns'),
+    makeEdge('we-p8', 'w-artdir', 'pattern', 'w-region', 'patterns'),
+    makeEdge('we-p9', 'w-artdir', 'pattern', 'w-scene', 'patterns'),
     makeEdge('we-2', 'w-culture', 'world', 'w-lang', 'culture'),
     makeEdge('we-3', 'w-culture', 'world', 'w-brief', 'culture'),
     makeEdge('we-4', 'w-lang', 'world', 'w-brief', 'language'),

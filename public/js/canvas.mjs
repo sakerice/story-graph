@@ -73,28 +73,52 @@ function computeViewLayout(boardKind, nodes) {
       const cat = NODE_TYPES[n.type]?.category;
       return cat === 'input' || cat === 'bridge';
     });
+    const patterns = nodes.filter((n) => NODE_TYPES[n.type]?.category === 'pattern');
     const textOuts = nodes.filter((n) => NODE_TYPES[n.type]?.medium === 'text');
     const imgOuts = nodes.filter((n) => NODE_TYPES[n.type]?.medium === 'image');
 
     inputs.forEach((n, i) => pos.set(n.id, { x: 36, y: 84 + i * 150 }));
-    textOuts.forEach((n, i) => pos.set(n.id, { x: 400, y: 84 + i * 150 }));
-    imgOuts.forEach((n, i) => pos.set(n.id, { x: 684, y: 84 + i * 204 }));
-
-    const h = Math.max(
-      84 + inputs.length * 150,
-      84 + textOuts.length * 150,
-      84 + imgOuts.length * 204,
-      540,
-    ) + 28;
-    groups = [
-      { x: 16, y: 0, w: 288, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '原案・照会' },
-      { x: 380, y: 0, w: 572, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '資料と設定画' },
-    ];
-    subLabels.push(
-      { x: 400, y: 52, text: '資料テキスト' },
-      { x: 684, y: 52, text: '設定画・アート' },
-    );
-    arrowPos = { x: 313, y: 12 };
+    if (patterns.length) {
+      patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 84 + i * 150 }));
+      textOuts.forEach((n, i) => pos.set(n.id, { x: 668, y: 84 + i * 150 }));
+      imgOuts.forEach((n, i) => pos.set(n.id, { x: 942, y: 84 + i * 204 }));
+      const h = Math.max(
+        84 + inputs.length * 150,
+        84 + patterns.length * 150,
+        84 + textOuts.length * 150,
+        84 + imgOuts.length * 204,
+        540,
+      ) + 28;
+      groups = [
+        { x: 16, y: 0, w: 558, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '原案・照会と造形/画風' },
+        { x: 648, y: 0, w: 562, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '資料と設定画' },
+      ];
+      subLabels.push(
+        { x: 36, y: 52, text: '原案・照会' },
+        { x: 306, y: 52, text: '造形・画風パターン' },
+        { x: 668, y: 52, text: '資料テキスト' },
+        { x: 942, y: 52, text: '設定画・アート' },
+      );
+      arrowPos = { x: 583, y: 12 };
+    } else {
+      textOuts.forEach((n, i) => pos.set(n.id, { x: 400, y: 84 + i * 150 }));
+      imgOuts.forEach((n, i) => pos.set(n.id, { x: 684, y: 84 + i * 204 }));
+      const h = Math.max(
+        84 + inputs.length * 150,
+        84 + textOuts.length * 150,
+        84 + imgOuts.length * 204,
+        540,
+      ) + 28;
+      groups = [
+        { x: 16, y: 0, w: 288, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '原案・照会' },
+        { x: 380, y: 0, w: 572, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '資料と設定画' },
+      ];
+      subLabels.push(
+        { x: 400, y: 52, text: '資料テキスト' },
+        { x: 684, y: 52, text: '設定画・アート' },
+      );
+      arrowPos = { x: 313, y: 12 };
+    }
   }
 
   return { pos, groups, subLabels, arrowPos };
@@ -534,7 +558,7 @@ export function renderStudio(container, state, actions) {
           nodeBody.append(el('div', { class: 'sg-node-snippet', text: extractCardSummary(node.type, node.output) }));
         }
       } else if (def.medium === 'pattern') {
-        const summary = node.params.anchorMotif || node.params.signatureLinePlan || node.params.deepWhy || node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
+        const summary = node.params.anchorMotif || node.params.artMovement || node.params.silhouetteKey || node.params.sensoryAnchor || node.params.signatureLinePlan || node.params.deepWhy || node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
         if (summary) nodeBody.append(el('div', { class: 'sg-node-snippet is-one-line', text: summary }));
       } else if (def.medium === 'data') {
         const summary = node.params.title || node.params.name || node.params.worldName || '';

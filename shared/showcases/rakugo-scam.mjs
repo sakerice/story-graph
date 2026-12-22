@@ -209,18 +209,36 @@ export function buildRakugoScamShowcase(now = '2026-12-23T00:00:00.000Z') {
   setOut('s-draft', v2);
   setOut('s-critic', criticOut);
 
-  const charBoard = buildCharacterBaseBoard({
-    name: 'トメ',
-    role: '72歳・落語狂いの町内防犯会長',
-    ageLook: '72歳・茶目っ気たっぷりの笑顔と背筋の伸びた所作',
-    silhouette: '白髪のお団子ヘア、藍色×辛子色の現代和モダン羽織とエプロン',
-    palette: 'インディゴブルー × マスタードイエロー × ウォームクリーム',
-    signatureMark: '急須と折りたたみの扇子、ポケットの小さな防犯ホイッスル',
-    desireAndFear: '町内を笑い声で守りたい。説教して逃がすのが一番もったいないと思っている',
-    speechSample: '「——お見通しだよ、最初から」',
-  });
+  const charBoard = buildCharacterBaseBoard(
+    {
+      name: 'トメ',
+      role: '72歳・落語狂いの町内防犯会長',
+      ageLook: '72歳・茶目っ気たっぷりの笑顔と背筋の伸びた所作',
+      silhouette: '白髪のお団子ヘア、藍色×辛子色の現代和モダン羽織とエプロン',
+      palette: 'インディゴブルー × マスタードイエロー × ウォームクリーム',
+      signatureMark: '急須と折りたたみの扇子、ポケットの小さな防犯ホイッスル',
+      desireAndFear: '町内を笑い声で守りたい。説教して逃がすのが一番もったいないと思っている',
+      speechSample: '「——お見通しだよ、最初から」',
+    },
+    { charPersona: 'gap-trickster-circle', charArtDir: 'art-ukiyoe' },
+  );
   const cProf = charBoard.nodes.find((n) => n.id === 'c-profile');
-  if (cProf) { cProf.output = '## 人物設定｜トメ\n\n- 72歳ながら一番元気で主導権を握るトリックスター。湿っぽさゼロの明るい知恵袋。'; cProf.origin = '完成見本'; }
+  if (cProf) {
+    cProf.output = `## 人物設定・魅力設計｜トメ（72）
+
+### 造形パターン＆二面性
+- **魅力パターン**: 外見と内面のギャップ（老獪トリックスター）
+- **シェイプランゲージ**: 混合ギャップ（丸いお団子・羽織 × 鋭く光る目尻と扇子）
+- **表 vs 裏**: 表は「とぼけた穏やかな下町のおばあちゃん」／ 裏は「最初から録音も通報も済ませて場を回す策士」
+- **記憶に残る癖**: 相手の嘘が増えるほど笑顔のままゆっくり急須の蓋を鳴らす
+
+### 画風・60-30-10配色（現代浮世絵・和紙木版モダン）
+- **60% ベース**: 和紙生成り・クリーム白
+- **30% サブ**: 藍・墨（羽織・輪郭）
+- **10% 差し色**: 辛子・朱（扇子・帯・座布団）
+- **相棒温度差**: どっしり丸いトメ × 汗だくで角ばった受け子ケンタの対比`;
+    cProf.origin = '完成見本';
+  }
   const cTurn = charBoard.nodes.find((n) => n.id === 'c-turn');
   if (cTurn) { cTurn.image = '/art/rakugo/turnaround.jpg'; cTurn.output = 'トメの4面図設定シート'; cTurn.origin = '新規生成アート'; }
   const cExpr = charBoard.nodes.find((n) => n.id === 'c-expr');
@@ -228,17 +246,31 @@ export function buildRakugoScamShowcase(now = '2026-12-23T00:00:00.000Z') {
   const cCost = charBoard.nodes.find((n) => n.id === 'c-costume');
   if (cCost) { cCost.image = '/art/rakugo/costume.jpg'; cCost.output = '急須・ぬか漬け・扇子・座布団・防犯ホイッスル設定画'; cCost.origin = '新規生成アート'; }
 
-  const worldBoard = buildWorldBaseBoard({
-    worldName: '陽だまりの下町縁側',
-    oneLinePicture: '青い空と風鈴の下、陽の当たる木造家屋の縁側でお茶とぬか漬けの香りが漂う明るい下町。',
-    coreRule: '嘘が増えるたびに急須の蓋がカタカタ鳴り、障子の裏の町内仲間が聞き耳を立てている。',
-    spatialMap: '玄関土間 ━━ 畳の茶の間・縁側 ━━ 録音班の障子の裏',
-    dailyLife: '朝はぬか床を混ぜ、午後は縁側で町内仲間と落語のラジオを聞いて笑う日々。',
-    customsAndFood: '来客にはまずお茶ときゅうりのぬか漬け。防犯合図は扇子ぱちん。',
-    languageRule: '落語の掛け合いテンポと江戸っ子気質の軽妙なリズム。',
-  });
+  const worldBoard = buildWorldBaseBoard(
+    {
+      worldName: '陽だまりの下町縁側',
+      oneLinePicture: '青い空と風鈴の下、陽の当たる木造家屋の縁側でお茶とぬか漬けの香りが漂う明るい下町。',
+      coreRule: '嘘が増えるたびに急須の蓋がカタカタ鳴り、障子の裏の町内仲間が聞き耳を立てている。',
+      spatialMap: '玄関土間 ━━ 畳の茶の間・縁側 ━━ 録音班の障子の裏',
+      dailyLife: '朝はぬか床を混ぜ、午後は縁側で町内仲間と落語のラジオを聞いて笑う日々。',
+      customsAndFood: '来客にはまずお茶ときゅうりのぬか漬け。防犯合図は扇子ぱちん。',
+      languageRule: '落語の掛け合いテンポと江戸っ子気質の軽妙なリズム。',
+    },
+    { worldDesign: 'wd-lived-in', worldArtDir: 'w-art-ukiyoe' },
+  );
   const wCul = worldBoard.nodes.find((n) => n.id === 'w-culture');
-  if (wCul) { wCul.output = '## 暮らしと防犯文化｜下町縁側\n\n- 町の団結力が笑いに変わり、詐欺さえ落語のネタにしてしまう陽気な空気。'; wCul.origin = '完成見本'; }
+  if (wCul) {
+    wCul.output = `## 世俗文化・暮らし・習慣｜陽だまりの下町縁側
+*メソッド: 生活感リアリズム（ジブリ式ディテール） × 現代浮世絵・陽だまりハイキー*
+
+### 【表のルール】
+- どんな急ぎの来客も、まず縁側でお茶とぬか漬けを出してから話を聞く。
+### 【氷山の水面下（五感・環境ストーリーテリング）】
+- **五感アンカー**: ほうじ茶とぬか床の香り × 急須の蓋のカタカタ音・風鈴・扇子ぱちん。
+- **環境語り**: 擦り減った畳、張り替えたばかりの障子の隙間、玄関の鉢植えと古い防犯ホイッスル。
+- **町の暗黙ルール**: 困った合図が鳴ったら障子の裏に集まり、怒鳴らず「笑い」で包囲する。`;
+    wCul.origin = '完成見本';
+  }
   const wLang = worldBoard.nodes.find((n) => n.id === 'w-lang');
   if (wLang) { wLang.output = '## 会話リズム｜下町縁側\n\n- 短い掛け合い・SE（急須の蓋・扇子）・倒置法で耳だけで爆笑できる構成。'; wLang.origin = '完成見本'; }
   const wBrief = worldBoard.nodes.find((n) => n.id === 'w-brief');

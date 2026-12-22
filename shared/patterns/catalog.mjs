@@ -1,5 +1,44 @@
 // 面白さデザインパターン・評価軸・作品規模のカタログ定義
 
+export const ART_STYLES = [
+  { id: 'cel-pop-nintendo', label: 'モダン・ポップセル画', desc: '明快な輪郭と高彩度・鮮やかな立体感（王道現代・職人ドラマ）', hueHint: 'amber' },
+  { id: 'ukiyoe-sumi-modern', label: '現代浮世絵・和紙木版画モダン', desc: '和紙の粒子・墨の抑揚ある描線・藍×辛子×朱の伝統色面（落語・和風喜劇）', hueHint: 'indigo' },
+  { id: 'european-bande', label: '欧州バンド・デシネ／リニュ・クレール', desc: '緻密な黒ペン線・透明水彩の青空と真鍮・冒険画（ファンタジー・頭脳戦）', hueHint: 'azure' },
+  { id: 'swiss-noir-minimal', label: 'スイス・ミニマル／硬質グラフィックSF', desc: '幾何学余白・純白銀モノトーン＋1点アクセント色（ダークSF・サスペンス）', hueHint: 'slate' },
+  { id: 'gouache-picturebook', label: '不透明水彩ガッシュ・絵本原画', desc: '筆致の残るマットな塗り・色鉛筆輪郭・手触りある温もり（幼児絵本・童話）', hueHint: 'coral' },
+  { id: 'cinematic-oil-mood', label: 'シネマティック厚塗り・映画光影', desc: '強い明暗対比と空気遠近のフィルムルック（SFサスペンス・重厚ドラマ）', hueHint: 'steel' },
+];
+
+export const CHAR_ARCHETYPE_PATTERNS = [
+  { id: 'gap-trickster', label: '外見と内面のギャップ（老獪トリックスター）', desc: '穏やか・弱そうな見た目で、実は一番したたかに主導権を握る' },
+  { id: 'flaw-is-strength', label: '長所と短所の表裏一体（Pixar型）', desc: '主人公を苦しめるこだわりや弱みこそが、最後に世界を救う武器になる' },
+  { id: 'bold-underdog', label: '強気な弱者・機転勝負型', desc: '力や地位はないが、観察眼と度胸とルール解釈で大物をひっくり返す' },
+  { id: 'armor-and-crack', label: '鎧とほころび型（規律の裏の人間味）', desc: '厳格・冷静な振る舞いの隙間に、隠しきれない優しさや脆さが滲む' },
+  { id: 'pure-curiosity', label: '純粋な好奇心＆リズム型（絵本マスコット）', desc: '分かりやすい1つの欲求と可愛らしい仕草で直感的に応援される' },
+];
+
+export const SHAPE_LANGUAGES = [
+  { id: 'circle-warm', label: '丸ベース（親しみ・柔らかさ・ユーモア）', desc: '曲線中心の輪郭で、愛嬌・包容力・コミカルな動きを強調する' },
+  { id: 'square-solid', label: '四角ベース（誠実・頑固・職人気質）', desc: '直線と安定重心で、責任感・厳格さ・揺るぎない芯を視覚化する' },
+  { id: 'triangle-sharp', label: '三角ベース（機転・鋭さ・躍動）', desc: '斜めの勢いと尖ったシルエットで、知略・スピード・スリルを伝える' },
+  { id: 'hybrid-contrast', label: '混合ギャップ（丸×三角／四角×丸）', desc: '体型と目つきや小物を別図形にして、一目で「二面性」を語らせる' },
+];
+
+export const WORLD_DESIGN_PATTERNS = [
+  { id: 'sanderson-rule', label: 'サンダーソン式（明確な制約とルールの穴）', desc: 'ルールを1つに絞り、その制限の「内側」や「穴」で知的な解決を生む' },
+  { id: 'lived-in-mundane', label: '生活感リアリズム（宮崎/ジブリ式）', desc: '暮らしの道具・匂い・食べ物・汚れなど世俗ディテールで実在感を宿らせる' },
+  { id: 'scale-contrast', label: 'スケール対比（極小現場×極大世界）', desc: '圧倒的に巨大な社会・構造と、狭い現場で動く個人の対比で緊張を生む' },
+  { id: 'uncanny-order', label: '清潔すぎる異和感（ミニマル秩序＋1点異物）', desc: '無機質な完璧空間に1つだけ色彩や数の異物を置き、静かな戦慄を生む' },
+  { id: 'storybook-loop', label: '絵本ミニチュア動線（一直線＆3ステップ）', desc: '見通しの良い1本道とサイズ順の仕掛けで、幼児が迷わず冒険できる' },
+];
+
+export const LIGHTING_SCRIPTS = [
+  { id: 'chiaroscuro-split', label: '明暗二分（キアロスクーロ）', desc: '暗い影と強い一筋の光で、葛藤・秘密・決断の緊張を刻む' },
+  { id: 'sunlit-warm-pop', label: '陽だまりハイキー（温色開放）', desc: '明るい午後の光と柔らかい影で、笑い・親しみ・安心感を広げる' },
+  { id: 'azure-adventure', label: '抜ける青空＆高彩度バウンス光', desc: '澄んだ青と強い白光・反射色で、スケール感と爽快な冒険心を押し出す' },
+  { id: 'clinical-monochrome', label: '無機質ディフューズ＋1点単色光', desc: '影の少ない白銀の光に1色だけを浮かび上がらせ、洗練と違和感を際立たせる' },
+];
+
 export const SYNERGY_MODES = [
   {
     id: 'oppression-release',

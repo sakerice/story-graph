@@ -20,6 +20,11 @@ import {
   parseDiagnosisVerdicts,
   SYNERGY_MODES,
   RHETORIC_DEVICES,
+  ART_STYLES,
+  CHAR_ARCHETYPE_PATTERNS,
+  SHAPE_LANGUAGES,
+  WORLD_DESIGN_PATTERNS,
+  LIGHTING_SCRIPTS,
 } from '../shared/story-patterns.mjs';
 import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
 
@@ -240,6 +245,48 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
   assert.equal(badDiv.ok, false);
   assert.ok(badDiv.warnings.some((w) => w.includes('展開構造の偏重')));
   assert.ok(badDiv.warnings.some((w) => w.includes('定型モチーフの重複')));
+
+  // 画風バリエーション不足・単一画風偏重を検出する
+  const monoArt = Array.from({ length: 4 }, (_, i) => ({
+    title: `同一画風${i}`,
+    genre: ['喜劇', 'SF', '幻想', 'ドラマ'][i],
+    boards: {
+      scenario: {
+        nodes: [
+          { type: 'scenario-seed', params: { length: 'light-novel' } },
+          { type: 'pattern-synergy', params: { synergyMode: ['comedy-escalation', 'ironic-twist', 'heist-outwit', 'oppression-release'][i] } },
+          { type: 'scenario-draft', output: 'それぞれ全く別の展開。' },
+        ],
+      },
+      character: {
+        nodes: [{ type: 'char-pattern-artdir', params: { artMovement: 'cel-pop-nintendo' } }],
+      },
+      world: {
+        nodes: [{ type: 'world-pattern-artdir', params: { artMovement: 'cel-pop-nintendo' } }],
+      },
+    },
+  }));
+  const badArtDiv = auditPortfolioDiversity(monoArt);
+  assert.equal(badArtDiv.ok, false);
+  assert.ok(badArtDiv.warnings.some((w) => w.includes('画風バリエーション不足')));
+  assert.ok(badArtDiv.warnings.some((w) => w.includes('画風の偏重')));
+});
+
+test('造形・世界観・画風デザインパターン5種カタログとプリセットコンパイルが機能する', () => {
+  assert.equal(ART_STYLES.length, 6);
+  assert.equal(CHAR_ARCHETYPE_PATTERNS.length, 5);
+  assert.equal(SHAPE_LANGUAGES.length, 4);
+  assert.equal(WORLD_DESIGN_PATTERNS.length, 5);
+  assert.equal(LIGHTING_SCRIPTS.length, 4);
+
+  for (const cat of ['charPersona', 'charArtDir', 'worldDesign', 'worldArtDir']) {
+    const presets = PATTERN_PRESETS[cat];
+    assert.ok(Array.isArray(presets) && presets.length >= 5, `${cat} のプリセット数が不足`);
+    for (const preset of presets) {
+      const directive = compilePatternDirective(cat, preset.params);
+      assert.ok(directive.length > 35, `${cat}/${preset.id} の指示文が短すぎます`);
+    }
+  }
 });
 
 test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像存在・多様性＆全監査合格・X-Ray完全一致である', () => {
@@ -257,9 +304,10 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
     ],
   );
 
-  // ポートフォリオ多様性監査も完全合格
+  // ポートフォリオ多様性監査も完全合格（6作品で6つの異なる画風ムーブメント）
   const div = auditPortfolioDiversity(works);
   assert.equal(div.ok, true, `多様性警告: ${div.warnings.join(' / ')}`);
+  assert.equal(Object.keys(div.artStyleCounts).length, 6, `画風ムーブメントが6種類揃っていません: ${JSON.stringify(div.artStyleCounts)}`);
 
   const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉', 'ここを離れる私'];
   for (const work of works) {
@@ -271,6 +319,10 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
     assert.equal(work.showcaseVersion, SHOWCASE_VERSION, `${work.title} の showcaseVersion が最新ではありません`);
     assert.ok(work.boards.scenario.nodes.some((n) => n.type === 'pattern-synergy'), `${work.title} に pattern-synergy ノードがありません`);
     assert.ok(work.boards.scenario.nodes.some((n) => n.type === 'pattern-craft'), `${work.title} に pattern-craft ノードがありません`);
+    assert.ok(work.boards.character.nodes.some((n) => n.type === 'char-pattern-persona'), `${work.title} に char-pattern-persona ノードがありません`);
+    assert.ok(work.boards.character.nodes.some((n) => n.type === 'char-pattern-artdir'), `${work.title} に char-pattern-artdir ノードがありません`);
+    assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-pattern-design'), `${work.title} に world-pattern-design ノードがありません`);
+    assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-pattern-artdir'), `${work.title} に world-pattern-artdir ノードがありません`);
 
     const spineOut = work.boards.scenario.nodes.find((n) => n.type === 'story-spine')?.output || '';
     const bpOut = work.boards.scenario.nodes.find((n) => n.type === 'story-blueprint')?.output || '';

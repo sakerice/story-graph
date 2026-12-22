@@ -245,6 +245,7 @@ export function openAddNodeModal(boardKind, onAddNode, existingTypes = []) {
         { id: 'input', label: 'あなたが入力する材料', mark: '✎', tone: 'is-input', desc: '企画・ジャンル・作品規模・共通の核' },
       ]
     : [
+        { id: 'pattern', label: '造形・世界観・画風パターン（選ぶ）', mark: '★', tone: 'is-pattern', desc: 'シェイプランゲージ・画風ムーブメント・光設計・環境ストーリーテリング部品' },
         { id: 'input', label: 'あなたが入力する材料', mark: '✎', tone: 'is-input', desc: '原案・ベース設定を入力' },
         { id: 'bridge', label: '他ボードから取り込む', mark: '⇄', tone: 'is-bridge', desc: '完成物語の照会を受け取る往復ノード' },
         { id: 'generate', label: 'AIに作らせる資料・設定画（自動出力）', mark: '✦', tone: 'is-output', desc: 'テキスト資料・多面図・コンセプトアートを出力' },

@@ -1,0 +1,17 @@
+{
+  "appId": "us.srapps.storygraph",
+  "appName": "StoryGraph",
+  "webDir": "dist",
+  "backgroundColor": "#F5F6F8",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "backgroundColor": "#F5F6F8"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#F5F6F8"
+    }
+  }
+}

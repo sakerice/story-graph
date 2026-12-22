@@ -174,6 +174,11 @@ function renderReaderView(container, state, actions) {
           'aria-pressed': String(xrayOn),
           onClick: actions.toggleXray,
         }, [iconSvg('spark', 14), xrayOn ? '面白さの仕掛け：表示中' : '面白さの仕掛けを見る']),
+        el('button', {
+          type: 'button',
+          class: 'btn btn-sm',
+          onClick: () => actions.shareCurrentStory?.(),
+        }, [iconSvg('arrowRight', 13), '共有 / 書き出し']),
         el('details', { class: 'sg-menu' }, [
           el('summary', { 'aria-label': 'その他の操作', text: '⋯' }),
           menuPop,

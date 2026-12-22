@@ -12,9 +12,9 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **v6 のローカル確認と `main` マージ／本番デプロイ** | `feat/diverse-synergy-modes`（`db17606`）に保存済み。ローカル `http://127.0.0.1:4320/` で全6見本が v6 へ自動同期・全30枚 HTTP 200・29/29テスト PASS。本番 `story-graph.pages.dev` はまだ v3（`1863256`）。 | 本文の厚み・人称安定・6異種メディアのアートワーク違いを確認の上、`main` へマージ＆Cloudflare Pages 本番デプロイしてよいか。 | ローカル確認OK後にマージ＆デプロイ |
-| 2 | **カスタムドメイン `story-graph.srapps.us` の紐付け** | Cloudflare Pages 上の `story-graph.pages.dev` は公開済み。`story-graph.srapps.us` は DNS 未解決／未紐付け。 | Pages カスタムドメイン登録と DNS 設定を今進めるか、v6 デプロイと同時に行うか。 | v6 デプロイ承認後に同時実施 |
-| 3 | **次フェーズの優先度** | 仕組み（v6）・全6見本・全30枚アート刷新が一区切り完了。 | 次に優先したい軸：① 本番公開後のUI/体験ブラッシュアップ ② 新規ユーザー向け「空から作る」導線強化 ③ Google Docs ミラー連携の追加 ④ 別のジャンル見本の追加 | ①＋②を優先 |
+| 1 | **iOS 1.0 アプリ版（`feat/native-ios-app`）の確認と AdMob ID 発行** | Capacitor 8 + SPM で `ios/` プロジェクト生成・AdMob/ATT・共有・Haptics・2本指ピンチズーム・スマホ用ボトムシート・1024pxアイコン・`PrivacyInfo.xcprivacy` 実装済み（33/33テスト PASS、`xcodebuild` Simulator Build 成功）。現在は Google 公式テスト ID。 | 実機/シミュレータで確認の上、StoryGraph 専用の AdMob アプリ/ユニット ID を発行するか、および [IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md) の App Store Connect 登録内容で問題ないか。 | テスト確認後に AdMob ID 発行＆TestFlight |
+| 2 | **v6 のローカル確認と `main` マージ／本番デプロイ** | `feat/diverse-synergy-modes`（`db17606`〜`25f2a2d`）および派生 `feat/native-ios-app` に保存済み。ローカル `http://127.0.0.1:4320/` で全6見本が v6 へ自動同期・全30枚 HTTP 200。本番 `story-graph.pages.dev` はまだ v3（`1863256`）。 | 本文の厚み・人称安定・6異種メディアのアートワーク違いを確認の上、`main` へマージ＆Cloudflare Pages 本番デプロイしてよいか。 | ローカル確認OK後にマージ＆デプロイ |
+| 3 | **カスタムドメイン `story-graph.srapps.us` の紐付け** | Cloudflare Pages 上の `story-graph.pages.dev` は公開済み。`story-graph.srapps.us` は DNS 未解決／未紐付け。 | Pages カスタムドメイン登録と DNS 設定を今進めるか、v6 デプロイと同時に行うか。 | v6 デプロイ承認後に同時実施 |
 
 ---
 
@@ -22,6 +22,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-23 | **iOS ネイティブアプリは Capacitor 8 + SPM／無料＋AdMob/ATT／iPhone・iPad 両対応** | `srapps-billing/README.md`・`kasanete`・`buzzmap` の共通流儀に揃え、既存 Web ソース（ゼロバンドラ ESM）をそのまま包装する。Bundle ID は `us.srapps.storygraph`（開発 `.dev`）。他アプリの AdMob ID は絶対に流用しない。 |
 | 2026-12-23 | **6異種メディア・1作品内5枚完全統一のアート方針** | 画材名だけでは黒主線・アニメ顔に収束し、同一作品内で旧画風と新画風が混在していたため。「表現メディア × 主線ポリシー × 頭身造形 × 収束禁止指定（`negativeGuard`）」の4軸で6画風を定義し、全5枚（場面・地域・多面図・表情・小道具）を統一する。 |
 | 2026-12-23 | **POV・人称ロック＆2段目のWhy3点厳格監査をエンジン標準化** | 単語1語マッチでは「ある出来事」等の空洞表現・代替案未棄却・人称ブレ（`俺⇔僕` 等）・媒体混在（小説内の脚本ト書き等）を素通りするため、`audit.mjs` に構造監査を実装。 |
 | 2026-12-23 | **展開構造5モード（`SYNERGY_MODES`）＋ポートフォリオ多様性監査** | 全作が「抑圧→解放・先人の遺した補正式」型に収束するのを防ぐため、`oppression-release` / `comedy-escalation` / `heist-outwit` / `ironic-twist` / `simple-joy` の5型と多様性自己診断を導入。 |
@@ -36,6 +37,17 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-23 07:45｜iOS ネイティブアプリ化（Capacitor 8 + SPM + AdMob/ATT + モバイルタッチUI最適化）
+- **ブランチ**: `feat/native-ios-app`（`feat/diverse-synergy-modes` から派生・未マージ）
+- **背景**: ユーザー要望により、`srapps.us` 他プロジェクト（`kasanete`・`buzzmap`・`srapps-billing`）と同じ流儀で iOS ネイティブアプリ化を実施。
+- **主な実装**:
+  - Capacitor 8 + SPM（`--packagemanager SPM`）で `ios/` プロジェクト生成（`admob` / `app` / `haptics` / `share` / `status-bar` の5プラグイン）。
+  - ゼロバンドラ ESM のまま `public/js/native-bridge.mjs`（共有シート3段フォールバック・Haptics・StatusBar）と `public/js/ads.mjs`（ATT 取得→AdMob 初期化、閲覧/往復画面のみバナー表示、初日抑止・180秒クールダウン・1日3回上限、Google 公式テスト ID 既定）を実装。
+  - iPhone/iPad 対応：Safe Area、`public/js/canvas.mjs` の 2本指ピンチズーム＆1本指パン、スマホ幅用インスペクター・ボトムシート、読者画面の「共有 / 書き出し」ボタン、BYOK 表現の審査対策（Guideline 3.1.1 / 4.2）。
+  - 1024×1024 アプリアイコン生成・`LaunchScreen.storyboard`（`#F5F6F8`）・`Info.plist`（`ja`/`en`・`ITSAppUsesNonExemptEncryption=false`・`SKAdNetworkItems` 完全収録）・`PrivacyInfo.xcprivacy`・`project.pbxproj`（iOS 17.0 / iPhone+iPad / `us.srapps.storygraph[.dev]`）。
+  - [IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md) と `tests/native-ads.test.mjs` を追加。
+- **検証**: `npm test` **33 / 33 PASS**、`npm run build:ios` 成功（`dist/` 70ファイル → `ios/App/App/public` 同期・SPM 5プラグイン更新）、`xcodebuild` iOS Simulator Debug ビルド（`generic/platform=iOS Simulator`, `CODE_SIGNING_ALLOWED=NO`, bundle ID `us.srapps.storygraph.dev`）**`** BUILD SUCCEEDED **`**（39秒・exit 0）。
 
 ### 2026-12-23 05:30｜v6 エンジン4大強化＆全6作品ゼロ再構築・全30枚6メディア統一刷新（`db17606`）
 - **ブランチ**: `feat/diverse-synergy-modes`（未マージ・未デプロイ）

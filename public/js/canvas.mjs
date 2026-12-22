@@ -7,6 +7,7 @@ import { NODE_TYPES, BOARDS, PORT_TYPES } from '/shared/node-registry.mjs';
 import { parseDiagnosisVerdicts, extractCardSummary } from '/shared/story-patterns.mjs';
 import { connectEdge, disconnectEdge, canConnectPorts } from '/shared/graph-engine.mjs';
 import { renderInspector } from './inspector.mjs';
+import { hapticSelection } from './native-bridge.mjs';
 
 const BOARD_ICON = { scenario: 'book', character: 'user', world: 'globe' };
 const RICH_OUTPUT_TYPES = new Set([
@@ -699,45 +700,136 @@ export function renderStudio(container, state, actions) {
     nodesLayer.append(card);
   }
 
-  // パン＆ズーム
+  // パン＆2本指ピンチズーム（iPhone/iPad タッチ・マウス両対応）
+  const activePointers = new Map();
+  let panState = null;
+  let pinchState = null;
+
+  const isBackgroundTarget = (t) =>
+    t === wrap ||
+    t === plane ||
+    t === nodesLayer ||
+    t === wiresSvg ||
+    t.classList?.contains('canvas-group-box');
+
+  const getPinchMetrics = () => {
+    const [a, b] = [...activePointers.values()];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    return {
+      dist: Math.hypot(dx, dy) || 1,
+      cx: (a.x + b.x) / 2,
+      cy: (a.y + b.y) / 2,
+    };
+  };
+
   wrap.addEventListener('pointerdown', (ev) => {
-    if (
-      ev.target !== wrap &&
-      ev.target !== plane &&
-      ev.target !== nodesLayer &&
-      ev.target !== wiresSvg &&
-      !ev.target.classList?.contains('canvas-group-box')
-    ) return;
-    wrap.classList.add('is-panning');
-    const sx = ev.clientX;
-    const sy = ev.clientY;
-    const ox = view.x;
-    const oy = view.y;
-    const onMove = (me) => {
-      view.x = ox + (me.clientX - sx);
-      view.y = oy + (me.clientY - sy);
-      applyTransform();
-    };
-    const onUp = () => {
-      wrap.classList.remove('is-panning');
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
+    const bg = isBackgroundTarget(ev.target);
+    if (!bg && ev.pointerType === 'mouse') return;
+    if (bg && state.mobileInspectorOpen && actions.setMobileInspectorOpen) {
+      actions.setMobileInspectorOpen(false);
+    }
+    if (!bg) return;
+
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    try { wrap.setPointerCapture(ev.pointerId); } catch {}
+
+    if (activePointers.size === 1) {
+      wrap.classList.add('is-panning');
+      panState = { sx: ev.clientX, sy: ev.clientY, ox: view.x, oy: view.y };
+      pinchState = null;
+    } else if (activePointers.size === 2) {
+      const m = getPinchMetrics();
+      const rect = wrap.getBoundingClientRect();
+      pinchState = {
+        startDist: m.dist,
+        startScale: view.scale,
+        anchorX: (m.cx - rect.left - view.x) / view.scale,
+        anchorY: (m.cy - rect.top - view.y) / view.scale,
+      };
+      panState = null;
+    }
   });
+
+  wrap.addEventListener('pointermove', (ev) => {
+    if (!activePointers.has(ev.pointerId)) return;
+    activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+
+    if (activePointers.size >= 2 && pinchState) {
+      const m = getPinchMetrics();
+      const rect = wrap.getBoundingClientRect();
+      const nextScale = Math.min(1.6, Math.max(0.32, pinchState.startScale * (m.dist / pinchState.startDist)));
+      view.scale = nextScale;
+      view.x = (m.cx - rect.left) - pinchState.anchorX * nextScale;
+      view.y = (m.cy - rect.top) - pinchState.anchorY * nextScale;
+      applyTransform();
+    } else if (activePointers.size === 1 && panState) {
+      view.x = panState.ox + (ev.clientX - panState.sx);
+      view.y = panState.oy + (ev.clientY - panState.sy);
+      applyTransform();
+    }
+  });
+
+  const endPointer = (ev) => {
+    activePointers.delete(ev.pointerId);
+    if (activePointers.size === 1) {
+      const [only] = [...activePointers.values()];
+      panState = { sx: only.x, sy: only.y, ox: view.x, oy: view.y };
+      pinchState = null;
+    } else if (activePointers.size === 0) {
+      panState = null;
+      pinchState = null;
+      wrap.classList.remove('is-panning');
+    }
+  };
+  wrap.addEventListener('pointerup', endPointer);
+  wrap.addEventListener('pointercancel', endPointer);
 
   wrap.addEventListener('wheel', (ev) => {
     ev.preventDefault();
     const delta = ev.deltaY < 0 ? 0.08 : -0.08;
-    view.scale = Math.min(1.5, Math.max(0.35, view.scale + delta));
+    view.scale = Math.min(1.6, Math.max(0.32, view.scale + delta));
     applyTransform();
   }, { passive: false });
 
-  const inspector = el('aside', { class: 'inspector' });
-  renderInspector(inspector, state, actions);
+  const sheetOpen = Boolean(state.mobileInspectorOpen);
+  const selectedNodeObj = board.nodes.find((n) => n.id === selectedId);
+  const inspector = el('aside', { class: `inspector${sheetOpen ? ' is-sheet-open' : ''}` });
+  const sheetBar = el('div', { class: 'mobile-sheet-bar' }, [
+    el('strong', { text: selectedNodeObj ? selectedNodeObj.label : 'ノード詳細', style: 'font-size:13px;' }),
+    el('button', {
+      type: 'button',
+      class: 'btn btn-sm',
+      text: '閉じる',
+      onClick: () => {
+        hapticSelection();
+        actions.setMobileInspectorOpen?.(false);
+      },
+    }),
+  ]);
+  const inspContent = el('div', { style: 'display:contents;' });
+  renderInspector(inspContent, state, actions);
+  inspector.append(sheetBar, inspContent);
 
-  body.append(wrap, inspector);
+  const mobileTrigger = el('button', {
+    type: 'button',
+    class: 'mobile-sheet-trigger',
+    onClick: () => {
+      hapticSelection();
+      actions.setMobileInspectorOpen?.(true);
+    },
+  }, [
+    el('span', { text: selectedNodeObj ? `選択中: ${selectedNodeObj.label}` : 'ノードをタップして詳細を表示' }),
+    el('span', { text: '詳細を開く', style: 'color:var(--sg-blue-text);' }),
+  ]);
+  const backdrop = sheetOpen
+    ? el('div', {
+        class: 'mobile-sheet-backdrop',
+        onClick: () => actions.setMobileInspectorOpen?.(false),
+      })
+    : null;
+
+  body.append(wrap, mobileTrigger, backdrop, inspector);
   container.append(body);
 
   requestAnimationFrame(() => {

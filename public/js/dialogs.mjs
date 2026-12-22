@@ -1,5 +1,6 @@
 // ネイティブ <dialog closedby="any"> 管理（Safari 用ライトディスミス・フォールバック付き）
 import { el } from './api.mjs';
+import { dialogOpened, dialogClosed } from './ads.mjs';
 import { iconSvg, nodeIconName, providerIconName, stripLeadingEmoji } from './icons.mjs';
 import { SEED_PRESETS, nodeTypesForBoard } from '/shared/node-registry.mjs';
 
@@ -9,6 +10,10 @@ const lightbox = () => document.getElementById('sg-lightbox');
 export function initDialogs() {
   document.getElementById('sg-dialog-close').onclick = () => dialog().close();
   document.getElementById('sg-lightbox-close').onclick = () => lightbox().close();
+
+  for (const d of [dialog(), lightbox()]) {
+    d?.addEventListener('close', () => dialogClosed());
+  }
 
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
@@ -29,7 +34,10 @@ export function openModal(title, contentNode, size = false) {
   d.classList.toggle('is-xlarge', size === 'xlarge');
   document.getElementById('sg-dialog-title').textContent = title;
   document.getElementById('sg-dialog-body').replaceChildren(contentNode);
-  if (!d.open) d.showModal();
+  if (!d.open) {
+    d.showModal();
+    dialogOpened();
+  }
 }
 
 export function closeModal() {
@@ -44,7 +52,10 @@ export function openLightbox(src, title = '設定画プレビュー', caption = 
   img.alt = title;
   document.getElementById('sg-lightbox-title').textContent = title;
   document.getElementById('sg-lightbox-caption').textContent = caption;
-  if (!lb.open) lb.showModal();
+  if (!lb.open) {
+    lb.showModal();
+    dialogOpened();
+  }
 }
 
 export function openProviderModal(status, currentId, onSelect, byokHandlers = {}) {
@@ -91,9 +102,9 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
       style: 'border-top:1px solid var(--sg-line);padding-top:14px;display:grid;gap:10px;',
     }, [
       el('div', {}, [
-        el('h3', { text: 'ご自身のAPIキー設定（BYOK・任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
+        el('h3', { text: 'カスタムAI接続（上級者向け・任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
         el('p', {
-          text: '入力したキーはこのブラウザの localStorage のみに保存され、StoryGraph のサーバーへは送信されません。',
+          text: 'キーがなくても、ノード設計・デモ即生成・本文書き出しはすべて無料でそのまま使えます。ご自身のAPIキーを入力した場合のみ、この端末内（localStorage）に保存して直接呼び出します。',
           style: 'margin:0;font-size:12px;color:var(--sg-muted);',
         }),
       ]),

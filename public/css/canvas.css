@@ -679,9 +679,89 @@
 }
 
 @media (max-width: 900px) {
-  .studio-shell { block-size: auto; }
-  .studio-body { grid-template-columns: 1fr; }
-  .canvas-wrap { block-size: 58dvh; }
-  .inspector { border-inline-start: 0; border-block-start: 1px solid var(--sg-line); }
+  .studio-shell {
+    block-size: calc(100dvh - 108px - env(safe-area-inset-top, 0px));
+    min-block-size: 480px;
+  }
+  .studio-toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .board-pill, .mode-pill { min-block-size: 38px; padding: 6px 11px; }
+  .studio-body {
+    grid-template-columns: 1fr;
+    block-size: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .canvas-wrap {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+  .mobile-sheet-trigger {
+    position: absolute;
+    inset-block-end: calc(14px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 14px;
+    z-index: 18;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-block-size: 46px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--sg-line-strong);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--sg-shadow-float);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--sg-ink);
+  }
+  .inspector {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 50;
+    max-block-size: 74dvh;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--sg-line-strong);
+    border-start-start-radius: 20px;
+    border-start-end-radius: 20px;
+    box-shadow: 0 -14px 40px rgba(17, 24, 39, 0.16);
+    padding-block-end: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(105%);
+    transition: transform 0.24s var(--sg-ease);
+    pointer-events: none;
+  }
+  .inspector.is-sheet-open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mobile-sheet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 6px;
+    border-block-end: 1px solid var(--sg-line);
+    background: #FFFFFF;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 4;
+  }
+  .mobile-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(17, 24, 39, 0.28);
+    backdrop-filter: blur(2px);
+  }
   .mode-switch { margin-inline-start: 0; }
+}
+@media (min-width: 901px) {
+  .mobile-sheet-trigger,
+  .mobile-sheet-bar,
+  .mobile-sheet-backdrop {
+    display: none !important;
+  }
 }

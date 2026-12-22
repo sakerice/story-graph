@@ -7,6 +7,8 @@ import { renderPlayground } from './showcase.mjs';
 import { renderStudio } from './canvas.mjs';
 import { renderRoundtripHub } from './roundtrip-ui.mjs';
 import { createNodeInstance } from '/shared/node-registry.mjs';
+import { initNativeShell, hapticImpact, hapticSelection, shareStory } from './native-bridge.mjs';
+import { startAds, syncBannerVisibility } from './ads.mjs';
 
 const state = {
   view: 'playground',
@@ -19,6 +21,7 @@ const state = {
   selectedNodeId: 's-draft',
   studioMode: 'view',
   studioGuideDismissed: false,
+  mobileInspectorOpen: false,
   autoFitPending: true,
   xrayOn: false,
   compareMode: false,
@@ -69,6 +72,7 @@ function rerender() {
   } else {
     renderRoundtripHub(document.getElementById('view-roundtrip'), state, actions);
   }
+  void syncBannerVisibility({ view: state.view, sheetOpen: state.mobileInspectorOpen });
 }
 
 function markDirty() {
@@ -100,8 +104,35 @@ const actions = {
   markDirty,
 
   setView(view) {
+    hapticSelection();
     state.view = view;
+    if (view !== 'studio') state.mobileInspectorOpen = false;
     rerender();
+  },
+
+  setMobileInspectorOpen(open) {
+    state.mobileInspectorOpen = Boolean(open);
+    rerender();
+  },
+
+  async shareCurrentStory() {
+    if (!state.activeProject) return;
+    const draft = state.activeProject.boards?.scenario?.nodes?.find((n) => n.id === 's-draft')?.output || '';
+    if (!draft.trim()) {
+      toast('共有する本文がまだありません', true);
+      return;
+    }
+    try {
+      hapticImpact('LIGHT');
+      const res = await shareStory({
+        title: state.activeProject.title,
+        text: draft,
+        dialogTitle: `${state.activeProject.title} を共有・書き出し`,
+      });
+      if (res.method === 'clipboard') toast('本文をクリップボードへコピーしました');
+    } catch (err) {
+      if (err?.name !== 'AbortError') toast(err.message || '共有できませんでした', true);
+    }
   },
 
   async openReader(id) {
@@ -183,7 +214,11 @@ const actions = {
   },
 
   selectNode(nodeId) {
+    hapticSelection();
     state.selectedNodeId = nodeId;
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      state.mobileInspectorOpen = true;
+    }
     rerender();
   },
 
@@ -427,6 +462,7 @@ const actions = {
 
 async function boot() {
   initDialogs();
+  void initNativeShell();
 
   document.getElementById('btn-home').onclick = () => {
     state.readingOpen = false;
@@ -483,6 +519,7 @@ async function boot() {
       state.autoFitPending = true;
     }
     rerender();
+    void startAds();
   } catch (err) {
     toast('初期化に失敗しました: ' + err.message, true);
   }

@@ -55,6 +55,8 @@ async function build() {
     '_headers',
     'js/browser-store.mjs',
     'js/browser-runner.mjs',
+    'js/native-bridge.mjs',
+    'js/ads.mjs',
     'shared/demo-engine.mjs',
     'shared/story-patterns.mjs',
     'shared/node-registry.mjs',

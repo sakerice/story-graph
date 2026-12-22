@@ -1,8 +1,8 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-23（`SHOWCASE_VERSION = '2026-12-23-pov-depth-art-v6'` / コミット `db17606`）
-> ゼロ依存 Node.js 22+ ESM で構成され、**ローカル開発サーバー版** と **Cloudflare Pages 静的ブラウザ完結版** のデュアルモードで動作する。
+> 最終更新: 2026-12-23（`SHOWCASE_VERSION = '2026-12-23-pov-depth-art-v6'` / iOS Capacitor 8 + SPM 統合）
+> ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**Cloudflare Pages 静的ブラウザ完結版**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の3形態で動作する。
 
 ---
 
@@ -110,9 +110,9 @@ flowchart TD
 | `public/js/` | フロントエンド UI（`api.mjs` / `browser-store.mjs` / `browser-runner.mjs` / `canvas.mjs` / `showcase.mjs` / `inspector.mjs` / `dialogs.mjs` / `roundtrip-ui.mjs` / `rich-viewer.mjs` / `icons.mjs` / `main.mjs`） |
 | `public/art/` | 公式見本6作品 × 5枚 ＝ 全30枚の実アート（`{rakugo,dragon,clinic,elevator,bakery,boots}/{scene-art,region-art,turnaround,expressions,costume}.jpg`） |
 | `server/` | ローカルHTTPサーバー（`index.mjs`）・JSONストア（`store.mjs`）・ランナー（`runner.mjs`）・プロバイダ群（`providers/`） |
-| `scripts/build-static.mjs` | Cloudflare Pages 向け `dist/` 静的ビルド（現在 68ファイル） |
-| `tests/` | `node --test` ユニット＆統合テスト（現在 29テスト） |
-| `docs/` | リポジトリ正本ドキュメント（`DEV_LOG.md` / `ARCHITECTURE.md`） |
+| `scripts/build-static.mjs` | Cloudflare Pages 向け `dist/` 静的ビルド（現在 70ファイル） |
+| `tests/` | `node --test` ユニット＆統合テスト（現在 33テスト） |
+| `docs/` | リポジトリ正本ドキュメント（`DEV_LOG.md` / `ARCHITECTURE.md` / `IOS_RELEASE_CHECKLIST.md`） |
 
 ---
 
@@ -153,6 +153,18 @@ flowchart TD
   - ローカルサーバー版：デモ即生成＋ローカルCLI（`claude-cli` / `codex-cli` / `gemini-cli`）。有償APIプロバイダは `STORYGRAPH_ENABLE_PAID_API=1` が明示されない限り安全ロックされる。
 - **ビルド・デプロイ**:
   - `npm test` → `node --test tests/*.test.mjs`
-  - `npm run build` → `node scripts/build-static.mjs`（`dist/` 生成）
+  - `npm run build` → `node scripts/build-static.mjs`（`dist/` 70ファイル生成）
+  - `npm run build:ios` → `npm run build && npx cap sync ios`（Capacitor 8 + SPM / `ios/`）
+  - `npm run open:ios` → Xcode で `ios/App/App.xcodeproj` を開く
   - Cloudflare Pages 本番：`https://story-graph.pages.dev/`（`wrangler@3` 使用、`main` マージ・デプロイはユーザー承認後のみ）。
   - カスタムドメイン：`https://story-graph.srapps.us/`（DNS/紐付け未完了）。
+
+---
+
+## 7. iOS ネイティブアプリ構成（Capacitor 8 + SPM）
+
+- **識別子・ターゲット**: 本番 `us.srapps.storygraph` / 開発 `us.srapps.storygraph.dev`、最低 iOS **17.0**、iPhone + iPad 両対応（`TARGETED_DEVICE_FAMILY = "1,2"`）。
+- **ゼロバンドラ橋渡し**: ブラウザ JS に `@capacitor/*` の bare specifier を書かず、`public/js/native-bridge.mjs`（StatusBar・Haptics・Share 3段フォールバック）と `public/js/ads.mjs`（ATT → AdMob 初期化・バナー表示制御・全画面広告クールダウン）が `window.Capacitor?.Plugins` 経由で連携。
+- **プラグイン（SPM 自動解決）**: `@capacitor-community/admob`、`@capacitor/app`、`@capacitor/haptics`、`@capacitor/share`、`@capacitor/status-bar`。
+- **モバイルタッチ UI**: Safe Area 対応、ノードキャンバスの 1本指パン＆2本指ピンチズーム（`activePointers`）、スマホ幅インスペクター・ボトムシート、読者画面の「共有 / 書き出し」ボタン。
+- **審査・法的文書**: `PrivacyInfo.xcprivacy`・`Info.plist`（`SKAdNetworkItems` 完全収録・`NSUserTrackingUsageDescription`）・Google 公式テスト ID（`kasanete` / `buzzmap` の本番 ID 流用禁止）。手動手順は [IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md)。

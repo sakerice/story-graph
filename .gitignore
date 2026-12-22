@@ -4,3 +4,10 @@ node_modules/
 .DS_Store
 *.log
 .env
+.wrangler/
+ios/App/App/public/
+ios/App/DerivedData/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/.build/
+ios/App/CapApp-SPM/.build/
+ios/App/CapApp-SPM/.swiftpm/

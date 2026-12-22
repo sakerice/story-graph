@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStoryGraphServer } from '../server/index.mjs';
+import { SHOWCASE_VERSION } from '../shared/presets.mjs';
 
 test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
@@ -64,6 +65,48 @@ test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モ�
       const r = await fetch(base + path);
       assert.equal(r.status, 200, `静的配信失敗: ${path}`);
     }
+  } finally {
+    await new Promise((r) => server.close(r));
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('ProjectStore が古い未編集見本JSONを自動同期し、編集済み見本は上書きしない', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'sg-sync-'));
+  await writeFile(
+    join(dataDir, 'showcase-dawn-bakery.json'),
+    JSON.stringify({ id: 'showcase-dawn-bakery', title: '旧版パン屋', showcase: true, updatedAt: '2026-01-01T00:00:00.000Z' }),
+    'utf8',
+  );
+  await writeFile(
+    join(dataDir, 'showcase-red-boots.json'),
+    JSON.stringify({
+      id: 'showcase-red-boots',
+      title: '編集済み長ぐつ',
+      showcase: true,
+      userModified: true,
+      showcaseVersion: 'old-v1',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      boards: { scenario: { nodes: [], edges: [] }, character: { nodes: [], edges: [] }, world: { nodes: [], edges: [] } },
+      editions: [],
+    }),
+    'utf8',
+  );
+  const server = createStoryGraphServer({ dataDir });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const bakeryRes = await fetch(`${base}/api/projects/showcase-dawn-bakery`);
+    const bakeryRaw = await bakeryRes.json();
+    const bakery = bakeryRaw.project || bakeryRaw;
+    assert.equal(bakery.title, '午前四時のパン焼き窯');
+    assert.equal(bakery.showcaseVersion, SHOWCASE_VERSION);
+    assert.ok(bakery.boards.scenario.nodes.find((n) => n.id === 's-draft').output.includes('生焼け'));
+
+    const bootsRes = await fetch(`${base}/api/projects/showcase-red-boots`);
+    const bootsRaw = await bootsRes.json();
+    const boots = bootsRaw.project || bootsRaw;
+    assert.equal(boots.title, '編集済み長ぐつ');
   } finally {
     await new Promise((r) => server.close(r));
     await rm(dataDir, { recursive: true, force: true });

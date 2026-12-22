@@ -12,6 +12,7 @@ import {
   CURVE_SHAPES,
   validateEmotionCurve,
   auditWorldClarity,
+  auditSynergyChain,
   getStoryScaleTier,
   auditStorySpine,
   auditBlueprintStructure,
@@ -25,6 +26,7 @@ export async function demoGenerate(compiled) {
   const seed = context.seedData || {};
   const nodeParams = context.nodeParams || {};
   const patterns = context.patterns || [];
+  const synergy = patterns.find((p) => p.category === 'synergy')?.params || {};
   const opening = patterns.find((p) => p.category === 'opening')?.params || {};
   const beyond = patterns.find((p) => p.category === 'promiseBeyond')?.params || {};
   const conflict = patterns.find((p) => p.category === 'conflict')?.params || {};
@@ -72,15 +74,15 @@ export async function demoGenerate(compiled) {
       '',
       '### 独立3案',
       `- **案A（無難な協力案）**: 期限内に協力して無事に問題を解決する。→ *落差不足*`,
-      `- **案B（対立＋喪失＋反転案）**: 「${stressArc.structuralWall || conflict.pressure || '構造的な壁'}」に阻まれ、${stressArc.costlyStep || '大切な一歩を選ぶ'}直後に「${twist.hiddenTruth || '表の読みが反転する真相'}」が判明し、${endLabel}へ着地する。`,
-      `- **案C（衝撃優先案）**: 終盤に別事件を足して驚きを狙う。→ *公平な手掛かり不足*`,
+      `- **案B（仕掛け結束・落差＋反転案）**: 「${synergy.worldOppression || stressArc.structuralWall || conflict.pressure || '構造的な壁'}」の中で、${synergy.selfLimitConflict || stressArc.costlyStep || '大切な一歩を選ぶ'}直後に「${synergy.expectationPayoff || twist.hiddenTruth || '表の読みが反転する真相'}」が判明し、同じ核（${synergy.anchorMotif || twist.anchorObject || '共通モチーフ'}）で${endLabel}へ着地する。`,
+      `- **案C（衝撃優先案）**: 終盤に別事件や独立した小道具を足して驚きを狙う。→ *仕掛け結束・公平な手掛かり不足*`,
       '',
       '### 辛口編集者採点（1〜5点）',
-      '| 案 | 目的対立 | 正当な代償 | 落差 | 意味反転 | 泣き所 | 判定 |',
+      '| 案 | 目的対立 | 正当な代償 | 仕掛け結束 | 意味反転 | 泣き所 | 判定 |',
       '| --- | --- | --- | --- | --- | --- | --- |',
       '| 案A | 2 | 1 | 1 | 1 | 2 | 却下 |',
       '| **案B** | **5** | **5** | **5** | **5** | **5** | **採用** |',
-      '| 案C | 3 | 3 | 4 | 2 | 2 | 却下 |',
+      '| 案C | 3 | 3 | 1 | 2 | 2 | 却下 |',
       '',
       `### 採用の決め手`,
       `- 感情カーブ「${curveLabel}」に沿って、**${stressArc.treasure || '温かさ'} → ${stressArc.loss || '痛み'} → ${stressArc.structuralWall || '壁'} → ${stressArc.costlyStep || '選択'} → ${stressArc.release || '解放'}** の落差が明確。`,
@@ -130,12 +132,14 @@ export async function demoGenerate(compiled) {
           '- 作品規模に対して過剰なサブキャラ・説明セリフ・第2の事件は入れず、1つの因果線と反転へ焦点を絞る。',
           '',
           '### ⑤ 仕掛け結束マップ（感情の核・共通モチーフ）',
-          `- 核・共通モチーフ: **${seed.coreAnchor || twist.anchorObject || beyond.foreshadowItem || '物語全体を貫くひとつの具体物'}**`,
-          `- 世界観の抑圧 → ${stressArc.structuralWall || seed.settingSummary || '主人公が息苦しさを感じる環境・制度'}`,
-          `- 主人公の傷と反動 → ${opening.personalStake || conflict.dilemmaA || '過去の喪失や思い込みから生まれる譲れないルール'}`,
-          `- 葛藤・自力の限界 → ${conflict.dilemmaB || '規則や自分のやり方だけでは大切な相手を救えない瞬間'}`,
-          `- 反転による期待達成 → ${twist.hiddenTruth || '嫌っていた・避けていた痕跡が本当の救いだったと判明'}`,
-          `- 期待超えの解放 → ${beyond.reframedMeaning || stressArc.release || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
+          `- 核・共通モチーフ: **${synergy.anchorMotif || seed.coreAnchor || twist.anchorObject || beyond.foreshadowItem || '物語全体を貫くひとつの具体物'}**`,
+          `- ① 世界観の抑圧 → ${synergy.worldOppression || stressArc.structuralWall || seed.settingSummary || '主人公が息苦しさを感じる環境・制度'}`,
+          `- ② 主人公の傷と反動 → ${synergy.woundAndReaction || opening.personalStake || conflict.dilemmaA || '過去の喪失や思い込みから生まれる譲れないルール'}`,
+          `- ③ 共感できる目的・期待の誘導 → ${synergy.empathyGoal || opening.problem || seed.logline || '大切な相手や約束を守る明確な目的'}`,
+          `- ④ 自力の限界と葛藤 → ${synergy.selfLimitConflict || conflict.dilemmaB || '規則や自分のやり方だけでは大切な相手を救えない瞬間'}`,
+          `- ⑤ 期待の達成（意味反転） → ${synergy.expectationPayoff || twist.hiddenTruth || '嫌っていた・避けていた痕跡が本当の救いだったと判明'}`,
+          `- ⑥ 期待超えと世界観の解放 → ${synergy.beyondAndRelease || beyond.reframedMeaning || stressArc.release || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
+          `- ⑦ サブプロット・裏事情の結束先 → ${synergy.subplotBinding || subplot.mergeBeat || '裏の事情もすべて同じ共通モチーフへ合流させる'}`,
           nodeParams.extraNote ? `\n> 根本再構築メモ反映: ${nodeParams.extraNote}` : '',
         ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
@@ -170,28 +174,29 @@ export async function demoGenerate(compiled) {
           `- 作品レベル・規模: **${scaleTier.label}**（${scaleTier.desc}）`,
           `- 適用パターン: 導入「${hook}」→ 葛藤「${conflict.storyArchetype || '自由'}」→ 回収「${fulfill}」＋ 期待超え「${bMode}」`,
           `- 緩急カーブ: ${pace}${techNames.length ? `／演出: ${techNames.join('・')}` : ''}`,
+          `- すべての核（共通モチーフ）: **${synergy.anchorMotif || seed.coreAnchor || twist.anchorObject || beyond.foreshadowItem || '物語を貫く具体物'}**`,
           charEdition ? `- 連携キャラ版: ${charEdition.title} v${charEdition.number}` : '',
           worldEdition ? `- 連携世界観版: ${worldEdition.title} v${worldEdition.number}` : '',
           '',
-          `### S1 導入の約束（フック＆事前共感エピソード）`,
-          `- 温かさ: ${stressArc.treasure || seed.settingSummary || '失う前の日常'}`,
-          `- 事前共感の根拠: 「${conflict.dilemmaA || '守ってきた価値'}」の重みを日常の具体物や過去の記憶で読者に体験させる`,
-          `- 動機制約（裏の事情）: 聞けない理由「${subplot.whyCantJustAsk || '立場や距離の制約'}」／切実な期限「${subplot.urgencyBackstory || '今を逃せない時間制約'}」`,
-          `- 表の読み: ${twist.surfaceReading || '最初は見慣れた頼みごとに見える'}`,
+          `### S1 世界観の抑圧・傷と反動・導入の約束`,
+          `- 世界観の抑圧: ${synergy.worldOppression || stressArc.treasure || seed.settingSummary || '主人公が息苦しさを感じる環境'}`,
+          `- 傷と反動（事前共感）: ${synergy.woundAndReaction || `「${conflict.dilemmaA || '守ってきた価値'}」の重みを日常の具体物や過去の記憶で体験させる`}`,
+          `- 共感できる目的・動機制約: ${synergy.empathyGoal || opening.problem || '今動く理由'}（聞けない理由「${subplot.whyCantJustAsk || '立場や距離の制約'}」／期限「${subplot.urgencyBackstory || '今を逃せない時間制約'}」）`,
+          `- 表の読みと共通モチーフ先置き: ${twist.surfaceReading || '最初は見慣れた頼みごとや邪魔なものに見える'}`,
           '',
-          `### S2 喪失と公平な手掛かり`,
+          `### S2 公平な手掛かりと自力の限界への追い込み`,
           `- 失う痛み: ${stressArc.loss || opening.rootCause || '通常のやり方では進めない制約が判明する'}`,
-          `- 公平な手掛かり: ${twist.fairClue || '読者にも見える位置に後の反転の根拠を配置'}`,
+          `- 公平な手掛かり: ${twist.fairClue || '読者にも見える位置に後の反転の根拠（同じ共通モチーフ）を配置'}`,
           '',
-          `### S3 構造的な壁と代償の決断`,
-          `- 構造的な壁: ${stressArc.structuralWall || conflict.pressure || '迫る期限と物理条件'}`,
+          `### S3 自力の破綻・葛藤の決断・サブプロット合流`,
+          `- 構造的な壁と自力の限界: ${synergy.selfLimitConflict || stressArc.structuralWall || conflict.pressure || '迫る期限と物理条件'}`,
           `- 対立の天秤: 「${conflict.dilemmaA || '価値A'}」vs「${conflict.dilemmaB || '価値B'}」`,
-          `- 重い一歩: ${stressArc.costlyStep || 'どちらかを選び、代償を行動で描く'}`,
+          `- 重い一歩と期待達成（反転）: ${synergy.expectationPayoff || twist.hiddenTruth || '裏の事情と手掛かりが1つに合流して意味が反転する'}`,
+          `- サブプロット結束: ${synergy.subplotBinding || subplot.mergeBeat || '裏の事情が同じ共通モチーフへ合流する'}`,
           '',
-          `### S4 真相反転＆解放（${bMode}）`,
-          `- 真相と合流: ${twist.hiddenTruth || '裏の事情と手掛かりが1つに合流する'}`,
-          `- 意味反転: ${twist.reversedMeaning || beyond.reframedMeaning || '冒頭の物や言葉が別の温度で返る'}`,
-          `- 解放: ${stressArc.release || beyond.aftertaste || seed.audienceFeeling || '確かなカタルシスと余韻'}`,
+          `### S4 同じモチーフによる期待超え＆世界観の解放（${bMode}）`,
+          `- 期待超え・意味反転: ${synergy.beyondAndRelease || twist.reversedMeaning || beyond.reframedMeaning || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
+          `- 読後の解放: ${stressArc.release || beyond.aftertaste || seed.audienceFeeling || '確かなカタルシスと余韻'}`,
           nodeParams.extraNote ? `\n> 構成改修メモ反映: ${nodeParams.extraNote}` : '',
         ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
@@ -203,17 +208,29 @@ export async function demoGenerate(compiled) {
     const bpText = (context.upstreamTexts || []).find((u) => u.type === 'story-blueprint')?.text || '';
     const hasSpine = Boolean(spineText.trim());
     const spineAudit = hasSpine ? auditStorySpine(spineText, { length: seed.length }) : { ok: true, warnings: [], tier: getStoryScaleTier(seed.length) };
+    const hasSubplot = Boolean(subplot.parallelThread || subplot.whyCantJustAsk);
     const bpAudit = auditBlueprintStructure(bpText, {
       length: seed.length,
       hasConflict: Boolean(conflict.dilemmaA || stressArc.structuralWall),
+      hasSubplot,
       strictness: nodeParams.strictness,
     });
-    const allOk = spineAudit.ok && bpAudit.ok;
+    const synergyAudit = auditSynergyChain({
+      spineText,
+      blueprintText: bpText,
+      synergyParams: synergy,
+      anchorMotif: synergy.anchorMotif || seed.coreAnchor || '',
+      length: seed.length,
+      hasSubplot,
+    });
+    const spineOk = spineAudit.ok && !synergyAudit.warnings.some((w) => w.includes('仕掛け結束の欠損'));
+    const bpOk = bpAudit.ok && !synergyAudit.warnings.some((w) => w.includes('仕掛け結束の分断') || w.includes('構成の結束不足'));
+    const allOk = spineOk && bpOk;
     const out = [
-      `## プロット（因果骨格＋構成）審査レポート｜${title}`,
-      `- 因果の背骨段階: **${hasSpine ? (spineAudit.ok ? '合格' : '要修正') : '合格（未接続・構成優先）'}** — ${!hasSpine ? '因果骨格ノードをつなぐと時系列・既知/未知・物理の検査も実行できます。' : spineAudit.ok ? '時系列・既知/未知・検算・引き算の条件を満たしています。' : spineAudit.warnings.join(' / ')}`,
-      `- 構成（プロット）段階: **${bpAudit.ok ? '合格' : '要修正'}** — ${bpAudit.ok ? '作品規模に合った構成密度と動機の土台が整っています。' : bpAudit.warnings.join(' / ')}`,
-      `- 判定: **${allOk ? '合格（執筆へ進んでOK）' : !spineAudit.ok ? '要修正（因果の背骨から作り直し）' : '要修正（構成から見直し）'}**`,
+      `## プロット審査（執筆前ゲート・汎用5軸）｜${title}`,
+      `- 因果の背骨段階: **${hasSpine ? (spineOk ? '合格' : '要修正') : '合格（未接続・構成優先）'}** — ${!hasSpine ? '因果骨格ノードをつなぐと時系列・既知/未知・物理・仕掛け結束の検査も実行できます。' : spineOk ? '時系列・既知/未知・検算・引き算・5段階結束チェーンを満たしています。' : [...spineAudit.warnings, ...synergyAudit.warnings.filter((w) => w.includes('欠損'))].join(' / ')}`,
+      `- 構成（プロット）段階: **${bpOk ? '合格' : '要修正'}** — ${bpOk ? '作品規模に合った構成密度・動機制約・サブプロット合流・期待超え接続が整っています。' : [...bpAudit.warnings, ...synergyAudit.warnings.filter((w) => w.includes('分断') || w.includes('構成の結束不足'))].join(' / ')}`,
+      `- 判定: **${allOk ? '合格（執筆へ進んでOK）' : !spineOk ? '要修正（因果設計・結束から作り直し）' : '要修正（プロットから見直し）'}**`,
       '',
       `### 作品規模×バランス判定`,
       `- 選択規模: **${bpAudit.tier.workLevel}**（対象: ${bpAudit.tier.targetAudience}）`,
@@ -221,10 +238,10 @@ export async function demoGenerate(compiled) {
       '',
       `### 執筆ノードへの引き継ぎ指示`,
       allOk
-        ? '- 因果と構成の土台は過不足なく合格です。本文では説明セリフを避け、五感と動作で描いてください。'
-        : !spineAudit.ok
-          ? '- 執筆や構成修正より先に、「因果の背骨」ノードから全体を作り直してください。'
-          : '- 執筆へ進む前に「場面構成＆仕込み設計」を見直してください。',
+        ? '- 因果・結束・構成の土台は過不足なく合格です。本文では共通モチーフを前半と後半の両方で描き、世界観の抑圧から解放への落差を五感と動作で届けてください。'
+        : !spineOk
+          ? '- 執筆や構成修正より先に、「因果設計・仕掛け結束」ノードから全体を作り直してください。'
+          : '- 執筆へ進む前に「プロット（場面構成・S1〜S4）」の合流・結束を見直してください。',
     ].join('\n');
     return { value: out, origin: 'デモ即生成' };
   }
@@ -238,28 +255,30 @@ export async function demoGenerate(compiled) {
       .map((id) => CRAFT_TECHNIQUES.find((t) => t.id === id)?.name)
       .filter(Boolean);
     const mediumLabel = seed.medium || '短編小説';
-    const foreshadow = beyond.foreshadowItem || '小さな目印';
+    const motif = synergy.anchorMotif || beyond.foreshadowItem || twist.anchorObject || '小さな目印';
     const out = [
       `## ${title} ${versionLabel}`,
       `*形式: ${mediumLabel} ／ 導入: ${hook} ／ 期待超え: ${bMode}*`,
       '',
-      `夜が明ける前の空気の中、${seed.settingSummary || '見慣れた場所'}で小さな出来事が動き出した。`,
-      `${opening.emotionalVoice || '「今すぐ動かないと間に合わない」'}`,
-      `${opening.problem || seed.logline || '大切なものを守るための一歩が始まる'}。`,
+      `${synergy.worldOppression ? `${synergy.worldOppression}。` : ''}${seed.settingSummary || '見慣れた場所'}で、その日の出来事が静かに動き出した。`,
+      `${synergy.woundAndReaction ? `${synergy.woundAndReaction}。` : ''}${opening.emotionalVoice || '「今すぐ動かないと間に合わない」'}`,
+      `${synergy.empathyGoal || opening.problem || seed.logline || '大切なものを守るための一歩が始まる'}。`,
       '',
-      `手元には${foreshadow}が残っている。`,
+      `主人公の前には、ずっと避けてきた「${motif}」がある。`,
       subplot.whyCantJustAsk ? `直接確かめることはできなかった。${subplot.whyCantJustAsk}。しかも${subplot.urgencyBackstory || '今を逃すわけにはいかない事情'}が迫っていた。` : '',
-      `やがて${conflict.pressure || '制限時間'}が迫り、${conflict.dilemmaA || '守ってきた価値'}と${conflict.dilemmaB || '目の前の選択'}の間で迷いが深まる。`,
-      `主人公は一瞬だけ呼吸を整え、自分の手で道を選んだ。`,
+      `やがて${synergy.selfLimitConflict || conflict.pressure || '制限時間'}が迫り、${conflict.dilemmaA || '守ってきた価値'}と${conflict.dilemmaB || '目の前の選択'}の間で自力のやり方が限界を迎える。`,
+      `主人公は一瞬だけ呼吸を整え、拒絶してきた${motif}へ自分の手で向き合った。`,
       '',
-      `その選択の先で、冒頭に見えていた${foreshadow}の意味が静かに反転する。`,
-      `${beyond.reframedMeaning || '思いがけない温かな答えが手元に残った'}。`,
+      `その瞬間、冒頭に見えていた${motif}の意味が静かに反転する。`,
+      `${synergy.expectationPayoff || beyond.reframedMeaning || '思いがけない温かな答えが手元に残った'}。`,
+      synergy.beyondAndRelease ? `そして同じ${motif}が、${synergy.beyondAndRelease}。` : '',
       '',
       '---',
       '## 制作メモ',
-      `- **導入の約束**: ${opening.problem || seed.logline || '最初の異変'}`,
-      `- **本筋の応答**: ${conflict.dilemmaA || '価値A'} と ${conflict.dilemmaB || '価値B'} の選択`,
-      `- **期待の先**: ${beyond.reframedMeaning || '意味反転'}`,
+      `- **共通モチーフ（核）**: ${motif}`,
+      `- **導入の約束**: ${synergy.empathyGoal || opening.problem || seed.logline || '最初の異変'}`,
+      `- **自力の限界と葛藤**: ${synergy.selfLimitConflict || `${conflict.dilemmaA || '価値A'} と ${conflict.dilemmaB || '価値B'} の選択`}`,
+      `- **反転と期待超え**: ${synergy.beyondAndRelease || beyond.reframedMeaning || '意味反転'}`,
       nodeParams.extraNote ? `- **改修メモ反映**: ${nodeParams.extraNote}` : '',
       techNames.length ? `- **適用演出**: ${techNames.join('、')}` : '',
     ].filter(Boolean).join('\n');
@@ -279,37 +298,52 @@ export async function demoGenerate(compiled) {
     const upstreamBp = (context.upstreamTexts || []).find((u) => u.type === 'story-blueprint')?.text || '';
     const upstreamStory = (context.upstreamTexts || []).find((u) => u.type === 'scenario-draft')?.text || '';
 
+    const hasSubplot = Boolean(subplot.parallelThread || subplot.whyCantJustAsk);
     const spineAudit = upstreamSpine ? auditStorySpine(upstreamSpine, { length: seed.length }) : { ok: true, warnings: [], tier: getStoryScaleTier(seed.length) };
-    const bpAudit = upstreamBp ? auditBlueprintStructure(upstreamBp, { length: seed.length, hasConflict: Boolean(conflict.dilemmaA || stressArc.structuralWall) }) : { ok: true, warnings: [], tier: getStoryScaleTier(seed.length) };
+    const bpAudit = upstreamBp ? auditBlueprintStructure(upstreamBp, { length: seed.length, hasConflict: Boolean(conflict.dilemmaA || stressArc.structuralWall), hasSubplot }) : { ok: true, warnings: [], tier: getStoryScaleTier(seed.length) };
+    const synergyAudit = auditSynergyChain({
+      spineText: upstreamSpine,
+      blueprintText: upstreamBp,
+      draftText: upstreamStory,
+      synergyParams: synergy,
+      anchorMotif: synergy.anchorMotif || seed.coreAnchor || '',
+      length: seed.length,
+      hasSubplot,
+    });
     const clarityWarnings = upstreamStory ? auditWorldClarity(upstreamStory) : [];
     const craftWarnings = upstreamStory ? auditProseCraft(upstreamStory, { medium: seed.medium }) : [];
-    const proseWarnings = [...clarityWarnings, ...craftWarnings];
+    const motifWarnings = synergyAudit.warnings.filter((w) => w.includes('モチーフ未貫通'));
+    const spineSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('欠損'));
+    const bpSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('分断') || w.includes('構成の結束不足'));
+    const proseWarnings = [...clarityWarnings, ...craftWarnings, ...motifWarnings];
 
-    const spineStatus = !upstreamSpine ? '合格（未接続）' : spineAudit.ok ? '合格' : '要修正';
-    const plotStatus = !upstreamBp ? '合格（未接続）' : bpAudit.ok ? '合格' : '要修正';
+    const spineOk = spineAudit.ok && spineSynergyWarnings.length === 0;
+    const bpOk = bpAudit.ok && bpSynergyWarnings.length === 0;
+    const spineStatus = !upstreamSpine ? '合格（未接続）' : spineOk ? '合格' : '要修正';
+    const plotStatus = !upstreamBp ? '合格（未接続）' : bpOk ? '合格' : '要修正';
     const proseStatus = proseWarnings.length ? '要調整' : '合格';
-    const nextAction = !spineAudit.ok
-      ? '先に「因果の背骨」から全体を作り直してください。'
-      : !bpAudit.ok
-        ? '先に「場面構成＆仕込み設計」を見直してください。'
+    const nextAction = !spineOk
+      ? '先に「因果設計・仕掛け結束」から全体を作り直してください。'
+      : !bpOk
+        ? '先に「プロット（場面構成・S1〜S4）」の合流・結束を見直してください。'
         : proseWarnings.length
-          ? '構成は合格のため、「シナリオ執筆・改稿」の表現・語感だけを整えてください。'
-          : '因果・構成・表現の3段階とも合格です。';
+          ? '構成は合格のため、「完成本文（執筆・改稿）」の表現・モチーフ貫通を整えてください。'
+          : '因果・結束・構成・表現のすべてが合格です。';
 
     const out = [
       `## 最終診断（3段階切り分け＋汎用5軸）｜${title}`,
       `*重点チェック: ${nodeParams.focus || '3段階切り分け＋汎用5軸（標準）'} ／ 作品レベル: ${bpAudit.tier.workLevel}*`,
       '',
       `### ① 3段階の原因切り分け診断`,
-      `- **因果の背骨段階**: **${spineStatus}** — ${!upstreamSpine ? '接続すると時系列・既知/未知・物理検算も自動検証されます。' : spineAudit.ok ? '時系列・人物の既知/未知・物理検算・引き算が整合しています。' : spineAudit.warnings.join(' / ')}`,
-      `- **構成（プロット）段階**: **${plotStatus}** — ${!upstreamBp ? '接続すると構成密度と動機制約も検証されます。' : bpAudit.ok ? '作品規模と仕掛けの配置が適切です。' : bpAudit.warnings.join(' / ')}`,
-      `- **言葉・表現（執筆）段階**: **${proseStatus}** — ${proseWarnings.length ? proseWarnings.join(' / ') : '自然な語り口でメタ表現の漏洩もありません。'}`,
+      `- **因果の背骨段階**: **${spineStatus}** — ${!upstreamSpine ? '接続すると時系列・既知/未知・物理検算・仕掛け結束も自動検証されます。' : spineOk ? '時系列・既知/未知・物理検算・引き算・5段階結束連鎖が整合しています。' : [...spineAudit.warnings, ...spineSynergyWarnings].join(' / ')}`,
+      `- **構成（プロット）段階**: **${plotStatus}** — ${!upstreamBp ? '接続すると構成密度・動機制約・合流設計も検証されます。' : bpOk ? '作品規模と仕掛け結束の配置が適切です。' : [...bpAudit.warnings, ...bpSynergyWarnings].join(' / ')}`,
+      `- **言葉・表現（執筆）段階**: **${proseStatus}** — ${proseWarnings.length ? proseWarnings.join(' / ') : '自然な語り口で共通モチーフの貫通とメタ表現防止も合格です。'}`,
       `- **直し先の判定**: ${nextAction}`,
       '',
       `### ② 汎用5軸チェック`,
       `- **整合（因果・既知・物理）**: ${spineAudit.ok ? '合格' : '要再構築'}`,
       `- **動機（必然性）**: ${bpAudit.ok ? '合格' : '要補強'}`,
-      `- **結束（核・期待の誘導）**: ${spineAudit.warnings.some((w) => w.includes('仕掛け結束')) ? '要結束' : '合格'}`,
+      `- **結束（核・期待の誘導）**: ${synergyAudit.ok ? '合格' : '要結束'}`,
       `- **バランス（引き算）**: ${bpAudit.warnings.some((w) => w.includes('バランス過多')) ? '要整理' : '合格'}`,
       `- **表現（語感・具体性）**: ${proseWarnings.length ? '要調整' : '合格'}${curveIssues.length ? `（感情曲線注記: ${curveIssues.join(' / ')}）` : ''}`,
       '',

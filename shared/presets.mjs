@@ -6,4 +6,4 @@ export {
   createStarterProject,
   createBlankProject,
 } from './showcases/builders.mjs';
-export { createShowcaseProjects } from './showcases/index.mjs';
+export { SHOWCASE_VERSION, createShowcaseProjects } from './showcases/index.mjs';

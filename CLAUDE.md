@@ -40,9 +40,9 @@ StoryGraph は、ComfyUI のようにノードとパラメータをつないで 
 
 ### ディレクトリ構成
 - `shared/` — ブラウザ・Node 共通コア（パターン定義・ノード定義・グラフエンジン・往復連携・`demo-engine.mjs`・完成見本3作品）
-  - `shared/patterns/` — `catalog.mjs`（汎用4軸 `GENERAL_REVIEW_FRAMEWORK` 含む）、`presets.mjs`、`compiler.mjs`、`audit.mjs`
-  - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（`story-spine` 含む）
-  - `shared/showcases/` — `builders.mjs`、`dawn-bakery.mjs`、`orbital-check.mjs`、`red-boots.mjs`
+  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK` 含む）、`presets.mjs`（`synergy` 含む全9カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain` 含む）
+  - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（`pattern-synergy`・`story-spine` 含む）
+  - `shared/showcases/` — `builders.mjs`、`dawn-bakery.mjs`、`orbital-check.mjs`、`red-boots.mjs`、`index.mjs`（`SHOWCASE_VERSION` による自動同期）
 - `public/` — フロントエンド UI、CSS、設定画・コンセプトアート（`public/art/{bakery,elevator,boots}/*.jpg`）
   - 静的公開時は `browser-store.mjs`（IndexedDB）＋ `browser-runner.mjs`（デモ即生成＋任意BYOK）で完全動作
 - `server/` — ローカル開発用 HTTP サーバー・JSON ストア・ローカル CLI プロバイダ

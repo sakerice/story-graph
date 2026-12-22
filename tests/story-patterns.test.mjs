@@ -9,6 +9,7 @@ import {
   CRAFT_TECHNIQUES,
   validateEmotionCurve,
   auditWorldClarity,
+  auditSynergyChain,
   STORY_SCALE_TIERS,
   getStoryScaleTier,
   auditStorySpine,
@@ -16,16 +17,16 @@ import {
   auditProseCraft,
   parseDiagnosisVerdicts,
 } from '../shared/story-patterns.mjs';
-import { createShowcaseProjects } from '../shared/presets.mjs';
+import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
 
 const PUBLIC_DIR = resolve(process.cwd(), 'public');
 
-test('汎用5軸レビューフレームワークと全8パターンプリセットが有効に機能する', () => {
+test('汎用5軸レビューフレームワークと全9パターンプリセットが有効に機能する', () => {
   assert.deepEqual(
     GENERAL_REVIEW_FRAMEWORK.map((a) => a.id),
     ['consistency', 'motivation', 'synergy', 'balance', 'prose'],
   );
-  for (const cat of ['opening', 'promiseBeyond', 'conflict', 'craft', 'stressArc', 'twistReversal', 'emotionCurve', 'subplot']) {
+  for (const cat of ['synergy', 'opening', 'promiseBeyond', 'conflict', 'craft', 'stressArc', 'twistReversal', 'emotionCurve', 'subplot']) {
     const presets = PATTERN_PRESETS[cat];
     assert.ok(Array.isArray(presets) && presets.length >= 4, `${cat} のプリセット数が不足`);
     for (const preset of presets) {
@@ -100,12 +101,52 @@ test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査す
     '### 引き算の設計',
     '悪役や過剰なサブキャラは出さない。',
     '### 仕掛け結束マップ',
-    '共通モチーフの核へ世界観の抑圧・傷・葛藤・期待超えを連動させる。',
+    '共通モチーフの核へ世界観の抑圧・傷と反動・自力の限界・反転による期待達成・期待超えの解放を連動させる。',
   ].join('\n');
   assert.equal(auditStorySpine(fullSpine, { length: 'light-novel' }).ok, true);
 
   const disjointSpine = fullSpine.split('### 仕掛け結束マップ')[0];
   assert.ok(auditStorySpine(disjointSpine, { length: 'light-novel' }).warnings.some((w) => w.includes('仕掛け結束')));
+});
+
+test('auditSynergyChain が結束欠損・サブプロット分断・モチーフ未貫通を検出し、絵本規模は過剰警告しない', () => {
+  // 絵本規模は引き算重視で警告ゼロ
+  assert.equal(
+    auditSynergyChain({ spineText: '短い3ビート', blueprintText: 'ぴょん', draftText: '虹。', length: 'picture-book', hasSubplot: true }).ok,
+    true,
+  );
+
+  // 欠損した因果骨格（抑圧・限界が不足）
+  const partialSpine = '## 因果設計・仕掛け結束\n- 核・共通モチーフ: 青いノート\n- 反転して少し良くなる。';
+  const r1 = auditSynergyChain({ spineText: partialSpine, length: 'light-novel' });
+  assert.equal(r1.ok, false);
+  assert.ok(r1.warnings.some((w) => w.includes('仕掛け結束の欠損') && w.includes('世界観の抑圧')));
+
+  // サブプロット分断＆期待超え欠落プロット
+  const disjointBp = '### S1 導入\n日常が始まる。\n### S2 展開\n別の出来事が起きる。\n### S3 決着\n解決する。';
+  const r2 = auditSynergyChain({ blueprintText: disjointBp, length: 'light-novel', hasSubplot: true });
+  assert.equal(r2.ok, false);
+  assert.ok(r2.warnings.some((w) => w.includes('仕掛け結束の分断')));
+  assert.ok(r2.warnings.some((w) => w.includes('構成の結束不足')));
+
+  // モチーフ未貫通（前半のみに「青い鍵」、後半は全く登場しない）
+  const unlinkedDraft = '## テスト\n\n' + '主人公は青い鍵を嫌いながら朝を過ごしていた。'.repeat(6) + 'やがて嵐が過ぎ去り、町は静かな夕暮れを迎えてみんなで笑った。'.repeat(8);
+  const r3 = auditSynergyChain({
+    draftText: unlinkedDraft,
+    anchorMotif: '青い鍵',
+    length: 'light-novel',
+  });
+  assert.equal(r3.ok, false);
+  assert.ok(r3.warnings.some((w) => w.includes('モチーフ未貫通')));
+
+  // 前後半に貫通していれば合格
+  const linkedDraft = '## テスト\n\n' + '主人公は青い鍵を嫌いながら朝を過ごしていた。'.repeat(5) + 'やがて嵐のあと、その青い鍵で扉を開いて光を見た。'.repeat(6);
+  const r4 = auditSynergyChain({
+    draftText: linkedDraft,
+    anchorMotif: '青い鍵',
+    length: 'light-novel',
+  });
+  assert.equal(r4.ok, true);
 });
 
 test('auditBlueprintStructure が規模別密度と絵本の詰め込み過多を汎用検査する', () => {
@@ -162,16 +203,30 @@ test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在�
       assert.ok(!serialized.includes(term), `${work.title} に旧作残骸が残っています: ${term}`);
     }
 
+    assert.equal(work.showcaseVersion, SHOWCASE_VERSION, `${work.title} の showcaseVersion が最新ではありません`);
+    assert.ok(work.boards.scenario.nodes.some((n) => n.type === 'pattern-synergy'), `${work.title} に pattern-synergy ノードがありません`);
+
     const spineOut = work.boards.scenario.nodes.find((n) => n.type === 'story-spine')?.output || '';
     const bpOut = work.boards.scenario.nodes.find((n) => n.type === 'story-blueprint')?.output || '';
     const bpCriticOut = work.boards.scenario.nodes.find((n) => n.type === 'blueprint-critic')?.output || '';
     const draft = work.boards.scenario.nodes.find((n) => n.type === 'scenario-draft')?.output || '';
     const finalCriticOut = work.boards.scenario.nodes.find((n) => n.type === 'story-critic-feedback')?.output || '';
     const seed = work.boards.scenario.nodes.find((n) => n.type === 'scenario-seed')?.params || {};
+    const synergyParams = work.boards.scenario.nodes.find((n) => n.type === 'pattern-synergy')?.params || {};
 
     assert.ok(spineOut.length >= 60, `${work.title} に因果の背骨がありません`);
     assert.ok(bpOut.length >= 80, `${work.title} に場面構成がありません`);
     assert.equal(auditStorySpine(spineOut, { length: seed.length }).ok, true, `${work.title} の因果の背骨が警告あり: ${auditStorySpine(spineOut, { length: seed.length }).warnings.join(' / ')}`);
+    const synRes = auditSynergyChain({
+      spineText: spineOut,
+      blueprintText: bpOut,
+      draftText: draft,
+      synergyParams,
+      anchorMotif: synergyParams.anchorMotif || seed.coreAnchor || '',
+      length: seed.length,
+      hasSubplot: true,
+    });
+    assert.equal(synRes.ok, true, `${work.title} の仕掛け結束監査が警告あり: ${synRes.warnings.join(' / ')}`);
     assert.equal(auditWorldClarity(draft).length, 0, `${work.title} の冒頭クリア検査警告`);
     assert.equal(auditProseCraft(draft, { medium: seed.medium }).length, 0, `${work.title} の表現メタ漏洩警告`);
 

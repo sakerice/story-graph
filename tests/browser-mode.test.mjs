@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BrowserProjectStore } from '../public/js/browser-store.mjs';
 import { createBrowserApi, runBrowserProvider } from '../public/js/browser-runner.mjs';
+import { SHOWCASE_VERSION } from '../shared/presets.mjs';
 
 test('静的ブラウザモード（IndexedDB代替メモリ）がサーバーなしで作成・実行・3段階改修・往復連携まで完結する', async () => {
   const store = new BrowserProjectStore({ forceMemory: true });
@@ -81,4 +82,24 @@ test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定
     { anthropic: 'an-test' },
   );
   assert.equal(an.value, 'an-browser-ok');
+});
+
+test('BrowserProjectStore が古い未編集見本を自動同期し、編集済み見本とマイ作品は保持する', async () => {
+  const store = new BrowserProjectStore({ forceMemory: true });
+  // 事前に古い見本（userModified なし）、編集済み見本、マイ作品を投入
+  store.cache.set('showcase-dawn-bakery', { id: 'showcase-dawn-bakery', title: '旧版パン屋', showcase: true, showcaseVersion: 'old-v1', updatedAt: '2026-01-01T00:00:00.000Z' });
+  store.cache.set('showcase-orbital-check', { id: 'showcase-orbital-check', title: '手編集済み見本', showcase: true, userModified: true, showcaseVersion: 'old-v1', updatedAt: '2026-01-02T00:00:00.000Z' });
+  store.cache.set('my-work-1', { id: 'my-work-1', title: 'マイ作品', showcase: false, updatedAt: '2026-01-03T00:00:00.000Z' });
+
+  await store.init();
+
+  const bakery = await store.get('showcase-dawn-bakery');
+  assert.equal(bakery.title, '午前四時のパン焼き窯');
+  assert.equal(bakery.showcaseVersion, SHOWCASE_VERSION);
+
+  const edited = await store.get('showcase-orbital-check');
+  assert.equal(edited.title, '手編集済み見本');
+
+  const mine = await store.get('my-work-1');
+  assert.equal(mine.title, 'マイ作品');
 });

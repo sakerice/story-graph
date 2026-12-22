@@ -133,6 +133,7 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
       audienceFeeling: '声に出して読めるリズムの楽しさと、水しぶきの中の小さな発見で笑顔になる',
     },
     {
+      synergy: 'simple-joy-chain',
       opening: 'everyday-wonder',
       promiseBeyond: 'refrain-flip',
       conflict: 'duty-vs-style',
@@ -140,6 +141,11 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
       twistReversal: 'gift-in-disguise',
       emotionCurve: 'man-in-hole-sharp',
       subplot: 'hidden-gift',
+    },
+    {
+      synergy: {
+        anchorMotif: 'ぴかぴかの赤い長ぐつと3つの水たまり',
+      },
     },
   );
   const spineNode = scenarioBoard.nodes.find((n) => n.id === 's-spine');

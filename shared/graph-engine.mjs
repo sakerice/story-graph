@@ -239,7 +239,13 @@ export function compileNodeExecution(project, boardKind, nodeId) {
       contextSections.push(serializeSeedNode(src));
     } else if (srcDef.medium === 'pattern') {
       patterns.push({ category: srcDef.patternCategory, label: src.label, params: src.params || {} });
-      contextSections.push(compilePatternDirective(srcDef.patternCategory, src.params || {}));
+      const directive = compilePatternDirective(srcDef.patternCategory, src.params || {});
+      if (srcDef.patternCategory === 'synergy') {
+        // 仕掛け結束の核を他のパターンより最優先で先頭配置
+        contextSections.unshift(directive);
+      } else {
+        contextSections.push(directive);
+      }
     } else if (srcDef.medium === 'ref') {
       const edition = project.editions.find((e) => e.id === src.params?.editionId);
       if (!edition) continue;

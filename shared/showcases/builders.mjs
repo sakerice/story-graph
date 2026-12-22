@@ -10,6 +10,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
   const pick = (cat, id) =>
     PATTERN_PRESETS[cat].find((p) => p.id === id) || PATTERN_PRESETS[cat][0];
 
+  const synP = pick('synergy', presetIds.synergy || 'oppression-to-vista');
   const openP = pick('opening', presetIds.opening || 'mystery-countdown');
   const pbP = pick('promiseBeyond', presetIds.promiseBeyond || 'refrain-flip');
   const confP = pick('conflict', presetIds.conflict || 'past-vs-present');
@@ -18,21 +19,22 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
   const curveP = pick('emotionCurve', presetIds.emotionCurve || 'man-in-hole-sharp');
   const subplotP = pick('subplot', presetIds.subplot || 'cant-ask-deadline');
 
-  // 16ノード・4列クリーン配置（役割帯＋「大きく見る」ボタン込みで重なりゼロ）
+  // 17ノード・4列クリーン配置（パターン列最上段に仕掛け結束ハブ）
   const nodes = [
     // 列01：あなたが入力する材料（x: 40）
     createNodeInstance('scenario-seed', 's-seed', 40, 60, { params: seedParams }),
     createNodeInstance('import-character-pack', 's-char-in', 40, 390, { label: 'キャラ版 取り込み' }),
     createNodeInstance('import-world-pack', 's-world-in', 40, 630, { label: '世界観版 取り込み' }),
 
-    // 列02：面白さの仕掛けを選ぶ（x: 350）
-    createNodeInstance('pattern-opening', 's-open', 350, 40, { presetId: openP.id, params: { ...openP.params, ...(overrides.opening || {}) } }),
-    createNodeInstance('pattern-stress-arc', 's-stress', 350, 260, { presetId: stressP.id, params: { ...stressP.params, ...(overrides.stressArc || {}) } }),
-    createNodeInstance('pattern-twist-reversal', 's-twist', 350, 480, { presetId: twistP.id, params: { ...twistP.params, ...(overrides.twistReversal || {}) } }),
-    createNodeInstance('pattern-emotion-curve', 's-curve', 350, 700, { presetId: curveP.id, params: { ...curveP.params, ...(overrides.emotionCurve || {}) } }),
-    createNodeInstance('pattern-conflict', 's-conflict', 350, 920, { presetId: confP.id, params: { ...confP.params, ...(overrides.conflict || {}) } }),
-    createNodeInstance('pattern-promise-beyond', 's-beyond', 350, 1140, { presetId: pbP.id, params: { ...pbP.params, ...(overrides.promiseBeyond || {}) } }),
-    createNodeInstance('pattern-subplot', 's-subplot', 350, 1360, { presetId: subplotP.id, params: { ...subplotP.params, ...(overrides.subplot || {}) } }),
+    // 列02：面白さの仕掛けを選ぶ（x: 350）— 最上段が全体を束ねる核
+    createNodeInstance('pattern-synergy', 's-synergy', 350, 40, { presetId: synP.id, params: { ...synP.params, ...(overrides.synergy || {}) } }),
+    createNodeInstance('pattern-opening', 's-open', 350, 260, { presetId: openP.id, params: { ...openP.params, ...(overrides.opening || {}) } }),
+    createNodeInstance('pattern-stress-arc', 's-stress', 350, 480, { presetId: stressP.id, params: { ...stressP.params, ...(overrides.stressArc || {}) } }),
+    createNodeInstance('pattern-twist-reversal', 's-twist', 350, 700, { presetId: twistP.id, params: { ...twistP.params, ...(overrides.twistReversal || {}) } }),
+    createNodeInstance('pattern-emotion-curve', 's-curve', 350, 920, { presetId: curveP.id, params: { ...curveP.params, ...(overrides.emotionCurve || {}) } }),
+    createNodeInstance('pattern-conflict', 's-conflict', 350, 1140, { presetId: confP.id, params: { ...confP.params, ...(overrides.conflict || {}) } }),
+    createNodeInstance('pattern-promise-beyond', 's-beyond', 350, 1360, { presetId: pbP.id, params: { ...pbP.params, ...(overrides.promiseBeyond || {}) } }),
+    createNodeInstance('pattern-subplot', 's-subplot', 350, 1580, { presetId: subplotP.id, params: { ...subplotP.params, ...(overrides.subplot || {}) } }),
 
     // 列03：AIが作る設計図（x: 680）
     createNodeInstance('scenario-contest', 's-contest', 680, 40),
@@ -47,6 +49,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
 
   const edges = [
     // 企画 → 仕掛け群
+    makeEdge('se-0', 's-seed', 'premise', 's-synergy', 'premise'),
     makeEdge('se-1', 's-seed', 'premise', 's-open', 'premise'),
     makeEdge('se-2', 's-seed', 'premise', 's-stress', 'premise'),
     makeEdge('se-3', 's-seed', 'premise', 's-twist', 'premise'),
@@ -58,6 +61,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
 
     // コンペ＆辛口選考
     makeEdge('se-9', 's-seed', 'premise', 's-contest', 'premise'),
+    makeEdge('se-9s', 's-synergy', 'pattern', 's-contest', 'patterns'),
     makeEdge('se-10', 's-open', 'pattern', 's-contest', 'patterns'),
     makeEdge('se-11', 's-stress', 'pattern', 's-contest', 'patterns'),
     makeEdge('se-12', 's-twist', 'pattern', 's-contest', 'patterns'),
@@ -65,8 +69,9 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
     makeEdge('se-14', 's-conflict', 'pattern', 's-contest', 'patterns'),
     makeEdge('se-15', 's-subplot', 'pattern', 's-contest', 'patterns'),
 
-    // 因果の背骨（時系列・既知/未知・物理検算・引き算）
+    // 因果の背骨（時系列・既知/未知・物理検算・引き算・仕掛け結束）
     makeEdge('se-16', 's-seed', 'premise', 's-spine', 'premise'),
+    makeEdge('se-16s', 's-synergy', 'pattern', 's-spine', 'patterns'),
     makeEdge('se-17', 's-contest', 'core', 's-spine', 'core'),
     makeEdge('se-18', 's-stress', 'pattern', 's-spine', 'patterns'),
     makeEdge('se-19', 's-twist', 'pattern', 's-spine', 'patterns'),
@@ -75,6 +80,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
 
     // 場面構成
     makeEdge('se-22', 's-seed', 'premise', 's-blueprint', 'premise'),
+    makeEdge('se-22s', 's-synergy', 'pattern', 's-blueprint', 'patterns'),
     makeEdge('se-23', 's-contest', 'core', 's-blueprint', 'core'),
     makeEdge('se-24', 's-spine', 'spine', 's-blueprint', 'spine'),
     makeEdge('se-25', 's-stress', 'pattern', 's-blueprint', 'patterns'),
@@ -85,6 +91,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
 
     // 構成審査（執筆前に因果骨格＋構成を評価）
     makeEdge('se-30', 's-seed', 'premise', 's-bp-critic', 'premise'),
+    makeEdge('se-30s', 's-synergy', 'pattern', 's-bp-critic', 'patterns'),
     makeEdge('se-31', 's-spine', 'spine', 's-bp-critic', 'spine'),
     makeEdge('se-32', 's-blueprint', 'blueprint', 's-bp-critic', 'blueprint'),
     makeEdge('se-33', 's-stress', 'pattern', 's-bp-critic', 'patterns'),
@@ -95,6 +102,7 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
 
     // 執筆・改稿
     makeEdge('se-38', 's-seed', 'premise', 's-draft', 'premise'),
+    makeEdge('se-38s', 's-synergy', 'pattern', 's-draft', 'patterns'),
     makeEdge('se-39', 's-contest', 'core', 's-draft', 'core'),
     makeEdge('se-40', 's-spine', 'spine', 's-draft', 'spine'),
     makeEdge('se-41', 's-blueprint', 'blueprint', 's-draft', 'blueprint'),
@@ -106,8 +114,9 @@ export function buildScenarioBaseNodes(seedParams, presetIds = {}, overrides = {
     makeEdge('se-47', 's-subplot', 'pattern', 's-draft', 'patterns'),
     makeEdge('se-48', 's-bp-critic', 'feedback', 's-draft', 'feedback'),
 
-    // 最終診断（3段階切り分け＋汎用4軸）
+    // 最終診断（3段階切り分け＋汎用5軸）
     makeEdge('se-49', 's-draft', 'story', 's-critic', 'story'),
+    makeEdge('se-49s', 's-synergy', 'pattern', 's-critic', 'patterns'),
     makeEdge('se-50', 's-spine', 'spine', 's-critic', 'spine'),
     makeEdge('se-51', 's-blueprint', 'blueprint', 's-critic', 'blueprint'),
     makeEdge('se-52', 's-bp-critic', 'feedback', 's-critic', 'bpReview'),

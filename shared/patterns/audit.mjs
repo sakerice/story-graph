@@ -85,6 +85,127 @@ export function auditWorldClarity(text = '', opts = {}) {
   return warnings;
 }
 
+const MOTIF_STOPWORDS = new Set([
+  '共通', 'モチーフ', '具体物', '象徴', '全体', '物語', 'すべて', '同じ', '一つ', 'ひとつ',
+  '貫く', '前半', '後半', '道具', '場面', '要素', '設定', '意味', '反転', '解放', '期待',
+  '外れない', 'ぐちゃぐちゃな', '古い', '小さな', '大きな', '毎日', '書き継がれた', '固定された',
+]);
+
+function extractMotifTokens(raw = '') {
+  const cleaned = String(raw || '')
+    .replace(/\*{1,2}/g, '')
+    .replace(/[「『（(）)』」・×,:：/／]/g, ' ');
+  const out = new Set();
+  for (const chunk of cleaned.split(/\s+/)) {
+    const subCountBefore = out.size;
+    // 漢字連続・カタカナ連続・英数字語を抽出
+    for (const m of chunk.matchAll(/([\u4E00-\u9FFF]{2,}|[\u30A1-\u30FA\u30FC]{2,}|[A-Za-z0-9]{2,})/g)) {
+      const tok = m[1];
+      if (!MOTIF_STOPWORDS.has(tok) && tok.length >= 2) out.add(tok);
+    }
+    // 「青い鍵」のように形容詞＋1文字名詞で2文字連続漢字にならなかった短い具体句も補完
+    if (out.size === subCountBefore) {
+      const phrase = chunk.replace(/(と|の|を|に|で|が|は|へ|や|も|から|まで)$/g, '').trim();
+      if (phrase.length >= 2 && phrase.length <= 10 && /[\u4E00-\u9FFF\u30A1-\u30FA]/.test(phrase) && !MOTIF_STOPWORDS.has(phrase)) {
+        out.add(phrase);
+      }
+    }
+  }
+  return [...out];
+}
+
+function checkSynergyStages(text = '') {
+  const body = String(text || '').replace(/^#{1,2}\s+.*$/gm, '');
+  const checks = [
+    { key: 'motif', label: '共通モチーフ', re: /(核|共通モチーフ|具体物|象徴)/ },
+    { key: 'oppression', label: '世界観の抑圧', re: /(世界観|抑圧|閉塞|格差|理不尽|寂れ|衰退|構造)/ },
+    { key: 'wound', label: '傷と反動', re: /(傷|反動|喪失|負い目|思い込み|反発|執着|恐れ|拒絶)/ },
+    { key: 'limit', label: '自力の限界・葛藤', re: /(限界|自力|葛藤|板挟み|救えない|失敗|破綻|手放す|通じない|生焼け)/ },
+    { key: 'payoffRelease', label: '期待達成（反転）と期待超え（解放）', test: (s) => /(反転|期待達成|真相)/.test(s) && /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/.test(s) },
+  ];
+  const passed = [];
+  const missing = [];
+  for (const c of checks) {
+    const ok = c.test ? c.test(body) : c.re.test(body);
+    if (ok) passed.push(c.label);
+    else missing.push(c.label);
+  }
+  return { passed, missing };
+}
+
+/**
+ * 仕掛け結束・期待の連鎖を構造で監査する（特定作品の固有名詞は一切使わない）
+ */
+export function auditSynergyChain({
+  spineText = '',
+  blueprintText = '',
+  draftText = '',
+  synergyParams = null,
+  anchorMotif = '',
+  length = '',
+  hasSubplot = false,
+} = {}) {
+  const tier = getStoryScaleTier(length);
+  if (tier.plotDepth === 'simple') {
+    return { tier, warnings: [], ok: true, motifTokens: [], passedStages: [], missingStages: [] };
+  }
+
+  const warnings = [];
+  let passedStages = [];
+  let missingStages = [];
+
+  if (String(spineText || '').trim()) {
+    const stageRes = checkSynergyStages(spineText);
+    passedStages = stageRes.passed;
+    missingStages = stageRes.missing;
+    if (missingStages.length > 0) {
+      warnings.push(
+        `【仕掛け結束の欠損】因果骨格の結束チェーンに「${missingStages.join('・')}」が不足しています。世界観→傷→限界→反転達成→同じモチーフでの期待超え解放までを1本でつないでください。`,
+      );
+    }
+  }
+
+  if (String(blueprintText || '').trim()) {
+    if (hasSubplot && !/(合流|結びつ|連動|貫く|一本|重な|回収|同じ)/.test(blueprintText)) {
+      warnings.push(
+        '【仕掛け結束の分断】サブプロットや裏事情が本筋の反転・期待超えと合流する設計が見当たりません。',
+      );
+    }
+    const hasPayoff = /(反転|期待達成|真相)/.test(blueprintText);
+    const hasRelease = /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/.test(blueprintText);
+    if (!hasPayoff || !hasRelease) {
+      warnings.push(
+        `【構成の結束不足】プロット上に「${[!hasPayoff ? '反転による期待達成' : '', !hasRelease ? '期待超えと世界観の解放' : ''].filter(Boolean).join('・')}」の場面配置が見当たりません。`,
+      );
+    }
+  }
+
+  let motifSource = String(anchorMotif || synergyParams?.anchorMotif || '').trim();
+  if (!motifSource && spineText) {
+    const m = String(spineText).match(/(?:核・共通モチーフ|共通モチーフ（核）|共通モチーフ)\s*[:：]\s*([^\n]+)/);
+    if (m) motifSource = m[1];
+  }
+  const motifTokens = extractMotifTokens(motifSource);
+
+  if (String(draftText || '').trim() && motifTokens.length > 0) {
+    const bodyOnly = String(draftText).split(/\n---+\n/)[0].replace(/^#+\s+.*$/gm, '').trim();
+    if (bodyOnly.length >= 120) {
+      const split = Math.ceil(bodyOnly.length * 0.55);
+      const firstHalf = bodyOnly.slice(0, split);
+      const secondHalf = bodyOnly.slice(Math.floor(bodyOnly.length * 0.45));
+      const inFirst = motifTokens.some((t) => firstHalf.includes(t));
+      const inSecond = motifTokens.some((t) => secondHalf.includes(t));
+      if (!inFirst || !inSecond) {
+        warnings.push(
+          `【モチーフ未貫通】共通モチーフ（${motifTokens.slice(0, 4).join('・')}）が本文の${!inFirst ? '前半（仕込み）' : ''}${!inFirst && !inSecond ? 'と' : ''}${!inSecond ? '後半（反転・解放）' : ''}に見当たりません。前半の違和感と後半の解放を同じ具体物で貫いてください。`,
+        );
+      }
+    }
+  }
+
+  return { tier, warnings, ok: warnings.length === 0, motifTokens, passedStages, missingStages };
+}
+
 /**
  * 構成より手前の「因果の背骨（story-spine）」を作品規模に応じて汎用検査する
  */
@@ -114,9 +235,11 @@ export function auditStorySpine(spineText = '', opts = {}) {
     if (!/(引き算|省|削|絞|出さない|不要|焦点)/.test(raw)) {
       warnings.push('【因果骨格の不足】全体のバランスを保つ「引き算（あえて描かない・削る要素）」が明記されていません。');
     }
-    const withoutTitle = raw.replace(/^#{1,2}\s+.*$/gm, '');
-    if (!/(仕掛け結束|結束マップ|共通モチーフ|感情の核|世界観の抑圧|反動|連動|絡み|貫く)/.test(withoutTitle)) {
-      warnings.push('【仕掛け結束の不足】世界観の抑圧・傷と目的・葛藤・期待超えの小道具を1つの核／共通モチーフへ結びつける「仕掛け結束マップ」が見当たりません。');
+    const stageRes = checkSynergyStages(raw);
+    if (stageRes.passed.length < 4) {
+      warnings.push(
+        `【仕掛け結束の不足】結束チェーン5段階のうち ${stageRes.passed.length}/5 しか確認できません（不足: ${stageRes.missing.join('・')}）。世界観の抑圧・傷と反動・自力の限界・反転達成・期待超え解放を1つの核へ結びつけてください。`,
+      );
     }
   }
 
@@ -131,6 +254,7 @@ export function auditBlueprintStructure(blueprintText = '', opts = {}) {
   const raw = String(blueprintText || '').trim();
   const tier = getStoryScaleTier(opts.length);
   const hasConflict = Boolean(opts.hasConflict);
+  const hasSubplot = Boolean(opts.hasSubplot);
   const strict = opts.strictness === '厳格（天秤の両側に共感エピソード必須）';
   const light = opts.strictness === '軽め（絵本・掌編向けリズム重視）';
 
@@ -169,6 +293,12 @@ export function auditBlueprintStructure(blueprintText = '', opts = {}) {
         '【構成段階の動機穴】「直接聞けば済むのでは？／明日でいいのでは？」を塞ぐ裏事情や時間制約が構成に見当たりません。',
       );
     }
+  }
+
+  if (!light && hasSubplot && tier.needsEmpathySetup && !/(合流|結びつ|連動|貫く|一本|重な|回収|同じ)/.test(raw)) {
+    warnings.push(
+      '【仕掛け結束の分断】サブプロットや裏事情が本筋の反転・期待超えと合流する設計が構成に見当たりません。',
+    );
   }
 
   return { tier, warnings, ok: warnings.length === 0 };

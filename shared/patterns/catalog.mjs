@@ -1,6 +1,15 @@
 // 面白さデザインパターン・評価軸・作品規模のカタログ定義
 
 export const PATTERN_CATEGORIES = {
+  synergy: {
+    id: 'synergy',
+    label: '仕掛け結束・期待の連鎖',
+    icon: '🔗',
+    color: '#4F46E5',
+    textColor: '#3730A3',
+    tagline: '世界観の抑圧→傷と反動→共感目的→自力の限界→期待達成→同じモチーフで期待超え解放までを1本に束ねる',
+    origin: '仕掛けの独立を防ぎ、期待の誘導と解放を最大化する核パターン',
+  },
   opening: {
     id: 'opening',
     label: '導入フック＆動機点火',
@@ -76,7 +85,7 @@ export const PATTERN_CATEGORIES = {
 };
 
 /**
- * 作品非依存の汎用4軸レビューフレームワーク
+ * 作品非依存の汎用5軸レビューフレームワーク
  * 物語固有の単語チェックを一切持たず、あらゆるジャンル・規模を構造で診断する
  */
 export const GENERAL_REVIEW_FRAMEWORK = [

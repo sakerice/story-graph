@@ -23,10 +23,16 @@ export class ProjectStore {
         if (proj?.id && SAFE_ID.test(proj.id)) this.cache.set(proj.id, proj);
       } catch {}
     }
-    // 初回起動時（または見本が足りない場合）に完成見本を登録
+    // 初回起動時、または未編集の公式見本が旧版の場合に最新版へ自動同期
     for (const showcase of createShowcaseProjects()) {
-      if (!this.cache.has(showcase.id)) {
-        this.cache.set(showcase.id, showcase);
+      const existing = this.cache.get(showcase.id);
+      const needsSync =
+        !existing ||
+        (existing.showcase &&
+          !existing.userModified &&
+          existing.showcaseVersion !== showcase.showcaseVersion);
+      if (needsSync) {
+        this.cache.set(showcase.id, structuredClone(showcase));
         await this.persist(showcase);
       }
     }
@@ -76,6 +82,7 @@ export class ProjectStore {
     await this.init();
     if (!project?.id || !SAFE_ID.test(project.id)) throw new Error('不正なプロジェクトIDです。');
     project.updatedAt = new Date().toISOString();
+    if (project.showcase) project.userModified = true;
     this.cache.set(project.id, structuredClone(project));
     await this.persist(project);
     return structuredClone(project);

@@ -41,13 +41,13 @@ function computeViewLayout(boardKind, nodes) {
     );
 
     baseInputs.forEach((n, i) => pos.set(n.id, { x: 36, y: 76 + i * 134 }));
-    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 76 + i * 96 }));
+    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 76 + i * 84 }));
     plans.forEach((n, i) => pos.set(n.id, { x: 668, y: 76 + i * 144 }));
     finals.forEach((n, i) => pos.set(n.id, { x: 942, y: 150 + i * 214 }));
 
     const leftH = Math.max(
       76 + Math.max(1, baseInputs.length) * 134,
-      76 + Math.max(1, patterns.length) * 96,
+      76 + Math.max(1, patterns.length) * 84,
       620,
     ) + 28;
     const rightH = Math.max(
@@ -444,6 +444,7 @@ export function renderStudio(container, state, actions) {
           : 'output';
     const isImageOut = role === 'output' && def.medium === 'image';
     const isFinalOut = node.type === 'scenario-draft' || isImageOut;
+    const isSynergyHub = node.type === 'pattern-synergy';
     const isRichOutput = RICH_OUTPUT_TYPES.has(node.type);
     const xy = getNodeXY(node);
 
@@ -454,6 +455,7 @@ export function renderStudio(container, state, actions) {
         isSelected ? 'is-selected' : '',
         isDim ? 'is-dim' : '',
         isFinalOut ? 'is-hero-node' : '',
+        isSynergyHub ? 'is-synergy-hub' : '',
         node.stale ? 'is-stale' : '',
         isRunning ? 'is-running' : '',
       ].filter(Boolean).join(' '),
@@ -473,6 +475,7 @@ export function renderStudio(container, state, actions) {
         style: `background:${def.color}18;color:${def.color};`,
       }, [iconSvg(nodeIconName(node.type), 14)]),
       el('span', { class: 'node-title', text: node.label }),
+      isSynergyHub ? el('span', { class: 'node-hub-tag', text: '★ 全体の核' }) : null,
       node.stale ? el('span', { class: 'node-mini-dot is-stale', title: '要更新' }) : null,
     ]);
 
@@ -531,7 +534,7 @@ export function renderStudio(container, state, actions) {
           nodeBody.append(el('div', { class: 'sg-node-snippet', text: extractCardSummary(node.type, node.output) }));
         }
       } else if (def.medium === 'pattern') {
-        const summary = node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
+        const summary = node.params.anchorMotif || node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
         if (summary) nodeBody.append(el('div', { class: 'sg-node-snippet is-one-line', text: summary }));
       } else if (def.medium === 'data') {
         const summary = node.params.title || node.params.name || node.params.worldName || '';

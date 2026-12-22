@@ -24,6 +24,7 @@ export { compilePatternDirective } from './patterns/compiler.mjs';
 export {
   validateEmotionCurve,
   auditWorldClarity,
+  auditSynergyChain,
   auditStorySpine,
   auditBlueprintStructure,
   auditProseCraft,

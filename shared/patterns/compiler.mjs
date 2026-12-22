@@ -21,6 +21,21 @@ function descOf(list, id) {
 }
 
 export function compilePatternDirective(category, params = {}) {
+  if (category === 'synergy') {
+    return [
+      '【最優先・仕掛け結束チェーン（全仕掛けを1本の核へ束ねる）】',
+      params.anchorMotif ? `- 共通モチーフ（核）: ${params.anchorMotif}` : '',
+      params.worldOppression ? `- ① 世界観の抑圧・閉塞: ${params.worldOppression}` : '',
+      params.woundAndReaction ? `- ② 主人公の傷と反動: ${params.woundAndReaction}` : '',
+      params.empathyGoal ? `- ③ 共感できる目的・期待の誘導: ${params.empathyGoal}` : '',
+      params.selfLimitConflict ? `- ④ 自力の限界と葛藤: ${params.selfLimitConflict}` : '',
+      params.expectationPayoff ? `- ⑤ 期待の達成（意味反転）: ${params.expectationPayoff}` : '',
+      params.beyondAndRelease ? `- ⑥ 期待超えと世界観の解放: ${params.beyondAndRelease}` : '',
+      params.subplotBinding ? `- ⑦ サブプロット・裏事情の結束先: ${params.subplotBinding}` : '',
+      '- 結束厳守: サブプロット・期待超えの小道具を独立させず、必ず共通モチーフと主人公の傷・世界観の抑圧へ直結させること。',
+    ].filter(Boolean).join('\n');
+  }
+
   if (category === 'opening') {
     const hookLabel = labelOf(HOOK_TYPES, params.hookType);
     const hookDesc = descOf(HOOK_TYPES, params.hookType);

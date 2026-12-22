@@ -114,9 +114,15 @@ export class BrowserProjectStore {
       }
     }
 
-    // 初回起動時（または未登録の完成見本がある場合）に完成見本3作品を投入
+    // 初回起動時、または未編集の公式見本が旧版の場合に最新版へ自動同期
     for (const showcase of createShowcaseProjects()) {
-      if (!this.cache.has(showcase.id)) {
+      const existing = this.cache.get(showcase.id);
+      const needsSync =
+        !existing ||
+        (existing.showcase &&
+          !existing.userModified &&
+          existing.showcaseVersion !== showcase.showcaseVersion);
+      if (needsSync) {
         this.cache.set(showcase.id, structuredClone(showcase));
         await this._persist(showcase);
       }
@@ -169,6 +175,7 @@ export class BrowserProjectStore {
       throw new Error('不正なプロジェクトIDです。');
     }
     project.updatedAt = new Date().toISOString();
+    if (project.showcase) project.userModified = true;
     const copy = structuredClone(project);
     this.cache.set(copy.id, copy);
     await this._persist(copy);

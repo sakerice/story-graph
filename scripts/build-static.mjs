@@ -61,6 +61,8 @@ async function build() {
     'shared/presets.mjs',
     'art/bakery/scene-art.jpg',
     'art/elevator/scene-art.jpg',
+    'art/tuner/scene-art.jpg',
+    'art/rarebook/scene-art.jpg',
     'art/boots/scene-art.jpg',
   ];
   for (const rel of required) {

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createStoryGraphServer } from '../server/index.mjs';
 import { SHOWCASE_VERSION } from '../shared/presets.mjs';
 
-test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
+test('HTTPサーバーが完全新作5作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
   const server = createStoryGraphServer({ dataDir });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -16,9 +16,11 @@ test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モ�
     const listRes = await fetch(`${base}/api/projects`);
     assert.equal(listRes.status, 200);
     const list = await listRes.json();
-    assert.equal(list.projects.length, 3);
+    assert.equal(list.projects.length, 5);
     assert.ok(list.projects.some((p) => p.title === '午前四時のパン焼き窯' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '軌道エレベーターの最終点検' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '雪国の調律師と凍った鍵盤' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '古書店街の偽書鑑定' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === 'あかい長ぐつと水たまり' && p.xrayCount >= 4));
 
     const createRes = await fetch(`${base}/api/projects`, {
@@ -61,6 +63,8 @@ test('HTTPサーバーが完全新作3作品・作成・3段階改修・新モ�
       '/shared/demo-engine.mjs',
       '/art/bakery/scene-art.jpg',
       '/art/bakery/turnaround.jpg',
+      '/art/tuner/scene-art.jpg',
+      '/art/rarebook/scene-art.jpg',
     ]) {
       const r = await fetch(base + path);
       assert.equal(r.status, 200, `静的配信失敗: ${path}`);

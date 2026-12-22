@@ -146,6 +146,13 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
       synergy: {
         anchorMotif: 'ぴかぴかの赤い長ぐつと3つの水たまり',
       },
+      craft: {
+        pacingCurve: 'jo-ha-kyu',
+        techniques: ['refrain', 'last-image'],
+        rhetoricDevices: ['climax-gradation', 'refrain-shift'],
+        semanticContrastRule: '幼児絵本のため難しい逆接や対立語は避け、擬音とサイズの変化だけで楽しく対比する。',
+        signatureLinePlan: '「ぴょん！」→「そーっと」→「ぱしゃん！」の3段漸層で最後の虹へつなぐ。',
+      },
     },
   );
   const spineNode = scenarioBoard.nodes.find((n) => n.id === 's-spine');

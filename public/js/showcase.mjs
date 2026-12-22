@@ -10,6 +10,7 @@ const XRAY_ICON = {
   motive: 'bolt',
   conflict: 'scale',
   beyond: 'spark',
+  rhetoric: 'spark',
   character: 'user',
   world: 'globe',
 };

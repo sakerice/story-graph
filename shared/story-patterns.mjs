@@ -17,6 +17,7 @@ export {
   STORY_ARCHETYPES,
   PACING_CURVES,
   CRAFT_TECHNIQUES,
+  RHETORIC_DEVICES,
   XRAY_TAGS,
 } from './patterns/catalog.mjs';
 export { PATTERN_PRESETS } from './patterns/presets.mjs';
@@ -28,6 +29,7 @@ export {
   auditStorySpine,
   auditBlueprintStructure,
   auditProseCraft,
+  auditProseSemantics,
   parseDiagnosisVerdicts,
   extractCardSummary,
 } from './patterns/audit.mjs';

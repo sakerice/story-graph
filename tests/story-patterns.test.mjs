@@ -15,7 +15,9 @@ import {
   auditStorySpine,
   auditBlueprintStructure,
   auditProseCraft,
+  auditProseSemantics,
   parseDiagnosisVerdicts,
+  RHETORIC_DEVICES,
 } from '../shared/story-patterns.mjs';
 import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
 
@@ -101,7 +103,7 @@ test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査す
     '### 引き算の設計',
     '悪役や過剰なサブキャラは出さない。',
     '### 仕掛け結束マップ',
-    '共通モチーフの核へ世界観の抑圧・傷と反動・自力の限界・反転による期待達成・期待超えの解放を連動させる。',
+    '共通モチーフの核へ世界観の抑圧・傷と反動・自力の限界・反転による期待達成・期待超えの解放・2段目のWhy（合理的な信念）を連動させる。',
   ].join('\n');
   assert.equal(auditStorySpine(fullSpine, { length: 'light-novel' }).ok, true);
 
@@ -188,23 +190,42 @@ test('parseDiagnosisVerdicts が3段階（因果骨格 / 構成 / 表現）の�
   assert.match(finalSplit.nextAction, /表現だけ/);
 });
 
-test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在・因果/構成/表現全合格・X-Ray完全一致である', () => {
+test('auditProseSemantics が逆接の対象ズレ・感情の直説明を検出し、明確な対比＆倒置法を通過させる', () => {
+  assert.ok(RHETORIC_DEVICES.some((r) => r.id === 'anastrophe'));
+  const badContrast = 'なんでこの便の客、いつも僕らのこと見向きもしないんですかね。給料も安いのに。';
+  assert.ok(auditProseSemantics(badContrast).some((w) => w.includes('逆接の対象ズレ')));
+
+  const goodContrast = 'この便の客、いつも僕らのこと見向きもしないですよね。薄給の中で、あんたたちのために命張って働いてるってのに。';
+  assert.equal(auditProseSemantics(goodContrast).length, 0);
+
+  const flatEmotion = 'その言葉を聞いた瞬間、主人公は悲しかったのだ。';
+  assert.ok(auditProseSemantics(flatEmotion).some((w) => w.includes('修辞・表現の余地')));
+});
+
+test('完全新作5作品すべてが旧作残骸ゼロ・25枚実画像存在・因果/結束/2段目Why/語彙意味論全合格・X-Ray完全一致である', () => {
   const works = createShowcaseProjects();
-  assert.equal(works.length, 3);
+  assert.equal(works.length, 5);
   assert.deepEqual(
     works.map((w) => w.title),
-    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', 'あかい長ぐつと水たまり'],
+    [
+      '午前四時のパン焼き窯',
+      '軌道エレベーターの最終点検',
+      '雪国の調律師と凍った鍵盤',
+      '古書店街の偽書鑑定',
+      'あかい長ぐつと水たまり',
+    ],
   );
 
-  const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉'];
+  const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉', 'ここを離れる私'];
   for (const work of works) {
     const serialized = JSON.stringify(work);
     for (const term of forbidden) {
-      assert.ok(!serialized.includes(term), `${work.title} に旧作残骸が残っています: ${term}`);
+      assert.ok(!serialized.includes(term), `${work.title} に旧作残骸/未設定表現が残っています: ${term}`);
     }
 
     assert.equal(work.showcaseVersion, SHOWCASE_VERSION, `${work.title} の showcaseVersion が最新ではありません`);
     assert.ok(work.boards.scenario.nodes.some((n) => n.type === 'pattern-synergy'), `${work.title} に pattern-synergy ノードがありません`);
+    assert.ok(work.boards.scenario.nodes.some((n) => n.type === 'pattern-craft'), `${work.title} に pattern-craft ノードがありません`);
 
     const spineOut = work.boards.scenario.nodes.find((n) => n.type === 'story-spine')?.output || '';
     const bpOut = work.boards.scenario.nodes.find((n) => n.type === 'story-blueprint')?.output || '';
@@ -213,6 +234,7 @@ test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在�
     const finalCriticOut = work.boards.scenario.nodes.find((n) => n.type === 'story-critic-feedback')?.output || '';
     const seed = work.boards.scenario.nodes.find((n) => n.type === 'scenario-seed')?.params || {};
     const synergyParams = work.boards.scenario.nodes.find((n) => n.type === 'pattern-synergy')?.params || {};
+    const subplotParams = work.boards.scenario.nodes.find((n) => n.type === 'pattern-subplot')?.params || {};
 
     assert.ok(spineOut.length >= 60, `${work.title} に因果の背骨がありません`);
     assert.ok(bpOut.length >= 80, `${work.title} に場面構成がありません`);
@@ -222,6 +244,7 @@ test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在�
       blueprintText: bpOut,
       draftText: draft,
       synergyParams,
+      subplotParams,
       anchorMotif: synergyParams.anchorMotif || seed.coreAnchor || '',
       length: seed.length,
       hasSubplot: true,
@@ -229,6 +252,7 @@ test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在�
     assert.equal(synRes.ok, true, `${work.title} の仕掛け結束監査が警告あり: ${synRes.warnings.join(' / ')}`);
     assert.equal(auditWorldClarity(draft).length, 0, `${work.title} の冒頭クリア検査警告`);
     assert.equal(auditProseCraft(draft, { medium: seed.medium }).length, 0, `${work.title} の表現メタ漏洩警告`);
+    assert.equal(auditProseSemantics(draft).length, 0, `${work.title} の語彙意味論警告: ${auditProseSemantics(draft).join(' / ')}`);
 
     // 3段階診断ピルがすべて合格判定
     const bpVerdict = parseDiagnosisVerdicts('blueprint-critic', bpCriticOut);
@@ -248,14 +272,14 @@ test('完全新作3作品すべてが旧作残骸ゼロ・15枚実画像存在�
 
     // 氷山フィルタと5枚の実画像（ディスク存在確認）
     assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-story-brief'), `${work.title} に氷山フィルタがありません`);
-    assert.match(work.coverImage, /^\/art\/(bakery|elevator|boots)\/scene-art\.jpg$/);
+    assert.match(work.coverImage, /^\/art\/(bakery|elevator|tuner|rarebook|boots)\/scene-art\.jpg$/);
     const imgNodes = [
       ...work.boards.character.nodes.filter((n) => n.image),
       ...work.boards.world.nodes.filter((n) => n.image),
     ];
     assert.equal(imgNodes.length, 5, `${work.title} の画像ノード数が5枚ではありません`);
     for (const imgNode of imgNodes) {
-      assert.match(imgNode.image, /^\/art\/(bakery|elevator|boots)\/[^/]+\.jpg$/);
+      assert.match(imgNode.image, /^\/art\/(bakery|elevator|tuner|rarebook|boots)\/[^/]+\.jpg$/);
       if (existsSync(resolve(PUBLIC_DIR, 'art/boots/scene-art.jpg'))) {
         assert.ok(existsSync(resolve(PUBLIC_DIR, '.' + imgNode.image)), `画像ファイルが存在しません: ${imgNode.image}`);
       }

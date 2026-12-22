@@ -115,8 +115,8 @@ export const GENERAL_REVIEW_FRAMEWORK = [
   },
   {
     id: 'prose',
-    label: '語り口・語感・具体性',
-    ask: '舞台と人物に合った自然な言葉選びで五感に届いているか。制作メモやメタ説明（S番号・「という設定だ」等）が本文に漏れていないか。',
+    label: '語り口・語彙意味論・修辞・確定事実',
+    ask: '舞台と人物に合った自然な言葉選びか。逆接（「のに／けれど」）や対義語の対象ズレがないか。倒置法・対句など修辞法が決め台詞に効いているか。因果骨格にない未設定主張やメタ説明が本文に漏れていないか。',
     targetNode: 'scenario-draft',
   },
 ];
@@ -274,12 +274,22 @@ export const CRAFT_TECHNIQUES = [
   { id: 'last-image', name: '最後の絵から逆算して仕込む', icon: '🌅', effect: '読後に消えない余韻が残る', how: '結末で残したい物や音を、冒頭では日常の別の用途で出しておく。' },
 ];
 
+export const RHETORIC_DEVICES = [
+  { id: 'anastrophe', name: '倒置法（前景化）', icon: '↩️', effect: '情景や感情の核を一瞬で刺す', how: '結論や感情が浮かぶ語を先に置き、理由・条件を後に回す（例：「おれは海賊王になる」→「海賊王に、おれはなる」）。' },
+  { id: 'antithesis', name: '対句・対比', icon: '⚖️', effect: '格差・温度差・価値対立を際立たせる', how: '反意語・対義語を対で並べ、言葉の対比対象を曖昧にしない。' },
+  { id: 'climax-gradation', name: '漸層法（段階強調）', icon: '📶', effect: '決断や発見の重みを頂点へ運ぶ', how: '短い事実や動作を少しずつ強めて並べ、最後の1行で決着させる。' },
+  { id: 'noun-ending', name: '体言止め・余韻切り', icon: '📷', effect: '発見の瞬間を絵として固定する', how: '山場の情景や具体物の直後を名詞で止め、説明を足さず余韻を残す。' },
+  { id: 'refrain-shift', name: '反復と意味変容', icon: '🔁', effect: '同じ言葉で心の変化を証明する', how: '冒頭と結末で同じ語句を繰り返し、語彙が指す感情だけを反転させる。' },
+  { id: 'elliptical-restraint', name: '省略と沈黙', icon: '🤫', effect: '言い切らないことで胸に残す', how: '感情を直接説明せず、動作・間・言い淀みだけで相手に委ねる。' },
+];
+
 export const XRAY_TAGS = {
   spine: { id: 'spine', label: '因果の背骨', icon: '🦴', color: '#4338CA', bg: '#EEF2FF' },
   opening: { id: 'opening', label: '導入の約束', icon: '🚀', color: '#FF3355', bg: '#FFE8EC' },
   motive: { id: 'motive', label: '動機の点火', icon: '🔥', color: '#D95D00', bg: '#FFF0E0' },
   conflict: { id: 'conflict', label: '葛藤の選択', icon: '⚖️', color: '#B45309', bg: '#FEF3C7' },
   beyond: { id: 'beyond', label: '期待の先', icon: '🎁', color: '#7C3AED', bg: '#F3E8FF' },
+  rhetoric: { id: 'rhetoric', label: '修辞・語彙設計', icon: '✒️', color: '#0284C7', bg: '#E0F2FE' },
   character: { id: 'character', label: 'キャラ反映', icon: '🧡', color: '#EA580C', bg: '#FFEDD5' },
   world: { id: 'world', label: '世界観反映', icon: '🌍', color: '#0284C7', bg: '#E0F2FE' },
 };

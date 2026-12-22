@@ -6,6 +6,7 @@ import {
   STORY_ARCHETYPES,
   PACING_CURVES,
   CRAFT_TECHNIQUES,
+  RHETORIC_DEVICES,
   ENDING_TYPES,
   CURVE_SHAPES,
   SUBPLOT_ROLES,
@@ -87,11 +88,19 @@ export function compilePatternDirective(category, params = {}) {
       .map((id) => CRAFT_TECHNIQUES.find((t) => t.id === id))
       .filter(Boolean)
       .map((t) => `  - ${t.icon} ${t.name}: ${t.how}（狙う効果：${t.effect}）`);
+    const rhetIds = Array.isArray(params.rhetoricDevices) ? params.rhetoricDevices : [];
+    const rhetLines = rhetIds
+      .map((id) => RHETORIC_DEVICES.find((r) => r.id === id))
+      .filter(Boolean)
+      .map((r) => `  - ${r.icon} ${r.name}: ${r.how}（効果：${r.effect}）`);
     return [
-      `【面白さパターン：演出＆リズム設計（${curveLabel}）】`,
+      `【面白さパターン：演出・修辞＆語彙設計（${curveLabel}）】`,
       `- 緩急カーブ: ${descOf(PACING_CURVES, params.pacingCurve)}`,
       techLines.length ? '- 適用する演出技法:\n' + techLines.join('\n') : '- 演出技法: 自然な語り口を優先',
-    ].join('\n');
+      rhetLines.length ? '- 適用する修辞法（語順・対比・余韻の制御）:\n' + rhetLines.join('\n') : '',
+      params.semanticContrastRule ? `- 語彙意味論ルール（逆接・対義・強調）: ${params.semanticContrastRule}` : '',
+      params.signatureLinePlan ? `- 決め台詞・修辞の配置計画: ${params.signatureLinePlan}` : '',
+    ].filter(Boolean).join('\n');
   }
 
   if (category === 'stressArc') {
@@ -137,11 +146,15 @@ export function compilePatternDirective(category, params = {}) {
   if (category === 'subplot') {
     const roleLabel = labelOf(SUBPLOT_ROLES, params.subplotRole);
     return [
-      `【面白さパターン：サブプロット＆裏の事情（${roleLabel}）】`,
+      `【面白さパターン：サブプロット＆2段目のWhy（${roleLabel}）】`,
       params.whyCantJustAsk ? `- 「直接聞けば済む」を塞ぐ理由: ${params.whyCantJustAsk}` : '',
       params.urgencyBackstory ? `- 「明日でいい」を塞ぐ切実な期限: ${params.urgencyBackstory}` : '',
       params.parallelThread ? `- 水面下で動くもう一本の線: ${params.parallelThread}` : '',
       params.mergeBeat ? `- 主プロットとの合流場面: ${params.mergeBeat}` : '',
+      params.deepWhy ? `- 2段目のWhy（当事者がそう信じる合理的な根拠）: ${params.deepWhy}` : '',
+      params.whyPayoffLink ? `- 2段目のWhyへの反転応答: ${params.whyPayoffLink}` : '',
+      params.groundedFacts ? `- 逸脱禁止の確定事実（未設定主張の防止）: ${params.groundedFacts}` : '',
+      '- 厳守: 表の事情だけでなく2段目のWhyまで掘り下げ、確定事実にない設定（勝手な異動・離脱・背景等）を勢いで本文に書かないこと。',
     ].filter(Boolean).join('\n');
   }
 

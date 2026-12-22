@@ -7,6 +7,7 @@ import {
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
   CRAFT_TECHNIQUES,
+  RHETORIC_DEVICES,
   PACING_CURVES,
   ENDING_TYPES,
   CURVE_SHAPES,
@@ -17,6 +18,7 @@ import {
   auditStorySpine,
   auditBlueprintStructure,
   auditProseCraft,
+  auditProseSemantics,
 } from './story-patterns.mjs';
 
 const findLabel = (list, id) => list.find((x) => x.id === id)?.label || id || '';
@@ -140,6 +142,8 @@ export async function demoGenerate(compiled) {
           `- ⑤ 期待の達成（意味反転） → ${synergy.expectationPayoff || twist.hiddenTruth || '嫌っていた・避けていた痕跡が本当の救いだったと判明'}`,
           `- ⑥ 期待超えと世界観の解放 → ${synergy.beyondAndRelease || beyond.reframedMeaning || stressArc.release || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
           `- ⑦ サブプロット・裏事情の結束先 → ${synergy.subplotBinding || subplot.mergeBeat || '裏の事情もすべて同じ共通モチーフへ合流させる'}`,
+          subplot.deepWhy ? `- ⑧ サブプロットの2段目のWhy → ${subplot.deepWhy}（反転の応答：${subplot.whyPayoffLink || '相手の裏の行動が正面から応える'}）` : '',
+          subplot.groundedFacts ? `- ⑨ 確定事実境界（未設定主張の禁止） → ${subplot.groundedFacts}` : '',
           nodeParams.extraNote ? `\n> 根本再構築メモ反映: ${nodeParams.extraNote}` : '',
         ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
@@ -153,6 +157,9 @@ export async function demoGenerate(compiled) {
     const pace = findLabel(PACING_CURVES, craft.pacingCurve) || '序破急';
     const techNames = (craft.techniques || [])
       .map((id) => CRAFT_TECHNIQUES.find((t) => t.id === id)?.name)
+      .filter(Boolean);
+    const rhetNames = (craft.rhetoricDevices || [])
+      .map((id) => RHETORIC_DEVICES.find((r) => r.id === id)?.name)
       .filter(Boolean);
     const scaleTier = getStoryScaleTier(seed.length);
 
@@ -254,6 +261,9 @@ export async function demoGenerate(compiled) {
     const techNames = (craft.techniques || [])
       .map((id) => CRAFT_TECHNIQUES.find((t) => t.id === id)?.name)
       .filter(Boolean);
+    const rhetNames = (craft.rhetoricDevices || [])
+      .map((id) => RHETORIC_DEVICES.find((r) => r.id === id)?.name)
+      .filter(Boolean);
     const mediumLabel = seed.medium || '短編小説';
     const motif = synergy.anchorMotif || beyond.foreshadowItem || twist.anchorObject || '小さな目印';
     const out = [
@@ -281,6 +291,9 @@ export async function demoGenerate(compiled) {
       `- **反転と期待超え**: ${synergy.beyondAndRelease || beyond.reframedMeaning || '意味反転'}`,
       nodeParams.extraNote ? `- **改修メモ反映**: ${nodeParams.extraNote}` : '',
       techNames.length ? `- **適用演出**: ${techNames.join('、')}` : '',
+      rhetNames.length ? `- **適用修辞法**: ${rhetNames.join('、')}` : '',
+      craft.signatureLinePlan ? `- **決め台詞設計**: ${craft.signatureLinePlan}` : '',
+      subplot.deepWhy ? `- **2段目のWhy**: ${subplot.deepWhy}` : '',
     ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
   }
@@ -306,16 +319,18 @@ export async function demoGenerate(compiled) {
       blueprintText: upstreamBp,
       draftText: upstreamStory,
       synergyParams: synergy,
+      subplotParams: subplot,
       anchorMotif: synergy.anchorMotif || seed.coreAnchor || '',
       length: seed.length,
       hasSubplot,
     });
     const clarityWarnings = upstreamStory ? auditWorldClarity(upstreamStory) : [];
     const craftWarnings = upstreamStory ? auditProseCraft(upstreamStory, { medium: seed.medium }) : [];
+    const semanticWarnings = upstreamStory ? auditProseSemantics(upstreamStory) : [];
     const motifWarnings = synergyAudit.warnings.filter((w) => w.includes('モチーフ未貫通'));
-    const spineSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('欠損'));
+    const spineSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('欠損') || w.includes('2段目のWhy'));
     const bpSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('分断') || w.includes('構成の結束不足'));
-    const proseWarnings = [...clarityWarnings, ...craftWarnings, ...motifWarnings];
+    const proseWarnings = [...clarityWarnings, ...craftWarnings, ...semanticWarnings, ...motifWarnings];
 
     const spineOk = spineAudit.ok && spineSynergyWarnings.length === 0;
     const bpOk = bpAudit.ok && bpSynergyWarnings.length === 0;

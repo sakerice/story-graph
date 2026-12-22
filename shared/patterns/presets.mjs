@@ -241,6 +241,9 @@ export const PATTERN_PRESETS = {
       params: {
         pacingCurve: 'slow-burn',
         techniques: ['fair-clue', 'refrain', 'space-trace', 'last-image'],
+        rhetoricDevices: ['antithesis', 'noun-ending', 'refrain-shift'],
+        semanticContrastRule: '逆接（「のに／けれど」）を使うときは、必ず「払った努力・条件」と「返ってきた無関心・結果」の対比対象を両方明示する。',
+        signatureLinePlan: '冒頭の違和感と終盤の意味反転で、同じ言葉または対句を響かせる。',
       },
     },
     {
@@ -250,6 +253,9 @@ export const PATTERN_PRESETS = {
       params: {
         pacingCurve: 'jo-ha-kyu',
         techniques: ['suspense', 'reversal', 'sanderson-limit', 'last-image'],
+        rhetoricDevices: ['anastrophe', 'antithesis', 'climax-gradation'],
+        semanticContrastRule: '不満や切迫感の台詞で同極性の語を逆接でつながない。行動・貢献と結果の対立をはっきり対比させる。',
+        signatureLinePlan: '危機を突きつける台詞で倒置法を用い、感情が浮かぶ結論語を先頭に置く。',
       },
     },
     {
@@ -259,6 +265,9 @@ export const PATTERN_PRESETS = {
       params: {
         pacingCurve: 'jo-ha-kyu',
         techniques: ['register', 'refrain', 'space-trace'],
+        rhetoricDevices: ['anastrophe', 'elliptical-restraint', 'refrain-shift'],
+        semanticContrastRule: '説明的な感情語に頼らず、対義する温度・態度・行動の差で気持ちを伝える。',
+        signatureLinePlan: '和解や決意のひと言は言い過ぎず、省略と沈黙・短い倒置法で余韻を残す。',
       },
     },
     {
@@ -268,6 +277,9 @@ export const PATTERN_PRESETS = {
       params: {
         pacingCurve: 'comedy-escalation',
         techniques: ['suspense', 'reversal', 'register'],
+        rhetoricDevices: ['anastrophe', 'climax-gradation', 'noun-ending'],
+        semanticContrastRule: 'テンポよく対比を見せつつ、ツッコミの逆接対象が曖昧にならないよう具体物を示す。',
+        signatureLinePlan: '3段の漸層法で小さな発見や勘違いを盛り上げ、最後の1行を短く止める。',
       },
     },
   ],
@@ -452,6 +464,9 @@ export const PATTERN_PRESETS = {
         urgencyBackstory: '今この時間帯を逃すと取り返しがつかない確かな期限・約束が外で進んでいる',
         parallelThread: '主人公に知らされないまま第三者がつないだ連絡や、残された古い記録',
         mergeBeat: '終盤の選択をやり切った直後、隠されていた裏事情と主筋が1本に合流する',
+        deepWhy: '当事者が従来のやり方に疑問を持ったり別手段を選ぶのは単なる頑固さではなく、「属人化したままでは守れない／同じ失敗を防ぎたい」という合理的な信念があるため',
+        whyPayoffLink: '相手側が水面下で進めていた備えが、まさに主人公の「2段目のWhy（守りたい合理性）」に正面から応える形で反転する',
+        groundedFacts: '因果骨格に確定した人物の立場・在籍状況・過去の出来事以外の未設定主張（勝手な異動・離脱・過去設定）を本文へ書かない',
       },
     },
     {
@@ -464,6 +479,9 @@ export const PATTERN_PRESETS = {
         urgencyBackstory: '定時作業や天候・外部スケジュールにより、あと数十分しか猶予がない',
         parallelThread: '表の作業と並行して、協力者や前任者が用意していた控えの手段・連絡網',
         mergeBeat: '極限の場面で、主筋の行き詰まりを裏の備えが鮮やかに救い出す',
+        deepWhy: '主人公が新しい方法や規則へ頼る背景には、「誰でも同じ品質・安全で続けられるようにしたい」という正当な責任感がある',
+        whyPayoffLink: '協力者の裏の準備が、その責任感と伝統・現場知を両立させる答えになっている',
+        groundedFacts: '協力者の行動範囲と既知情報は因果骨格の表に厳密に合わせ、後出しの万能解決を出さない',
       },
     },
     {
@@ -476,6 +494,9 @@ export const PATTERN_PRESETS = {
         urgencyBackstory: '過去と同じ条件（天候・季節・節目）が再び重なり、避けられない時刻が迫る',
         parallelThread: '過去の失敗や事故のあと、当事者が密かに残した改善・記録・手順メモ',
         mergeBeat: '壁に突き当たった直後、過去の線が残した印の意味が反転して突破口になる',
+        deepWhy: '先人が正規ルート外に工夫を残した理由は「無謀」ではなく、正規の改修案や改善が組織・環境に却下され、他に次の人を守る手段がなかったため',
+        whyPayoffLink: '残された記録が主人公の誤解を解き、主人公の「誰も死なせない／信用を守る」という信念と完全に一致していたことが証明される',
+        groundedFacts: '主人公が現場を離れるか残るか、当事者の生死・立場など、確定事実から外れる表現を勢いで書かない',
       },
     },
     {
@@ -488,6 +509,9 @@ export const PATTERN_PRESETS = {
         urgencyBackstory: '今日しかない記念日や出発・納品の時刻が迫り、焦るほど不器用さが露出する',
         parallelThread: '相手側も別の場所で同じ人を想って積み上げていた小さな準備の跡',
         mergeBeat: '終盤に小さな証拠品が開かれ、すれ違いが温かい理解へ変わる',
+        deepWhy: '※絵本・児童向けはシンプルに「お気に入りを大切にしたいから一拍だけ迷う」の自然な気持ちに絞る',
+        whyPayoffLink: '迷いの一歩の先に、思いがけない嬉しい発見が待っている',
+        groundedFacts: '設定にない人物や大げさな裏事情は足さない',
       },
     },
   ],

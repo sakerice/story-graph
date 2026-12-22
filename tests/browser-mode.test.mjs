@@ -15,10 +15,10 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
   assert.equal(status.defaultProvider, 'demo');
 
   const list = await browserApi.listProjects();
-  assert.equal(list.projects.length, 3);
+  assert.equal(list.projects.length, 5);
   assert.deepEqual(
     list.projects.map((p) => p.title),
-    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', 'あかい長ぐつと水たまり'],
+    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', '雪国の調律師と凍った鍵盤', '古書店街の偽書鑑定', 'あかい長ぐつと水たまり'],
   );
 
   // 新規スターター作成 → ボード実行 → 3段階改修（spine）→ 往復連携

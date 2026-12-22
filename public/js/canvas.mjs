@@ -41,13 +41,13 @@ function computeViewLayout(boardKind, nodes) {
     );
 
     baseInputs.forEach((n, i) => pos.set(n.id, { x: 36, y: 76 + i * 134 }));
-    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 76 + i * 84 }));
+    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 76 + i * 78 }));
     plans.forEach((n, i) => pos.set(n.id, { x: 668, y: 76 + i * 144 }));
     finals.forEach((n, i) => pos.set(n.id, { x: 942, y: 150 + i * 214 }));
 
     const leftH = Math.max(
       76 + Math.max(1, baseInputs.length) * 134,
-      76 + Math.max(1, patterns.length) * 84,
+      76 + Math.max(1, patterns.length) * 78,
       620,
     ) + 28;
     const rightH = Math.max(
@@ -534,7 +534,7 @@ export function renderStudio(container, state, actions) {
           nodeBody.append(el('div', { class: 'sg-node-snippet', text: extractCardSummary(node.type, node.output) }));
         }
       } else if (def.medium === 'pattern') {
-        const summary = node.params.anchorMotif || node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
+        const summary = node.params.anchorMotif || node.params.signatureLinePlan || node.params.deepWhy || node.params.problem || node.params.treasure || node.params.surfaceReading || node.params.dilemmaA || node.params.whyCantJustAsk || node.params.pacingCurve || '';
         if (summary) nodeBody.append(el('div', { class: 'sg-node-snippet is-one-line', text: summary }));
       } else if (def.medium === 'data') {
         const summary = node.params.title || node.params.name || node.params.worldName || '';

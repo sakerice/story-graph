@@ -134,6 +134,47 @@ function checkSynergyStages(text = '') {
 }
 
 /**
+ * 本文の語彙意味論（逆接「のに」の対象ズレ・感情の直説明による修辞不足）を汎用検査する
+ * 物語固有の固有名詞や禁止語は一切ハードコードしない
+ */
+export function auditProseSemantics(text = '', opts = {}) {
+  const warnings = [];
+  const bodyOnly = String(text || '')
+    .split(/\n---+\n/)[0]
+    .replace(/^#+\s+.*$/gm, '')
+    .replace(/^>.*$/gm, '')
+    .trim();
+
+  if (!bodyOnly) return warnings;
+
+  // 1) 逆接「のに」の対象ズレ（同極性の不満同士を逆接で結ぶミス）を検査
+  const segments = bodyOnly.split(/(?<=[。！？!?」』])\s*|\n+/).map((s) => s.replace(/^[「『\s]+|[」』\s]+$/g, '').trim()).filter(Boolean);
+  const complaintLeadRe = /(なんで|なぜ|どうして|いつも.{0,12}ない|誰も.{0,12}ない|見向きもしない|分かってもらえない|報われない)/;
+  const contrastActionRe = /(ため|働|守|支|尽く|頑張|作|届|命|掛|張|耐|続け|積|払|背負|貢献|努力|一生懸命|やっ|従|合わせ|計算|測|直|試|確か|通|調べ)/;
+
+  for (let i = 1; i < segments.length; i++) {
+    const prev = segments[i - 1];
+    const curr = segments[i];
+    if (curr.length <= 28 && /のに[。！？!?…]*$/.test(curr) && complaintLeadRe.test(prev) && !contrastActionRe.test(curr)) {
+      warnings.push(
+        `【語彙意味論・逆接の対象ズレ】「${prev.slice(0, 22)}… ${curr}」では逆接「のに」の対比対象（努力・貢献・相手のため等）が省略され、意味が噛み合っていません。対比する行動を補うか倒置法で強調語を前に出してください。`,
+      );
+      break;
+    }
+  }
+
+  // 2) 感情の直説明（修辞法・動作描写への置換推奨）
+  const tellyMatch = bodyOnly.match(/(悲しかったのだ|嬉しくなったのだ|感動したのだった|悔しかったのだ|許したのだった|怒っていたのだ)/);
+  if (tellyMatch) {
+    warnings.push(
+      `【修辞・表現の余地】感情を直接説明した「${tellyMatch[1]}」があります。倒置法・体言止め・省略や具体的な動作描写に置き換えると余韻が強まります。`,
+    );
+  }
+
+  return warnings;
+}
+
+/**
  * 仕掛け結束・期待の連鎖を構造で監査する（特定作品の固有名詞は一切使わない）
  */
 export function auditSynergyChain({
@@ -141,6 +182,7 @@ export function auditSynergyChain({
   blueprintText = '',
   draftText = '',
   synergyParams = null,
+  subplotParams = null,
   anchorMotif = '',
   length = '',
   hasSubplot = false,
@@ -176,6 +218,16 @@ export function auditSynergyChain({
     if (!hasPayoff || !hasRelease) {
       warnings.push(
         `【構成の結束不足】プロット上に「${[!hasPayoff ? '反転による期待達成' : '', !hasRelease ? '期待超えと世界観の解放' : ''].filter(Boolean).join('・')}」の場面配置が見当たりません。`,
+      );
+    }
+  }
+
+  // サブプロットの2段目のWhy検査（deepWhy が指定されているか、または大人向け設計テキストに合理的根拠があるか）
+  if (hasSubplot && (subplotParams || (spineText && blueprintText))) {
+    const whyCorpus = `${subplotParams?.deepWhy || ''}\n${spineText || ''}\n${blueprintText || ''}`;
+    if (!/(2段目|二段目|合理|再現|属人|続かない|守るため|却下|信用|なぜなら|でしか)/.test(whyCorpus)) {
+      warnings.push(
+        '【サブプロットの2段目のWhy不足】当事者がなぜそのやり方や主張を合理的に信じるのか（もう一段深いWhy）と、それに対する反転応答が見当たりません。',
       );
     }
   }

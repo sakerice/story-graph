@@ -2,6 +2,14 @@
 
 import { BrowserProjectStore } from './browser-store.mjs';
 import { createBrowserApi } from './browser-runner.mjs';
+import { SHOWCASE_VERSION } from '/shared/presets.mjs';
+
+export function artUrl(src, version = SHOWCASE_VERSION) {
+  if (!src || typeof src !== 'string') return '';
+  if (!src.startsWith('/art/')) return src;
+  const sep = src.includes('?') ? '&' : '?';
+  return `${src}${sep}v=${encodeURIComponent(version)}`;
+}
 
 let modePromise = null;
 let browserApi = null;

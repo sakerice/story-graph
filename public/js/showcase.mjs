@@ -1,5 +1,5 @@
 // トップ（ギャラリー）と作品鑑賞ビュー：ユーザーストーリーと左上→右下の視線順で設計
-import { el, renderMarkdownSimple } from './api.mjs';
+import { el, renderMarkdownSimple, artUrl } from './api.mjs';
 import { iconSvg, stripLeadingEmoji } from './icons.mjs';
 import { XRAY_TAGS, getStoryScaleTier, parseDiagnosisVerdicts } from '/shared/story-patterns.mjs';
 import { openLightbox } from './dialogs.mjs';
@@ -50,7 +50,7 @@ function renderGalleryView(container, state, actions) {
     ]),
     featured
       ? el('button', { type: 'button', class: 'hero-feature', onClick: () => actions.openReader(featured.id) }, [
-          featured.coverImage ? el('img', { src: featured.coverImage, alt: featured.title }) : null,
+          featured.coverImage ? el('img', { src: artUrl(featured.coverImage), alt: featured.title }) : null,
           el('div', { class: 'hero-feature-cap' }, [
             el('small', { text: '完成見本' }),
             el('strong', { text: featured.title }),
@@ -68,7 +68,7 @@ function renderGalleryView(container, state, actions) {
         el('button', { type: 'button', class: 'work-tile', onClick: () => actions.openReader(s.id) }, [
           el('div', { class: 'work-cover', style: 'border-radius:0;border:0;' }, [
             s.coverImage
-              ? el('img', { src: s.coverImage, alt: '', loading: 'lazy' })
+              ? el('img', { src: artUrl(s.coverImage), alt: '', loading: 'lazy' })
               : el('div', {
                   text: s.title,
                   style: 'display:grid;place-items:center;height:100%;font-weight:800;font-size:17px;color:var(--sg-muted);padding:16px;',
@@ -392,9 +392,9 @@ function renderReaderView(container, state, actions) {
         gallery.append(
           el('figure', { class: 'art-card' }, [
             el('img', {
-              src: n.image,
+              src: artUrl(n.image),
               alt: n.label,
-              onClick: () => openLightbox(n.image, `${activeProject.title}｜${n.label}`, n.output || ''),
+              onClick: () => openLightbox(artUrl(n.image), `${activeProject.title}｜${n.label}`, n.output || ''),
             }),
             el('figcaption', {}, [
               el('strong', { text: n.label }),

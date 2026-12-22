@@ -1,5 +1,5 @@
 // 往復連携ハブ：左上（背景説明）→ 4ステップ進捗 → 次の一歩バナー（唯一の赤ボタン）→ 版一覧 → 折りたたみ履歴
-import { el } from './api.mjs';
+import { el, artUrl } from './api.mjs';
 import { iconSvg } from './icons.mjs';
 import { getRoundTripStatus } from '/shared/roundtrip.mjs';
 
@@ -85,7 +85,7 @@ export function renderRoundtripHub(container, state, actions) {
       const thumb = ed.parts.find((p) => p.image)?.image;
       col.append(
         el('div', { class: 'edition-item' }, [
-          thumb ? el('img', { src: thumb, alt: ed.title, style: 'width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--sg-line);' }) : null,
+          thumb ? el('img', { src: artUrl(thumb), alt: ed.title, style: 'width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--sg-line);' }) : null,
           el('strong', { text: `v${ed.number}　${ed.title}` }),
           el('small', { text: ed.summary }),
           el('button', {

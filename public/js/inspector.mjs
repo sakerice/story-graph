@@ -1,6 +1,6 @@
 // 右側インスペクター：ユーザーストーリーに合わせて「しくみを見る（読み取り専用）」と「編集する（操作）」を完全分離
 
-import { el, renderMarkdownSimple } from './api.mjs';
+import { el, renderMarkdownSimple, artUrl } from './api.mjs';
 import { iconSvg, nodeIconName, stripLeadingEmoji } from './icons.mjs';
 import { NODE_TYPES } from '/shared/node-registry.mjs';
 import { parseDiagnosisVerdicts } from '/shared/story-patterns.mjs';
@@ -174,9 +174,9 @@ export function renderInspector(container, state, actions) {
         sheet.append(
           el('img', {
             class: 'output-image-preview',
-            src: node.image,
+            src: artUrl(node.image),
             alt: node.label,
-            onClick: () => openLightbox(node.image, `${project.title}｜${node.label}`, node.output || ''),
+            onClick: () => openLightbox(artUrl(node.image), `${project.title}｜${node.label}`, node.output || ''),
           }),
         );
       }
@@ -357,9 +357,9 @@ export function renderInspector(container, state, actions) {
         dropZone.append(
           el('img', {
             class: 'output-image-preview',
-            src: node.image,
+            src: artUrl(node.image),
             alt: node.label,
-            onClick: () => openLightbox(node.image, `${project.title}｜${node.label}`, node.output || ''),
+            onClick: () => openLightbox(artUrl(node.image), `${project.title}｜${node.label}`, node.output || ''),
           }),
         );
       } else {

@@ -1,12 +1,73 @@
 // 面白さデザインパターン・評価軸・作品規模のカタログ定義
 
+export const POV_MODES = [
+  { id: 'third-limited', label: '三人称一元視点（主人公の知覚限定）', desc: '語り手は主人公1人の知覚・内面に限定。小説本文に脚本ト書きや話者前置を混ぜない' },
+  { id: 'first-person', label: '一人称視点（語り手＝主人公）', desc: '主人公の一人称で統一。他者の内面透視や人称ブレを禁止する' },
+  { id: 'script-drama', label: '脚本・ラジオドラマ形式（SE／ト書き＋台詞）', desc: 'ト書きは映像と音のみに徹し、一人称の内面語りは台詞または明示モノローグへ分離する' },
+  { id: 'picture-book-warm', label: '読み聞かせ三人称（絵本）', desc: 'ひらがな中心で声に出して楽しいリズム。短い一文と擬音で絵をつなぐ' },
+];
+
 export const ART_STYLES = [
-  { id: 'cel-pop-nintendo', label: 'モダン・ポップセル画', desc: '明快な輪郭と高彩度・鮮やかな立体感（王道現代・職人ドラマ）', hueHint: 'amber' },
-  { id: 'ukiyoe-sumi-modern', label: '現代浮世絵・和紙木版画モダン', desc: '和紙の粒子・墨の抑揚ある描線・藍×辛子×朱の伝統色面（落語・和風喜劇）', hueHint: 'indigo' },
-  { id: 'european-bande', label: '欧州バンド・デシネ／リニュ・クレール', desc: '緻密な黒ペン線・透明水彩の青空と真鍮・冒険画（ファンタジー・頭脳戦）', hueHint: 'azure' },
-  { id: 'swiss-noir-minimal', label: 'スイス・ミニマル／硬質グラフィックSF', desc: '幾何学余白・純白銀モノトーン＋1点アクセント色（ダークSF・サスペンス）', hueHint: 'slate' },
-  { id: 'gouache-picturebook', label: '不透明水彩ガッシュ・絵本原画', desc: '筆致の残るマットな塗り・色鉛筆輪郭・手触りある温もり（幼児絵本・童話）', hueHint: 'coral' },
-  { id: 'cinematic-oil-mood', label: 'シネマティック厚塗り・映画光影', desc: '強い明暗対比と空気遠近のフィルムルック（SFサスペンス・重厚ドラマ）', hueHint: 'steel' },
+  {
+    id: 'papercut-diorama',
+    label: '切り絵・ペーパーカット立体絵本',
+    desc: '主線ゼロ・実物の色画用紙と厚紙の段差・スタジオ陰影で撮影する温かな立体絵本（幼児絵本・童話）',
+    hueHint: 'coral',
+    renderMedium: '実物撮影風の多層ペーパーカット／切り絵シャドーボックス・ジオラマ（厚紙・色画用紙）',
+    linePolicy: '主線完全ゼロ（紙の切り口と段差の影のみで形を作る）',
+    proportionStyle: '2.5〜3頭身の素朴な紙人形デフォルメ（丸いほっぺ・簡潔な目）',
+    negativeGuard: '2Dアニメ調・黒主線・セル塗り・ツヤのあるデジタルイラスト・文字を禁止',
+  },
+  {
+    id: 'risograph-ukiyoe',
+    label: '3色リソグラフ／江戸戯画木版画',
+    desc: '粗い和紙に藍・辛子・朱の3色インク版ズレと北斎漫画調の誇張戯画（落語・和風喜劇）',
+    hueHint: 'indigo',
+    renderMedium: '粗い和紙に刷った3色リソグラフ×江戸戯画木版画（網点・わずかな版ズレ）',
+    linePolicy: '抑揚ある太墨の木版輪郭線（均質なデジタル細線なし）',
+    proportionStyle: '北斎漫画・落語絵系のユーモラスな戯画デフォルメ（誇張した眉・手ぶり・表情）',
+    negativeGuard: '現代アニメ顔・大きなキラキラ瞳・フルカラーグラデーション・3D調・文字を禁止',
+  },
+  {
+    id: 'bande-dessinee-arch',
+    label: '欧州バンド・デシネ細密建築コミック',
+    desc: 'メビウス／エルジェ系の極細ペン線・ハッチング・写実寄り欧州頭身と透明水彩（ファンタジー・頭脳戦）',
+    hueHint: 'azure',
+    renderMedium: '欧州バンド・デシネ（リニュ・クレール）インク画＋透明水彩フラットウォッシュ',
+    linePolicy: '均一で緻密な極細黒ペン線＋細かな建築・雲のハッチング',
+    proportionStyle: '写実寄り欧州コミック頭身（6.5〜7頭身・鼻筋と骨格のある顔立ち）',
+    negativeGuard: '日本アニメの大きな目・ちびキャラ・尖ったアニメ髪・3DCG質感・文字を禁止',
+  },
+  {
+    id: 'swiss-noir-minimal',
+    label: 'スイス・ミニマル／硬質グラフィックSF',
+    desc: '幾何学余白と純白・銀灰・黒＋コバルトブルー1色のみの硬質ポスター美術（ダークSF・サスペンス）',
+    hueHint: 'slate',
+    renderMedium: 'スイス国際タイポグラフィ様式に発想を得た硬質フラットグラフィック・ポスター美術',
+    linePolicy: '極細の幾何学エッジとフラット色面分割（手描き揺らぎなし）',
+    proportionStyle: '洗練されたリアル寄りシルエット（抑制された直線的プロポーション）',
+    negativeGuard: 'アニメ調の目と誇張表情・グラデーション多用・多色ノイズ・文字や記号を禁止',
+  },
+  {
+    id: 'cinema-35mm-matte',
+    label: '線なし35mm実写シネマ・マットペイント',
+    desc: '主線ゼロの実写SF映画スチール／マットペイント・強い明暗とフィルム粒子（SFサスペンス・重厚ドラマ）',
+    hueHint: 'steel',
+    renderMedium: '35mmアナモルフィック実写映画スチール・重厚マットペイント（本物の金属傷・大気・フィルム粒子）',
+    linePolicy: '主線・輪郭線完全ゼロ（光と影・被写界深度・反射のみで造形）',
+    proportionStyle: '実写人間の正確な解剖学プロポーションとリアルな皮膚・髪の質感',
+    negativeGuard: 'アニメ・漫画・イラスト線画・セル塗り・トゥーンシェーディング・文字を禁止',
+  },
+  {
+    id: 'analog-watercolor-sketch',
+    label: 'アナログ水彩＆色鉛筆クロッキー画集',
+    desc: '荒目コットン紙に茶/藍色の色鉛筆ラフ線・透明水彩のにじみと白い塗り残し（日常・職人ドラマ）',
+    hueHint: 'amber',
+    renderMedium: '荒目コットン水彩紙の手描き透明水彩＋色鉛筆スケッチ画集挿絵（紙の白・滲み・バックラン）',
+    linePolicy: '茶色・藍色の柔らかな色鉛筆のラフ線（均一な黒インク主線なし）',
+    proportionStyle: '自然で落ち着いた文芸挿絵プロポーション（控えめな目と生活感ある手足）',
+    negativeGuard: '真っ黒なアニメ主線・パキパキの2階調セル影・デジタル光沢・文字を禁止',
+  },
 ];
 
 export const CHAR_ARCHETYPE_PATTERNS = [

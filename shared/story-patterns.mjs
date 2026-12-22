@@ -1,6 +1,7 @@
 // 面白さデザインパターン＆汎用診断フレームワークのバレルエクスポート
 export {
   SYNERGY_MODES,
+  POV_MODES,
   ART_STYLES,
   CHAR_ARCHETYPE_PATTERNS,
   SHAPE_LANGUAGES,
@@ -37,6 +38,7 @@ export {
   auditProseCraft,
   auditProseSemantics,
   auditPortfolioDiversity,
+  parseVoiceLedger,
   parseDiagnosisVerdicts,
   extractCardSummary,
 } from './patterns/audit.mjs';

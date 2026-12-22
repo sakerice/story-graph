@@ -172,8 +172,80 @@ function checkSynergyStages(text = '', mode = '') {
   return { mode: resolved, passed, missing };
 }
 
+const HOLLOW_PHRASE_RE = /(ある出来事|何らかの理由|さまざまな事情|いろいろな経緯|とある理由|諸事情)/;
+const WHY_STOPWORDS = new Set([
+  '会話', '描写', '具体', '小道具', '行動', '理由', '合理', '信念', '当事者', '相手',
+  '自分', '手段', '根拠', '準備', '本文', '実在', '台詞', '証拠', '場面', '事実',
+  '状況', '問題', '解決', '結果', '過去', '記録', '設定', '表現', '変化', '感情',
+  '関係', '選択', 'ため', 'から', 'だけ', 'こと', 'もの', 'ない', 'ある', 'いる',
+]);
+
 /**
- * 本文の語彙意味論（逆接「のに」の対象ズレ・感情の直説明による修辞不足）を汎用検査する
+ * story-spine 内の「視点・人称・口調ロック表」を解析する
+ */
+export function parseVoiceLedger(spineText = '') {
+  const raw = String(spineText || '');
+  const lines = raw.split(/\r?\n/);
+  const speakers = [];
+  let inTable = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|')) {
+      if (inTable && trimmed !== '') inTable = false;
+      continue;
+    }
+    const cells = trimmed.split('|').slice(1, -1).map((c) => c.replace(/\*{1,2}/g, '').trim());
+    if (cells.length < 3) continue;
+    if (cells.every((c) => /^[-:ー\s]+$/.test(c))) continue;
+    if (cells[0] === '人物' || cells[1].includes('一人称')) {
+      inTable = true;
+      continue;
+    }
+    if (!inTable) continue;
+    const [name, fpRaw = '', spRaw = '', , shiftRaw = ''] = cells;
+    if (!name || name === '人物') continue;
+    const firstPersons = [...new Set(
+      fpRaw.split(/[・/／、,\s→]+/).map((t) => t.trim()).filter((t) => /^(僕|俺|私|あたし|わたし|わし|自分|うち|おいら)$/.test(t)),
+    )];
+    const secondPersons = [...new Set(
+      spRaw.split(/[・/／、,\s→]+/).map((t) => t.trim()).filter((t) => t.length >= 2 && !/^(—|-|なし|未設定|固定)$/.test(t)),
+    )];
+    const hasShift = Boolean(shiftRaw && !/^(—|-|なし|固定|変更なし|不変|一貫|変化なし)$/.test(shiftRaw));
+    speakers.push({ name, firstPersons, secondPersons, shiftRule: shiftRaw, hasShift });
+  }
+
+  return { speakers };
+}
+
+function normalizeFpGroup(fp) {
+  if (fp === '俺') return 'ore';
+  if (fp === '僕') return 'boku';
+  if (fp === '私' || fp === 'わたし') return 'watashi';
+  if (fp === 'あたし') return 'atashi';
+  return fp;
+}
+
+function detectFirstPersonsInQuote(quote = '') {
+  const hits = new Set();
+  const re = /(?:^|[^\u4E00-\u9FFF])(俺|僕|私|わたし|あたし)(?=[はがをにでとのもへや、。！？!?…\s」』]|$)/g;
+  for (const m of String(quote).matchAll(re)) {
+    hits.add(m[1]);
+  }
+  return [...hits];
+}
+
+function extractDialoguePairs(body = '') {
+  const pairs = [];
+  for (const line of String(body).split(/\r?\n/)) {
+    const m = /^([ァ-ヶー一-龥A-Za-z0-9]{1,8})(?:（[^）]{0,18}）)?\s*「([^」]+)」/.exec(line.trim());
+    if (m) pairs.push({ speaker: m[1], quote: m[2] });
+  }
+  return pairs;
+}
+
+/**
+ * 本文の語彙意味論（逆接「のに」の対象ズレ・感情の直説明・人称/呼称ブレ）を汎用検査する
  * 物語固有の固有名詞や禁止語は一切ハードコードしない
  */
 export function auditProseSemantics(text = '', opts = {}) {
@@ -208,6 +280,83 @@ export function auditProseSemantics(text = '', opts = {}) {
     warnings.push(
       `【修辞・表現の余地】感情を直接説明した「${tellyMatch[1]}」があります。倒置法・体言止め・省略や具体的な動作描写に置き換えると余韻が強まります。`,
     );
+  }
+
+  // 3) 一人称・二人称ロック整合検査（脚本・小説両対応）
+  const ledger = opts.spineText ? parseVoiceLedger(opts.spineText) : { speakers: [] };
+  const scriptPairs = extractDialoguePairs(bodyOnly);
+  if (scriptPairs.length > 0) {
+    const bySpeaker = new Map();
+    for (const p of scriptPairs) {
+      if (!bySpeaker.has(p.speaker)) bySpeaker.set(p.speaker, []);
+      bySpeaker.get(p.speaker).push(p.quote);
+    }
+    for (const [speaker, quotes] of bySpeaker.entries()) {
+      const rule = ledger.speakers.find((s) => s.name.includes(speaker) || speaker.includes(s.name));
+      if (rule?.hasShift) continue;
+      const seenGroups = new Map();
+      for (const q of quotes) {
+        for (const fp of detectFirstPersonsInQuote(q)) {
+          const g = normalizeFpGroup(fp);
+          if (!seenGroups.has(g)) seenGroups.set(g, fp);
+        }
+      }
+      if (seenGroups.has('ore') && seenGroups.has('boku')) {
+        warnings.push(`【一人称ブレ】${speaker}の台詞内で「俺」と「僕」が意図なく混在しています。`);
+        break;
+      }
+      if (rule && rule.firstPersons.length === 1) {
+        const lockedG = normalizeFpGroup(rule.firstPersons[0]);
+        for (const [g, fp] of seenGroups.entries()) {
+          if (g !== lockedG && ['ore', 'boku', 'watashi', 'atashi'].includes(g) && !(lockedG === 'atashi' && g === 'watashi')) {
+            warnings.push(`【一人称ブレ】${speaker}は「${rule.firstPersons[0]}」固定ですが、台詞に「${fp}」が混入しています。`);
+            break;
+          }
+        }
+      }
+    }
+  } else if (ledger.speakers.length > 0) {
+    // 小説本文：ロック表にある人物が直前で主語として話した台詞の一人称・二人称ブレを検出
+    const paragraphs = bodyOnly.split(/\n+/);
+    for (const para of paragraphs) {
+      for (const qMatch of para.matchAll(/「([^」]+)」/g)) {
+        const quote = qMatch[1];
+        const idx = qMatch.index || 0;
+        const before = para.slice(Math.max(0, idx - 32), idx);
+        const after = para.slice(idx + qMatch[0].length, idx + qMatch[0].length + 24);
+        let speaker = null;
+        let bestDist = Infinity;
+        for (const rule of ledger.speakers) {
+          const bIdx = before.lastIndexOf(rule.name);
+          if (bIdx >= 0) {
+            const dist = before.length - bIdx;
+            if (dist < bestDist) {
+              bestDist = dist;
+              speaker = rule;
+            }
+          }
+          if (!speaker && after.startsWith(rule.name) || new RegExp(`^と${rule.name}(?:は|が)`).test(after)) {
+            speaker = rule;
+          }
+        }
+        if (!speaker || speaker.hasShift) continue;
+        if (speaker.firstPersons.length === 1) {
+          const lockedG = normalizeFpGroup(speaker.firstPersons[0]);
+          for (const fp of detectFirstPersonsInQuote(quote)) {
+            const g = normalizeFpGroup(fp);
+            if (g !== lockedG && ['ore', 'boku', 'watashi', 'atashi'].includes(g) && !(lockedG === 'atashi' && g === 'watashi')) {
+              warnings.push(`【人称・呼称ブレ】${speaker.name}は「${speaker.firstPersons[0]}」固定ですが、台詞に「${fp}」が混入しています（${quote.slice(0, 20)}）。`);
+              break;
+            }
+          }
+        }
+        if (speaker.secondPersons.length > 0 && !speaker.secondPersons.some((t) => t.includes('あなた'))) {
+          if (/あなた(?:の|は|が|を|に|へ|と|こそ)/.test(quote) && speaker.secondPersons.some((t) => /(小娘|お前|あんた|貴様|君|そなた)/.test(t))) {
+            warnings.push(`【人称・呼称ブレ】${speaker.name}の呼称ロック（${speaker.secondPersons.join('／')}）に対し、台詞で「あなた」へ急変しています（${quote.slice(0, 22)}）。`);
+          }
+        }
+      }
+    }
   }
 
   return warnings;
@@ -270,13 +419,39 @@ export function auditSynergyChain({
     }
   }
 
-  // サブプロットの2段目のWhy検査（deepWhy が指定されているか、または大人向け設計テキストに合理的根拠があるか）
+  // サブプロットの2段目のWhy 3点厳格検証（①空洞表現禁止 ②具体根拠＋代替案棄却 ③本文貫通）
   if (hasSubplot && (subplotParams || (spineText && blueprintText))) {
-    const whyCorpus = `${subplotParams?.deepWhy || ''}\n${spineText || ''}\n${blueprintText || ''}`;
-    if (!/(2段目|二段目|合理|再現|属人|続かない|守るため|却下|信用|なぜなら|でしか|防犯|自白|飢える|計算|確信|救える)/.test(whyCorpus)) {
+    const spineWhyMatch = String(spineText || '').match(/2段目のWhy[^\n]*[:：→]\s*([^\n]+)/);
+    const deepWhyText = String(subplotParams?.deepWhy || spineWhyMatch?.[1] || '').trim();
+    const rejectedAltText = String(subplotParams?.rejectedAlternative || '').trim();
+    const evidenceText = String(subplotParams?.whyDraftEvidence || deepWhyText).trim();
+    const bodyOnlyForWhy = String(draftText || '').split(/\n---+\n/)[0].replace(/^#+\s+.*$/gm, '').trim();
+    const whyCorpus = `${deepWhyText}\n${rejectedAltText}\n${spineText || ''}\n${blueprintText || ''}`;
+
+    const hollowHit = (`${deepWhyText}\n${rejectedAltText}`).match(HOLLOW_PHRASE_RE);
+    if (hollowHit) {
+      warnings.push(`【2段目のWhy空洞表現】「${hollowHit[1]}」のような曖昧語で動機を省略しています。具体的な出来事・計算・利害を書いてください。`);
+    }
+
+    const hasConcreteWhy = deepWhyText.length >= 18;
+    const hasRejectedAlt = rejectedAltText.length >= 12 || /(代替|別の手|だけでは|追い返|そのまま|逃げ|頼らず|破綻|却下|解決しない|繰り返す|負ける|耐えられ|通用しない|焼かれ)/.test(whyCorpus);
+    if (!hasConcreteWhy || !hasRejectedAlt) {
       warnings.push(
-        '【サブプロットの2段目のWhy不足】当事者がなぜそのやり方や主張を合理的に信じるのか（もう一段深いWhy）と、それに対する反転応答が見当たりません。',
+        '【サブプロットの2段目のWhy不足】当事者がそう信じる具体的な根拠（18字以上）と、簡単な代替案を棄却した理由の両方を明記してください。',
       );
+    }
+
+    if (bodyOnlyForWhy.length >= 120 && evidenceText.length >= 10) {
+      const tokens = extractMotifTokens(evidenceText).filter((t) => !WHY_STOPWORDS.has(t));
+      if (tokens.length > 0) {
+        const matched = tokens.filter((t) => bodyOnlyForWhy.includes(t));
+        const need = Math.min(2, tokens.length);
+        if (matched.length < need) {
+          warnings.push(
+            `【2段目のWhy本文未貫通】設計した2段目のWhyの根拠語（${tokens.slice(0, 5).join('・')}）が物語本文に十分描かれていません（一致${matched.length}/${need}語）。`,
+          );
+        }
+      }
     }
   }
 
@@ -340,6 +515,16 @@ export function auditStorySpine(spineText = '', opts = {}) {
       warnings.push(
         `【仕掛け結束の不足】展開型「${stageRes.mode}」の結束チェーン5段階のうち ${stageRes.passed.length}/5 しか確認できません（不足: ${stageRes.missing.join('・')}）。`,
       );
+    }
+    if (!/(視点|人称|一人称|口調)/.test(raw)) {
+      warnings.push('【因果骨格の不足】視点（POV）＆人物ごとの一人称・二人称・口調ロック表が見当たりません。');
+    }
+    if (!/(相手役|対立者|相棒|譲れない|変化|関係性)/.test(raw)) {
+      warnings.push('【因果骨格の不足】相手役（対立者・相棒）の行動原理と関係性の変化が明記されていません。');
+    }
+    const hollow = raw.match(HOLLOW_PHRASE_RE);
+    if (hollow) {
+      warnings.push(`【因果骨格の空洞表現】「${hollow[1]}」という抽象語で原因をぼかしています。具体的な事実を書いてください。`);
     }
   }
 
@@ -419,8 +604,58 @@ export function auditProseCraft(text = '', opts = {}) {
     warnings.push(`説明調のメタ表現「${metaMatch[1]}」が本文に漏れています。動作や会話で自然に伝えてください。`);
   }
 
-  if (opts.medium === '短編小説' && /^#{1,4}\s*S[1-9]\b/m.test(bodyOnly)) {
-    warnings.push('小説本文の見出しに構成コード（S1〜S4等）が漏れています。物語として自然な区切りへ直してください。');
+  if (opts.length !== 'picture-book') {
+    const hollowMatch = bodyOnly.match(HOLLOW_PHRASE_RE);
+    if (hollowMatch) {
+      warnings.push(`【具体性不足・空洞表現】「${hollowMatch[1]}」で背景をぼかしています。具体的な出来事・計算・台詞で描いてください。`);
+    }
+  }
+
+  const narrationOnly = bodyOnly.replace(/[「『][^」』]*[」』]/g, '');
+  const prMatch = narrationOnly.match(/当(?:クリニック|社|店|館|院|施設|局)/);
+  if (prMatch) {
+    warnings.push(`【語りの人称ズレ】地の文に広報的な一人称表現「${prMatch[0]}」が混入しています。視点人物の語りに統一してください。`);
+  }
+
+  if (opts.medium === '短編小説') {
+    if (/^#{1,4}\s*S[1-9]\b/m.test(bodyOnly)) {
+      warnings.push('小説本文の見出しに構成コード（S1〜S4等）が漏れています。物語として自然な区切りへ直してください。');
+    }
+    if (/^[ァ-ヶー一-龥]{1,6}(?:（[^）]{1,12}）)?「/m.test(bodyOnly)) {
+      warnings.push('【媒体形式の混在】短編小説の本文に脚本形式の話者前置（「キャラ名「…」」）が混入しています。');
+    }
+    if (/^（[^）]{2,45}(?:音|どすん|がこ|ぴ、|時間経過|SE|爆笑|鳴る|フェード)[^）]*）$/m.test(bodyOnly)) {
+      warnings.push('【媒体形式の混在】短編小説の本文に独立行の脚本ト書きが混入しています。');
+    }
+  }
+
+  if (opts.medium === '脚本・台本') {
+    for (const line of bodyOnly.split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || /^[^\n「]+「/.test(t) || /（M）|（モノローグ）/.test(t)) continue;
+      const stripped = t.replace(/[「『][^」』]*[」』]/g, '');
+      if (/(?:私|俺|僕)(?:だけは|を置いて|の心は|自身)/.test(stripped)) {
+        warnings.push('【脚本の視点混在】ト書き行に一人称の内面語りが混入しています。動作・台詞または明示モノローグ（M）へ分離してください。');
+        break;
+      }
+    }
+  }
+
+  if (opts.length) {
+    const cleanBody = bodyOnly
+      .replace(/^#+\s+.*$/gm, '')
+      .replace(/^\*\*[^*]+\*\*[:：].*$/gm, '')
+      .replace(/\s+/g, '');
+    const charCount = cleanBody.length;
+    if (opts.length === 'light-novel' && charCount < 1800) {
+      warnings.push(`【規模別密度不足】短編小説・ラノベ規模の本文が ${charCount}字 しかありません（下限1,800字）。ダイジェスト化せず場面・掛け合いを描き込んでください。`);
+    } else if (opts.length === 'children-short' && charCount < 900) {
+      warnings.push(`【規模別密度不足】児童読み物規模の本文が ${charCount}字 しかありません（下限900字）。`);
+    } else if (opts.length === 'novella-script' && charCount < 3500) {
+      warnings.push(`【規模別密度不足】中編規模の本文が ${charCount}字 しかありません（下限3,500字）。`);
+    } else if (opts.length === 'picture-book' && (charCount < 280 || charCount > 1200)) {
+      warnings.push(`【規模別密度不足】幼児絵本規模の本文が ${charCount}字 です（適正280〜1,200字）。`);
+    }
   }
 
   return warnings;

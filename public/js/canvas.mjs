@@ -1,7 +1,7 @@
 // ComfyUI型 モダン空間ノードキャンバス
 // 3原則（ユーザーストーリー：しくみを見る/編集する 2モード分離 × グルーピング：入力/出力2大枠 × ランキング：フォーカシング配線＆引き算）
 
-import { el } from './api.mjs';
+import { el, artUrl } from './api.mjs';
 import { iconSvg, nodeIconName } from './icons.mjs';
 import { NODE_TYPES, BOARDS, PORT_TYPES } from '/shared/node-registry.mjs';
 import { parseDiagnosisVerdicts, extractCardSummary } from '/shared/story-patterns.mjs';
@@ -540,7 +540,7 @@ export function renderStudio(container, state, actions) {
     if (isViewMode) {
       // 確認モード：極限まで引き算（1行サマリー／画像／合格ピルのみ）
       if (isImageOut && node.image) {
-        nodeBody.append(el('img', { class: 'sg-node-thumb', src: node.image, alt: node.label }));
+        nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: node.label }));
       } else if (def.medium === 'text' && node.output?.trim()) {
         const diag = parseDiagnosisVerdicts(node.type, node.output);
         if (diag.pills.length) {
@@ -599,7 +599,7 @@ export function renderStudio(container, state, actions) {
       nodeBody.append(stateRow);
 
       if (def.medium === 'image' && node.image) {
-        nodeBody.append(el('img', { class: 'sg-node-thumb', src: node.image, alt: node.label }));
+        nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: node.label }));
       } else if (def.medium === 'text' && node.output?.trim()) {
         nodeBody.append(el('div', { class: 'sg-node-snippet is-one-line', text: extractCardSummary(node.type, node.output) }));
       }

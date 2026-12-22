@@ -60,15 +60,15 @@ export async function demoGenerate(compiled) {
     const charName = seed.name || charEdition?.title || title;
     const worldName = seed.worldName || worldEdition?.title || title;
     const badge = hasFeedback ? '往復改稿済み' : 'デモ即生成';
-    const activeArtId = (isChar ? charArtDir.artMovement : worldArtDir.artMovement) || 'cel-pop-nintendo';
+    const activeArtId = (isChar ? charArtDir.artMovement : worldArtDir.artMovement) || 'analog-watercolor-sketch';
     const artLabel = findLabel(ART_STYLES, activeArtId);
     const paletteMap = {
-      'ukiyoe-sumi-modern': { hue: 222, primary: '#1E3A5F', secondary: '#C99A2E', accent: '#C83E2B', skyTop: '#EAE1CC', skyBot: '#F7F1E1' },
-      'european-bande': { hue: 204, primary: '#0F766E', secondary: '#C89B3C', accent: '#DC2626', skyTop: '#7DD3FC', skyBot: '#E0F2FE' },
+      'risograph-ukiyoe': { hue: 222, primary: '#1E3A5F', secondary: '#C99A2E', accent: '#C83E2B', skyTop: '#EAE1CC', skyBot: '#F7F1E1' },
+      'bande-dessinee-arch': { hue: 204, primary: '#0F766E', secondary: '#C89B3C', accent: '#DC2626', skyTop: '#7DD3FC', skyBot: '#E0F2FE' },
       'swiss-noir-minimal': { hue: 215, primary: '#334155', secondary: '#94A3B8', accent: '#2563EB', skyTop: '#E2E8F0', skyBot: '#F8FAFC' },
-      'gouache-picturebook': { hue: 40, primary: '#EAB308', secondary: '#EF4444', accent: '#0EA5E9', skyTop: '#BAE6FD', skyBot: '#FEF9C3' },
-      'cinematic-oil-mood': { hue: 210, primary: '#0F172A', secondary: '#F97316', accent: '#38BDF8', skyTop: '#1E293B', skyBot: '#475569' },
-      'cel-pop-nintendo': {},
+      'papercut-diorama': { hue: 40, primary: '#EAB308', secondary: '#EF4444', accent: '#0EA5E9', skyTop: '#BAE6FD', skyBot: '#FEF9C3' },
+      'cinema-35mm-matte': { hue: 210, primary: '#0F172A', secondary: '#F97316', accent: '#38BDF8', skyTop: '#1E293B', skyBot: '#475569' },
+      'analog-watercolor-sketch': { hue: 32, primary: '#1E3A5F', secondary: '#B45309', accent: '#D97706', skyTop: '#CBD5E1', skyBot: '#FEF3C7' },
     };
     const svg = buildConceptSvg(slot, {
       ...(paletteMap[activeArtId] || {}),
@@ -164,8 +164,18 @@ export async function demoGenerate(compiled) {
           `- ⑤ 期待の達成（意味反転） → ${synergy.expectationPayoff || twist.hiddenTruth || '嫌っていた・避けていた痕跡が本当の救いだったと判明'}`,
           `- ⑥ 期待超えと世界観の解放 → ${synergy.beyondAndRelease || beyond.reframedMeaning || stressArc.release || '同じ共通モチーフが世界観の息苦しさまで解き放つ'}`,
           `- ⑦ サブプロット・裏事情の結束先 → ${synergy.subplotBinding || subplot.mergeBeat || '裏の事情もすべて同じ共通モチーフへ合流させる'}`,
-          subplot.deepWhy ? `- ⑧ サブプロットの2段目のWhy → ${subplot.deepWhy}（反転の応答：${subplot.whyPayoffLink || '相手の裏の行動が正面から応える'}）` : '',
+          subplot.deepWhy ? `- ⑧ サブプロットの2段目のWhy → ${subplot.deepWhy}（棄却した代替案：${subplot.rejectedAlternative || '安易な直接解決では再発・破綻する'} ／ 反転の応答：${subplot.whyPayoffLink || '相手の裏の行動が正面から応える'}）` : '',
           subplot.groundedFacts ? `- ⑨ 確定事実境界（未設定主張の禁止） → ${subplot.groundedFacts}` : '',
+          '',
+          '### ⑥ 視点（POV）＆人称・口調ロック表',
+          `- 視点モード: ${nodeParams.povMode || 'third-limited'}`,
+          '| 人物 | 一人称 | 二人称・呼称 | 口調・語尾 | 切替条件 |',
+          '| --- | --- | --- | --- | --- |',
+          `| ${seed.protagonistSummary?.split('（')[0] || '主人公'} | 私 | あなた | 標準 | 固定 |`,
+          nodeParams.voiceLedger ? `- 補足ロック: ${nodeParams.voiceLedger}` : '',
+          '',
+          '### ⑦ 相手役（対立者・相棒）の行動原理と関係変化',
+          `- 相手役の信念と変化: ${charPersona.counterpartCore || conflict.dilemmaB || '相手側にも守るべき正当な価値観がある'} → ${charPersona.arcShift || '物語の選択を通じて認識が変化する'}`,
           nodeParams.extraNote ? `\n> 根本再構築メモ反映: ${nodeParams.extraNote}` : '',
         ].filter(Boolean).join('\n');
     return { value: out, origin: 'デモ即生成' };
@@ -298,6 +308,7 @@ export async function demoGenerate(compiled) {
       '',
       `主人公の前には、ずっと避けてきた「${motif}」がある。`,
       subplot.whyCantJustAsk ? `直接確かめることはできなかった。${subplot.whyCantJustAsk}。しかも${subplot.urgencyBackstory || '今を逃すわけにはいかない事情'}が迫っていた。` : '',
+      subplot.deepWhy ? `さらにその奥には理由がある。${subplot.deepWhy}。${subplot.rejectedAlternative ? `${subplot.rejectedAlternative}。` : ''}${subplot.whyDraftEvidence ? `（手掛かり・描写：${subplot.whyDraftEvidence}）` : ''}` : '',
       `やがて${synergy.selfLimitConflict || conflict.pressure || '制限時間'}が迫り、${conflict.dilemmaA || '守ってきた価値'}と${conflict.dilemmaB || '目の前の選択'}の間で自力のやり方が限界を迎える。`,
       `主人公は一瞬だけ呼吸を整え、拒絶してきた${motif}へ自分の手で向き合った。`,
       '',
@@ -347,10 +358,10 @@ export async function demoGenerate(compiled) {
       hasSubplot,
     });
     const clarityWarnings = upstreamStory ? auditWorldClarity(upstreamStory) : [];
-    const craftWarnings = upstreamStory ? auditProseCraft(upstreamStory, { medium: seed.medium }) : [];
-    const semanticWarnings = upstreamStory ? auditProseSemantics(upstreamStory) : [];
-    const motifWarnings = synergyAudit.warnings.filter((w) => w.includes('モチーフ未貫通'));
-    const spineSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('欠損') || w.includes('2段目のWhy'));
+    const craftWarnings = upstreamStory ? auditProseCraft(upstreamStory, { medium: seed.medium, length: seed.length }) : [];
+    const semanticWarnings = upstreamStory ? auditProseSemantics(upstreamStory, { spineText: upstreamSpine, medium: seed.medium }) : [];
+    const motifWarnings = synergyAudit.warnings.filter((w) => w.includes('モチーフ未貫通') || w.includes('2段目のWhy本文未貫通'));
+    const spineSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('欠損') || w.includes('2段目のWhy不足') || w.includes('2段目のWhy空洞表現'));
     const bpSynergyWarnings = synergyAudit.warnings.filter((w) => w.includes('分断') || w.includes('構成の結束不足'));
     const proseWarnings = [...clarityWarnings, ...craftWarnings, ...semanticWarnings, ...motifWarnings];
 
@@ -405,6 +416,9 @@ export async function demoGenerate(compiled) {
       charPersona.archetypePattern ? `- 魅力パターン: ${findLabel(CHAR_ARCHETYPE_PATTERNS, charPersona.archetypePattern)}` : '',
       charPersona.surfaceVsInner ? `- 二面性ギャップ: ${charPersona.surfaceVsInner}` : '',
       charPersona.habitOrTic ? `- 身体の癖・所作: ${charPersona.habitOrTic}` : '',
+      charPersona.voiceSignature ? `- 一人称・口調ロック: ${charPersona.voiceSignature}` : '',
+      charPersona.counterpartCore ? `- 相手役の行動原理・信念: ${charPersona.counterpartCore}` : '',
+      charPersona.arcShift ? `- 関係性・認識の変化: ${charPersona.arcShift}` : '',
       `- 望みと恐れ: ${seed.desireAndFear || '大切なものを守りたいが、失敗を恐れている'}`,
       `- 代表セリフ: ${seed.speechSample || '「まず確かめよう」'}`,
       '',

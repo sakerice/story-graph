@@ -139,7 +139,7 @@ export function buildCharacterBaseBoard(charParams, presetIds = {}, overrides = 
   const pick = (cat, id) =>
     PATTERN_PRESETS[cat].find((p) => p.id === id) || PATTERN_PRESETS[cat][0];
   const pPersona = pick('charPersona', presetIds.charPersona || 'armor-crack-square');
-  const pArt = pick('charArtDir', presetIds.charArtDir || 'art-celpop');
+  const pArt = pick('charArtDir', presetIds.charArtDir || 'art-watercolor');
 
   const nodes = [
     createNodeInstance('char-seed', 'c-seed', 40, 80, { params: charParams }),
@@ -175,7 +175,7 @@ export function buildWorldBaseBoard(worldParams, presetIds = {}, overrides = {})
   const pick = (cat, id) =>
     PATTERN_PRESETS[cat].find((p) => p.id === id) || PATTERN_PRESETS[cat][0];
   const pDesign = pick('worldDesign', presetIds.worldDesign || 'wd-lived-in');
-  const pArt = pick('worldArtDir', presetIds.worldArtDir || 'w-art-celpop');
+  const pArt = pick('worldArtDir', presetIds.worldArtDir || 'w-art-watercolor');
 
   const nodes = [
     createNodeInstance('world-seed', 'w-seed', 40, 80, { params: worldParams }),

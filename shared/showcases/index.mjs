@@ -6,7 +6,7 @@ import { buildOrbitalCheckShowcase } from './orbital-check.mjs';
 import { buildDawnBakeryShowcase } from './dawn-bakery.mjs';
 import { buildRedBootsShowcase } from './red-boots.mjs';
 
-export const SHOWCASE_VERSION = '2026-12-23-art-world-patterns-v5';
+export const SHOWCASE_VERSION = '2026-12-23-pov-depth-art-v6';
 
 export function createShowcaseProjects() {
   const now = '2026-12-23T00:00:00.000Z';

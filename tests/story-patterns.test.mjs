@@ -19,12 +19,14 @@ import {
   auditPortfolioDiversity,
   parseDiagnosisVerdicts,
   SYNERGY_MODES,
+  POV_MODES,
   RHETORIC_DEVICES,
   ART_STYLES,
   CHAR_ARCHETYPE_PATTERNS,
   SHAPE_LANGUAGES,
   WORLD_DESIGN_PATTERNS,
   LIGHTING_SCRIPTS,
+  parseVoiceLedger,
 } from '../shared/story-patterns.mjs';
 import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
 
@@ -111,6 +113,12 @@ test('STORY_SCALE_TIERS と auditStorySpine が作品規模に応じて検査す
     '悪役や過剰なサブキャラは出さない。',
     '### 仕掛け結束マップ',
     '共通モチーフの核へ世界観の抑圧・傷と反動・自力の限界・反転による期待達成・期待超えの解放・2段目のWhy（合理的な信念）を連動させる。',
+    '### 視点（POV）＆人称・口調ロック表',
+    '| 人物 | 一人称 | 二人称・呼称 | 口調・語尾 | 切替条件 |',
+    '| --- | --- | --- | --- | --- |',
+    '| 主人公 | 僕 | 相手 | 丁寧語 | 固定 |',
+    '### 相手役の行動原理と関係変化',
+    '相手役にも守りたい信念があり、物語を通じて関係性が変化する。',
   ].join('\n');
   assert.equal(auditStorySpine(fullSpine, { length: 'light-novel' }).ok, true);
 
@@ -221,7 +229,10 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
     synergyMode: 'comedy-escalation',
     spineText: '## 因果\n- 共通モチーフ: 急須の蓋\n- ズレ・企み: 詐欺口上\n- ペース握り・とぼけ: 落語調で誘導\n- 連鎖エスカレーション: ボロが膨らむ\n- 逆転オチ・爆笑: お見通しの罠で爆笑',
     blueprintText: '### S1 ズレ\n### S2 加速\n### S3 逆転オチ\n裏の録音が合流してお見通しの爆笑',
-    subplotParams: { deepWhy: 'すぐ追い返すと逃げられるため自白と拠点を録音する防犯会長の合理的な作戦' },
+    subplotParams: {
+      deepWhy: 'すぐ追い返すと逃げられるため自白と拠点を録音する防犯会長の合理的な作戦',
+      rejectedAlternative: '玄関で怒鳴って追い返せば逃げられて別の家を狙うため棄却した',
+    },
     length: 'light-novel',
     hasSubplot: true,
   });
@@ -259,10 +270,10 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
         ],
       },
       character: {
-        nodes: [{ type: 'char-pattern-artdir', params: { artMovement: 'cel-pop-nintendo' } }],
+        nodes: [{ type: 'char-pattern-artdir', params: { artMovement: 'analog-watercolor-sketch' } }],
       },
       world: {
-        nodes: [{ type: 'world-pattern-artdir', params: { artMovement: 'cel-pop-nintendo' } }],
+        nodes: [{ type: 'world-pattern-artdir', params: { artMovement: 'analog-watercolor-sketch' } }],
       },
     },
   }));
@@ -270,6 +281,45 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
   assert.equal(badArtDiv.ok, false);
   assert.ok(badArtDiv.warnings.some((w) => w.includes('画風バリエーション不足')));
   assert.ok(badArtDiv.warnings.some((w) => w.includes('画風の偏重')));
+});
+
+test('POV_MODES・4軸ART_STYLES・parseVoiceLedger・厳格監査（媒体混在/空洞句/人称ブレ/2段目Why3点）が機能する', () => {
+  assert.equal(POV_MODES.length, 4);
+  assert.equal(ART_STYLES.length, 6);
+  for (const st of ART_STYLES) {
+    assert.ok(st.renderMedium && st.linePolicy && st.proportionStyle && st.negativeGuard, `${st.id} の4軸指定が不足`);
+  }
+
+  const ledgerText = '| 人物 | 一人称 | 二人称・呼称 | 口調・語尾 | 切替条件 |\n| --- | --- | --- | --- | --- |\n| ソラ | 僕 | お父さん | 丁寧 | 固定 |\n| ヴァルグ | 俺 | 小娘 | 古竜口調 | 固定 |';
+  const parsed = parseVoiceLedger(ledgerText);
+  assert.equal(parsed.speakers.length, 2);
+  assert.deepEqual(parsed.speakers[0].firstPersons, ['僕']);
+
+  // auditProseCraft：小説内の脚本ト書き・広報語・空洞表現・規模別文字数不足を検出
+  assert.ok(auditProseCraft('リノ「おい」\n（どすん！と音がする）', { medium: '短編小説' }).some((w) => w.includes('媒体形式の混在')));
+  assert.ok(auditProseCraft('当クリニックの記録は少ない。', { medium: '短編小説' }).some((w) => w.includes('語りの人称ズレ')));
+  assert.ok(auditProseCraft('ミオ、私だけは死なせないと走った。', { medium: '脚本・台本' }).some((w) => w.includes('脚本の視点混在')));
+  assert.ok(auditProseCraft('ある出来事のせいで別れた。', { length: 'light-novel' }).some((w) => w.includes('空洞表現')));
+  assert.ok(auditProseCraft('短い本文。'.repeat(20), { length: 'light-novel' }).some((w) => w.includes('規模別密度不足')));
+
+  // auditProseSemantics：脚本と小説の一人称・二人称ブレを検出
+  assert.ok(auditProseSemantics('ソラ「俺は行かない」\nソラ「僕の計算だ」', { spineText: ledgerText }).some((w) => w.includes('一人称ブレ')));
+  assert.ok(auditProseSemantics('ヴァルグは笑った。「勝ったのは、あなたの知恵ではない」', { spineText: ledgerText }).some((w) => w.includes('人称・呼称ブレ')));
+  assert.equal(auditProseSemantics('ソラは答えた。「僕の計算だ」', { spineText: ledgerText }).length, 0);
+
+  // auditSynergyChain：2段目のWhy3点厳格検証（空洞句・代替案棄却なし・本文未貫通）
+  const badWhy = auditSynergyChain({
+    spineText: '## 因果\n- 共通モチーフ: 星印\n- 善意の秩序\n- 違和感\n- 遂行して判明\n- 皮肉な反転でビター余韻',
+    blueprintText: '### S1 違和感\n### S2 反転と合流\nビターな余韻',
+    draftText: '星印を見て静かに笑った。'.repeat(20),
+    subplotParams: { deepWhy: 'ある出来事があったため', rejectedAlternative: '', whyDraftEvidence: '量販店のレシートと価格競争' },
+    length: 'light-novel',
+    hasSubplot: true,
+    synergyMode: 'ironic-twist',
+  });
+  assert.ok(badWhy.warnings.some((w) => w.includes('2段目のWhy空洞表現')));
+  assert.ok(badWhy.warnings.some((w) => w.includes('2段目のWhy不足')));
+  assert.ok(badWhy.warnings.some((w) => w.includes('2段目のWhy本文未貫通')));
 });
 
 test('造形・世界観・画風デザインパターン5種カタログとプリセットコンパイルが機能する', () => {
@@ -304,10 +354,20 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
     ],
   );
 
-  // ポートフォリオ多様性監査も完全合格（6作品で6つの異なる画風ムーブメント）
+  // ポートフォリオ多様性監査も完全合格（6作品で新6つの異なる画風メディア）
   const div = auditPortfolioDiversity(works);
   assert.equal(div.ok, true, `多様性警告: ${div.warnings.join(' / ')}`);
-  assert.equal(Object.keys(div.artStyleCounts).length, 6, `画風ムーブメントが6種類揃っていません: ${JSON.stringify(div.artStyleCounts)}`);
+  assert.deepEqual(
+    Object.keys(div.artStyleCounts).sort(),
+    [
+      'analog-watercolor-sketch',
+      'bande-dessinee-arch',
+      'cinema-35mm-matte',
+      'papercut-diorama',
+      'risograph-ukiyoe',
+      'swiss-noir-minimal',
+    ],
+  );
 
   const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉', 'ここを離れる私'];
   for (const work of works) {
@@ -348,8 +408,8 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
     });
     assert.equal(synRes.ok, true, `${work.title} の仕掛け結束監査が警告あり: ${synRes.warnings.join(' / ')}`);
     assert.equal(auditWorldClarity(draft).length, 0, `${work.title} の冒頭クリア検査警告`);
-    assert.equal(auditProseCraft(draft, { medium: seed.medium }).length, 0, `${work.title} の表現メタ漏洩警告`);
-    assert.equal(auditProseSemantics(draft).length, 0, `${work.title} の語彙意味論警告: ${auditProseSemantics(draft).join(' / ')}`);
+    assert.equal(auditProseCraft(draft, { medium: seed.medium, length: seed.length }).length, 0, `${work.title} の表現/媒体/密度警告: ${auditProseCraft(draft, { medium: seed.medium, length: seed.length }).join(' / ')}`);
+    assert.equal(auditProseSemantics(draft, { spineText: spineOut, medium: seed.medium }).length, 0, `${work.title} の語彙意味論/人称警告: ${auditProseSemantics(draft, { spineText: spineOut, medium: seed.medium }).join(' / ')}`);
 
     // 3段階診断ピルがすべて合格判定
     const bpVerdict = parseDiagnosisVerdicts('blueprint-critic', bpCriticOut);

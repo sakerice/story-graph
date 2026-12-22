@@ -161,9 +161,11 @@ export function compilePatternDirective(category, params = {}) {
       params.parallelThread ? `- 水面下で動くもう一本の線: ${params.parallelThread}` : '',
       params.mergeBeat ? `- 主プロットとの合流場面: ${params.mergeBeat}` : '',
       params.deepWhy ? `- 2段目のWhy（当事者がそう信じる合理的な根拠）: ${params.deepWhy}` : '',
+      params.rejectedAlternative ? `- 棄却した簡単な代替案（なぜ他の楽な手を取らないか）: ${params.rejectedAlternative}` : '',
+      params.whyDraftEvidence ? `- 本文で2段目のWhyを示す具体描写・台詞: ${params.whyDraftEvidence}` : '',
       params.whyPayoffLink ? `- 2段目のWhyへの反転応答: ${params.whyPayoffLink}` : '',
       params.groundedFacts ? `- 逸脱禁止の確定事実（未設定主張の防止）: ${params.groundedFacts}` : '',
-      '- 厳守: 表の事情だけでなく2段目のWhyまで掘り下げ、確定事実にない設定（勝手な異動・離脱・背景等）を勢いで本文に書かないこと。',
+      '- 厳守: 「ある出来事」「何らかの理由」等の空洞抽象句を禁止。表の事情だけでなく2段目のWhy・代替案棄却まで本文に実在させ、確定事実にない設定を勢いで書かないこと。',
     ].filter(Boolean).join('\n');
   }
 
@@ -178,18 +180,25 @@ export function compilePatternDirective(category, params = {}) {
       params.habitOrTic ? `- 記憶に残る身体の癖・所作: ${params.habitOrTic}` : '',
       params.surfaceVsInner ? `- 外見と内面のギャップ（二面性）: ${params.surfaceVsInner}` : '',
       params.buddyContrast ? `- 相棒・世界とのコントラスト: ${params.buddyContrast}` : '',
+      params.voiceSignature ? `- 一人称・二人称・口調ロック: ${params.voiceSignature}` : '',
+      params.counterpartCore ? `- 相手役（対立者・相棒）の行動原理・信念: ${params.counterpartCore}` : '',
+      params.arcShift ? `- 物語前後での関係性・認識変化: ${params.arcShift}` : '',
     ].filter(Boolean).join('\n');
   }
 
   if (category === 'charArtDir') {
-    const style = labelOf(ART_STYLES, params.artMovement);
+    const styleObj = ART_STYLES.find((x) => x.id === params.artMovement) || ART_STYLES[0];
+    const style = styleObj.label;
     return [
-      `【キャラ画風・配色ディレクション｜${style}】`,
-      `- 画風ムーブメント: ${style}（${descOf(ART_STYLES, params.artMovement)}）`,
+      `【キャラ画風・4軸ディレクション｜${style}】`,
+      `- 表現メディア: ${styleObj.renderMedium || styleObj.desc}`,
+      `- 主線ポリシー: ${styleObj.linePolicy || ''}`,
+      `- 頭身・顔造形: ${styleObj.proportionStyle || ''}`,
       params.colorRatio ? `- 60-30-10配色設計: ${params.colorRatio}` : '',
       params.textureAndLine ? `- 描線・質感ルール: ${params.textureAndLine}` : '',
       params.compositionNote ? `- 構図・カメラ意図: ${params.compositionNote}` : '',
-      '- 厳守: ありきたりな均一アニメ調に寄せず、指定された画風ムーブメント特有の筆致・紙目・線幅・色面を前面に出すこと。文字や透かしは入れない。',
+      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・文字・透かしを禁止'}`,
+      '- 厳守: 同一作品内の全5枚（場面・地域・多面図・表情・衣装）でこの4軸画風とキャラ外見アンカーを完全統一すること。',
     ].filter(Boolean).join('\n');
   }
 
@@ -205,15 +214,19 @@ export function compilePatternDirective(category, params = {}) {
   }
 
   if (category === 'worldArtDir') {
-    const style = labelOf(ART_STYLES, params.artMovement);
+    const styleObj = ART_STYLES.find((x) => x.id === params.artMovement) || ART_STYLES[0];
+    const style = styleObj.label;
     const light = labelOf(LIGHTING_SCRIPTS, params.lightingScript);
     return [
       `【世界画風・光カラースクリプト｜${style} × ${light}】`,
-      `- 画風ムーブメント: ${style}（${descOf(ART_STYLES, params.artMovement)}）`,
+      `- 表現メディア: ${styleObj.renderMedium || styleObj.desc}`,
+      `- 主線ポリシー: ${styleObj.linePolicy || ''}`,
+      `- 頭身・顔造形: ${styleObj.proportionStyle || ''}`,
       `- 光のカラースクリプト: ${light}（${descOf(LIGHTING_SCRIPTS, params.lightingScript)}）`,
       params.archRule ? `- 建築・空間フォルム規則: ${params.archRule}` : '',
       params.envPalette ? `- 環境60-30-10配色: ${params.envPalette}` : '',
-      '- 厳守: 画風ムーブメントと光設計を世界観アート全体で一貫させ、文字・看板文字・透かしは一切入れない。',
+      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・文字・看板文字・透かしを禁止'}`,
+      '- 厳守: 同一作品内の全5枚で4軸画風と光設計を完全統一し、文字・看板文字・透かしは一切入れない。',
     ].filter(Boolean).join('\n');
   }
 

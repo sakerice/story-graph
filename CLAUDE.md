@@ -40,7 +40,7 @@ StoryGraph は、ComfyUI のようにノードとパラメータをつないで 
 
 ### ディレクトリ構成
 - `shared/` — ブラウザ・Node 共通コア（パターン定義・ノード定義・グラフエンジン・往復連携・`demo-engine.mjs`・完成見本6作品）
-  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`SYNERGY_MODES` 5種・`ART_STYLES` 6種・`CHAR_ARCHETYPE_PATTERNS`・`SHAPE_LANGUAGES`・`WORLD_DESIGN_PATTERNS`・`LIGHTING_SCRIPTS`・`RHETORIC_DEVICES`）、`presets.mjs`（シナリオ9＋キャラ/世界観4カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain`・`auditProseSemantics`・`auditPortfolioDiversity` 含む）
+  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`SYNERGY_MODES` 5種・`POV_MODES` 4種・4軸 `ART_STYLES` 6種・`CHAR_ARCHETYPE_PATTERNS`・`SHAPE_LANGUAGES`・`WORLD_DESIGN_PATTERNS`・`LIGHTING_SCRIPTS`・`RHETORIC_DEVICES`）、`presets.mjs`（シナリオ9＋キャラ/世界観4カテゴリ）、`compiler.mjs`、`audit.mjs`（`parseVoiceLedger`・`auditSynergyChain`・`auditProseCraft`・`auditProseSemantics`・`auditPortfolioDiversity` 含む）
   - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（シナリオ・キャラ・世界観それぞれの造形/画風パターンノード含む）
   - `shared/showcases/` — `builders.mjs`、`rakugo-scam.mjs`、`dragon-tax.mjs`、`memory-clinic.mjs`、`orbital-check.mjs`、`dawn-bakery.mjs`、`red-boots.mjs`、`index.mjs`（`SHOWCASE_VERSION` による自動同期＆退役見本プルーニング）
 - `public/` — フロントエンド UI、CSS、設定画・コンセプトアート（`public/art/{rakugo,dragon,clinic,bakery,elevator,boots}/*.jpg`）
@@ -48,6 +48,7 @@ StoryGraph は、ComfyUI のようにノードとパラメータをつないで 
 - `server/` — ローカル開発用 HTTP サーバー・JSON ストア・ローカル CLI プロバイダ
 - `scripts/build-static.mjs` — Cloudflare Pages 向け `dist/` 静的ビルド
 - `tests/` — `node --test` ユニットテスト
+- `docs/` — リポジトリ正本ドキュメント（`DEV_LOG.md`：最上部レビュー依頼＋降順ログ、`ARCHITECTURE.md`：最新システム設計書）
 
 ### 主なコマンド
 - `npm start` — ローカルサーバー起動（`http://127.0.0.1:4320`）
@@ -58,3 +59,8 @@ StoryGraph は、ComfyUI のようにノードとパラメータをつないで 
 - 物語固有の固有名詞や禁止語をコア検査・プリセットにハードコードしない。
 - 根幹の仕組み（ノード構造・診断軸など）を大きく変更したときは、既存見本へパッチを当てずゼロから再構築する。
 - 有償 API キーをリポジトリやビルド成果物に含めない。ローカルサーバーでは `STORYGRAPH_ENABLE_PAID_API=1` がない限り有償 API を安全ロックする。
+
+### ドキュメント運用ルール
+- マイルストーン完了時やユーザーの確認・判断が必要なときは、`docs/DEV_LOG.md` **最上部の「🔴 レビュー依頼・意思決定待ち」**を更新し、開発進捗は下の「📝 開発ログ」へ降順（新しいものが上）で積む。解決済みの判断は「✅ 確定済みの意思決定」へ移す。
+- アーキテクチャ・ノード・ポート・監査仕様・アート方針を変更したら、`docs/ARCHITECTURE.md`（Mermaid 構成図含む）も同期更新する。
+- Antigravity 上の会話では、必要に応じて会話内 Artifact（`dev_log.md` / `architecture.md`）にも同内容をミラーし、チャット画面から即レビューできるようにする。

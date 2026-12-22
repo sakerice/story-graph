@@ -1,0 +1,101 @@
+# StoryGraph 開発ログ＆意思決定ボード
+
+> [!NOTE]
+> このファイルは **リポジトリ正本**（Git 管理・Claude / Antigravity 共通）です。
+> - 一番上に **未決のレビュー依頼・意思決定待ち** を固定します。
+> - 解決した判断は **確定済みの意思決定** へ移し、開発進捗は **新しいものが上** の降順で積みます。
+> - システム構造・ノード・監査仕様の正本は [ARCHITECTURE.md](file:///Users/nariiwa/Projects/story-graph/docs/ARCHITECTURE.md) です。
+
+---
+
+## 🔴 レビュー依頼・意思決定待ち
+
+| # | 項目 | 現状 | 判断してほしいこと | 推奨 |
+| --- | --- | --- | --- | --- |
+| 1 | **v6 のローカル確認と `main` マージ／本番デプロイ** | `feat/diverse-synergy-modes`（`db17606`）に保存済み。ローカル `http://127.0.0.1:4320/` で全6見本が v6 へ自動同期・全30枚 HTTP 200・29/29テスト PASS。本番 `story-graph.pages.dev` はまだ v3（`1863256`）。 | 本文の厚み・人称安定・6異種メディアのアートワーク違いを確認の上、`main` へマージ＆Cloudflare Pages 本番デプロイしてよいか。 | ローカル確認OK後にマージ＆デプロイ |
+| 2 | **カスタムドメイン `story-graph.srapps.us` の紐付け** | Cloudflare Pages 上の `story-graph.pages.dev` は公開済み。`story-graph.srapps.us` は DNS 未解決／未紐付け。 | Pages カスタムドメイン登録と DNS 設定を今進めるか、v6 デプロイと同時に行うか。 | v6 デプロイ承認後に同時実施 |
+| 3 | **次フェーズの優先度** | 仕組み（v6）・全6見本・全30枚アート刷新が一区切り完了。 | 次に優先したい軸：① 本番公開後のUI/体験ブラッシュアップ ② 新規ユーザー向け「空から作る」導線強化 ③ Google Docs ミラー連携の追加 ④ 別のジャンル見本の追加 | ①＋②を優先 |
+
+---
+
+## ✅ 確定済みの意思決定
+
+| 決定日 | 内容 | 背景・理由 |
+| --- | --- | --- |
+| 2026-12-23 | **6異種メディア・1作品内5枚完全統一のアート方針** | 画材名だけでは黒主線・アニメ顔に収束し、同一作品内で旧画風と新画風が混在していたため。「表現メディア × 主線ポリシー × 頭身造形 × 収束禁止指定（`negativeGuard`）」の4軸で6画風を定義し、全5枚（場面・地域・多面図・表情・小道具）を統一する。 |
+| 2026-12-23 | **POV・人称ロック＆2段目のWhy3点厳格監査をエンジン標準化** | 単語1語マッチでは「ある出来事」等の空洞表現・代替案未棄却・人称ブレ（`俺⇔僕` 等）・媒体混在（小説内の脚本ト書き等）を素通りするため、`audit.mjs` に構造監査を実装。 |
+| 2026-12-23 | **展開構造5モード（`SYNERGY_MODES`）＋ポートフォリオ多様性監査** | 全作が「抑圧→解放・先人の遺した補正式」型に収束するのを防ぐため、`oppression-release` / `comedy-escalation` / `heist-outwit` / `ironic-twist` / `simple-joy` の5型と多様性自己診断を導入。 |
+| 2026-12-22 | **根幹変更時のゼロ再構築原則（パッチ当て禁止）** | 仕組みを変えたあとに既存見本へ部分パッチだけ当てると不均衡が芋づる式に出るため、根幹変更時は見本作品を0から再構築・再執筆する。 |
+| 2026-12-22 | **汎用コア非依存原則** | `shared/patterns/` のコア検査・プリセットに特定物語の固有名詞や禁止語を一切ハードコードしない。 |
+| 2026-12-22 | **一般公開は静的ブラウザ完結（IndexedDB）＋任意BYOK** | サーバーDB保存はコスト高のため、公開版はブラウザ IndexedDB 保存＋デモ即生成＋ユーザー自身のAPIキー（BYOK）方式とする。 |
+| 2026-12-22 | **有償 API 安全ロック** | リポジトリ・`dist/` に有償APIキーを含めない。ローカルサーバーは `STORYGRAPH_ENABLE_PAID_API=1` がない限り有償APIを無効化。 |
+| 2026-12-22 | **`main` 本番自動デプロイ保護** | `main` へのマージ・push・本番デプロイは必ずユーザーの明示確認後に行い、作業は機能ブランチで進める。 |
+| 2026-12-22 | **旧サンプル退避** | 初期サンプル `creative-graph` は `story-graph-archive` へ退避し、本実装は `/Users/nariiwa/Projects/story-graph` として独立運用する。 |
+| 2026-12-23 | **ドキュメント運用はハイブリッド正本方式** | リポジトリ内 `docs/DEV_LOG.md`・`docs/ARCHITECTURE.md` を Git 管理の正本とし、Antigravity 会話内では Artifact に同期ミラーして確認性を高める。 |
+
+---
+
+## 📝 開発ログ（新しいものが上）
+
+### 2026-12-23 05:30｜v6 エンジン4大強化＆全6作品ゼロ再構築・全30枚6メディア統一刷新（`db17606`）
+- **ブランチ**: `feat/diverse-synergy-modes`（未マージ・未デプロイ）
+- **背景**: ユーザーから「キャラの浅さ」「人称のぶれ」「2段目のWhy検証の浅さ」「アートワークのバリエーション不足」を指摘され、実コード・全画像を精査して根幹の穴を特定。
+- **エンジン変更**:
+  - `POV_MODES`（4種）と4軸 `ART_STYLES`（6異種メディア）を `shared/patterns/catalog.mjs` に追加。
+  - `story-spine` に `povMode` / `voiceLedger`、`pattern-subplot` に `rejectedAlternative` / `whyDraftEvidence`、`char-pattern-persona` に `voiceSignature` / `counterpartCore` / `arcShift`、`char/world-pattern-artdir` に `negativeGuard` を追加。
+  - `shared/patterns/audit.mjs` を大幅強化：`parseVoiceLedger` 新設、`auditStorySpine`（視点ロック・相手役・空洞句）、`auditSynergyChain`（2段目のWhy3点厳格検証：空洞句禁止・代替案棄却・本文貫通）、`auditProseCraft`（媒体形式混在・広報語・脚本視点混在・規模別本文密度）、`auditProseSemantics`（一人称/二人称ブレ検出）。
+  - `public/js/api.mjs` に `artUrl(src, SHOWCASE_VERSION)` を追加し、全 `/art/` 画像へ `?v=` キャッシュバスティングを適用。
+- **見本刷新（`SHOWCASE_VERSION = '2026-12-23-pov-depth-art-v6'`）**:
+  - 全6作品を新システム仕様で0から再執筆（`rakugo` 2,343字 / `dragon` 2,494字 / `clinic` 2,067字 / `elevator` 2,731字 / `bakery` 2,851字 / `boots` 561字）。大人5作は X-Ray 各5件・全厳格監査警告ゼロ。
+  - 新規27枚を生成し（既存 `clinic` のスイス・ミニマル3枚を維持して全30枚）、切り絵立体ジオラマ・3色リソグラフ木版戯画・欧州バンドデシネ・スイスミニマル・線なし35mm実写映画スチール・アナログ水彩＆色鉛筆画集の6メディアへ完全分離＆1作品内5枚統一。`boots` の短髪男の子ユウ外見不整合も解消。
+- **検証**: `npm test` **29 / 29 PASS**、`npm run build` 成功（`dist/` 68ファイル）、ポート4320自動同期＆全30枚 HTTP 200・代表12枚の目視確認完了。
+
+### 2026-12-23 04:07｜v5 キャラクター・世界観の造形/画風デザインパターンノード＆6画風アート刷新（`baf9494`）
+- **ブランチ**: `feat/diverse-synergy-modes`
+- **内容**:
+  - `CHAR_ARCHETYPE_PATTERNS` / `SHAPE_LANGUAGES` / `WORLD_DESIGN_PATTERNS` / `LIGHTING_SCRIPTS` / `ART_STYLES` を追加。
+  - 新規ノード `char-pattern-persona` / `char-pattern-artdir` / `world-pattern-design` / `world-pattern-artdir` を追加し、キャラ・世界観の全生成ノードへ `patterns` ポートを接続。
+  - `canvas.mjs` のキャラ・世界観入力を2列化、`dialogs.mjs` にカテゴリ追加、`auditPortfolioDiversity` に画風偏重検査を追加。
+  - `rakugo` / `dragon` / `clinic` / `boots` の主要12枚を更新し `SHOWCASE_VERSION = '2026-12-23-art-world-patterns-v5'` へ同期。
+- **検証**: `npm test` **28 / 28 PASS**、`npm run build` 成功（68ファイル）。
+- **次で判明した課題**: 画材名だけの指定では黒主線・アニメ顔に収束し、同一作品内の未刷新シート（表情・小道具）と画風・外見が不整合になっていた → **v6 で抜本解消済み**。
+
+### 2026-12-23 03:44｜v4 展開構造5モード（`SYNERGY_MODES`）＆多様性自己診断・異色3作品刷新（`f9c7b88`）
+- **ブランチ**: `feat/diverse-synergy-modes`
+- **内容**:
+  - `SYNERGY_MODES`（5型：`oppression-release` / `comedy-escalation` / `heist-outwit` / `ironic-twist` / `simple-joy`）を追加し、`auditSynergyChain` / `auditStorySpine` をモード別検査に対応。
+  - `auditPortfolioDiversity` と、両ストア（`server/store.mjs` / `public/js/browser-store.mjs`）での退役見本自動プルーニングを実装。
+  - 同型だった `snow-tuner` / `rare-book` を退役し、異色3作品（`rakugo-scam.mjs` / `dragon-tax.mjs` / `memory-clinic.mjs`）を新規追加（計6見本・30枚）。
+- **検証**: `npm test` **27 / 27 PASS**、退役見本の HTTP 404 自動削除を確認。
+
+### 2026-12-22 21:09｜v3 2段目のWhy・確定事実境界・語彙意味論＆修辞法制御・本番デプロイ（`1863256`）
+- **ブランチ**: `main`（**現本番 `https://story-graph.pages.dev/` 稼働中**）
+- **内容**:
+  - `pattern-subplot` に `deepWhy` / `whyPayoffLink` / `groundedFacts` を追加。
+  - `RHETORIC_DEVICES`（倒置法・対句・漸層法・体言止め・反復変容・省略）と `auditProseSemantics`（逆接「のに」対象ズレ・感情直説明検査）を実装。
+  - `orbital-check.mjs` の未設定表現（`ここを離れる私`）や逆接対象ズレ（`薄給の中で、あんたたちのために命張って働いてるってのに`）を修正。
+  - 完全新作2作品を追加し計5見本・25画像で Cloudflare Pages へデプロイ完了（`wrangler@3` 使用）。
+
+### 2026-12-22 19:32｜仕掛け結束チェーン本実装・見本自動同期・午前四時のパン焼き窯ゼロ再構築（`9e9a549`）
+- **内容**:
+  - `pattern-synergy`（仕掛け結束ハブ）と `auditSynergyChain` を本実装し、世界観の抑圧→傷と反動→共感目的→自力の限界→反転達成→期待超え解放までを1つの核へ束ねる構造へ強化。
+  - `SHOWCASE_VERSION` による未編集見本の自動同期を `server/store.mjs` と `public/js/browser-store.mjs` の双方に導入。
+  - `dawn-bakery.mjs`（`午前四時のパン焼き窯`）をゼロ再構築。
+
+### 2026-12-22 06:00〜06:12｜UI全面再設計＆仕掛け結束エンジン（`50f5523` / `6026e7d` / `d371775`）
+- **内容**:
+  - ユーザーからの「ユーザーストーリー・ランキング・グルーピング」視点の指摘を受け、キャンバスを **「しくみを見る（読み取り専用）」/「編集する（操作）」の2モード分離**、**入力/出力2大枠グルーピング**、**フォーカシング配線**へ全面刷新。
+  - 汎用5軸レビューフレームワーク（整合・動機・結束・バランス・表現）と、大人向け見本（`orbital-check.mjs`）の再構築を実施。
+
+### 2026-12-22 04:38｜StoryGraph 初版実装（`51c2531`）
+- **内容**:
+  - ComfyUI 発想の3ボード（シナリオ・キャラクター・世界観）と相互往復連携（`roundtrip.mjs`）をゼロ依存 Node.js 22+ ESM で本実装。
+  - プロット事前審査（`story-spine` / `story-blueprint` / `blueprint-critic`）と3段階原因切り分け（因果骨格 / 構成 / 表現）を実装。
+  - 作品規模ティア（`STORY_SCALE_TIERS`：幼児絵本〜中編脚本）・サブプロット・氷山フィルタ（`world-story-brief`）・X-Ray解説・実生成アートを導入。
+  - 静的ブラウザ完結モード（IndexedDB＋デモ即生成＋任意BYOK）と Cloudflare Pages 向け `scripts/build-static.mjs` を実装。
+
+### 2026-12-22 初期設計・プロトタイプ遡及（Git 初版前）
+- **課題発見と方針転換**:
+  - 旧サンプル `creative-graph` を `story-graph-archive` へ退避し、ローカル `echoglass` の導入フック・期待超え設計を一般化する方針を確定。
+  - UI を初期の昭和レトロ・ボタン過多な状態から、モダンで視線誘導（左上→右下）が明快なデザインシステムへ刷新。
+  - 旧作（`潮待ちの手紙`・`雲の上の七秒ルール`・`閉店前のコインランドリー`）のレビューで「構成が悪いのか文章の綴り方が悪いのかが分からない」「作品規模によって必要な構成密度が違う」「サブプロットの欠如で動機が納得できない」「世界設定が分かりづらい」という本質課題を発見し、以降のプロット審査・サブプロット・氷山フィルタ・ゼロ再構築原則へ結実した。

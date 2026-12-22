@@ -39,11 +39,11 @@
 StoryGraph は、ComfyUI のようにノードとパラメータをつないで **シナリオ・キャラクター・世界観** を相互に磨き上げる創作スタジオ（ゼロ依存 Node.js 22+ ESM）。
 
 ### ディレクトリ構成
-- `shared/` — ブラウザ・Node 共通コア（パターン定義・ノード定義・グラフエンジン・往復連携・`demo-engine.mjs`・完成見本5作品）
-  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`RHETORIC_DEVICES` 含む）、`presets.mjs`（`synergy`・`craft`・2段目のWhy対応 `subplot` 含む全9カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain`・`auditProseSemantics` 含む）
+- `shared/` — ブラウザ・Node 共通コア（パターン定義・ノード定義・グラフエンジン・往復連携・`demo-engine.mjs`・完成見本6作品）
+  - `shared/patterns/` — `catalog.mjs`（汎用5軸 `GENERAL_REVIEW_FRAMEWORK`・`SYNERGY_MODES` 5種・`RHETORIC_DEVICES` 含む）、`presets.mjs`（全9カテゴリ）、`compiler.mjs`、`audit.mjs`（`auditSynergyChain`・`auditProseSemantics`・`auditPortfolioDiversity` 含む）
   - `shared/nodes/` — `seed-presets.mjs`、`registry.mjs`（`pattern-synergy`・`pattern-craft`・`story-spine` 含む）
-  - `shared/showcases/` — `builders.mjs`、`dawn-bakery.mjs`、`orbital-check.mjs`、`snow-tuner.mjs`、`rare-book.mjs`、`red-boots.mjs`、`index.mjs`（`SHOWCASE_VERSION` による自動同期）
-- `public/` — フロントエンド UI、CSS、設定画・コンセプトアート（`public/art/{bakery,elevator,tuner,rarebook,boots}/*.jpg`）
+  - `shared/showcases/` — `builders.mjs`、`rakugo-scam.mjs`、`dragon-tax.mjs`、`memory-clinic.mjs`、`orbital-check.mjs`、`dawn-bakery.mjs`、`red-boots.mjs`、`index.mjs`（`SHOWCASE_VERSION` による自動同期＆退役見本プルーニング）
+- `public/` — フロントエンド UI、CSS、設定画・コンセプトアート（`public/art/{rakugo,dragon,clinic,bakery,elevator,boots}/*.jpg`）
   - 静的公開時は `browser-store.mjs`（IndexedDB）＋ `browser-runner.mjs`（デモ即生成＋任意BYOK）で完全動作
 - `server/` — ローカル開発用 HTTP サーバー・JSON ストア・ローカル CLI プロバイダ
 - `scripts/build-static.mjs` — Cloudflare Pages 向け `dist/` 静的ビルド

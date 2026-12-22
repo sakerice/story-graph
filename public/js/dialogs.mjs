@@ -162,7 +162,7 @@ export function openNewProjectModal({ onCreateStarter, onCreateBlank, onImportJs
   );
 
   const grid = el('div', { class: 'dlg-grid' });
-  SEED_PRESETS.scenario.slice(0, 3).forEach((preset, idx) => {
+  SEED_PRESETS.scenario.slice(0, 6).forEach((preset, idx) => {
     grid.append(
       el(
         'button',

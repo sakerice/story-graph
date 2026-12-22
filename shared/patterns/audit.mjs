@@ -114,15 +114,54 @@ function extractMotifTokens(raw = '') {
   return [...out];
 }
 
-function checkSynergyStages(text = '') {
-  const body = String(text || '').replace(/^#{1,2}\s+.*$/gm, '');
-  const checks = [
+function inferSynergyMode(mode = '', text = '') {
+  if (mode && ['oppression-release', 'comedy-escalation', 'heist-outwit', 'ironic-twist', 'simple-joy'].includes(mode)) {
+    return mode;
+  }
+  const s = String(text || '');
+  if (/comedy-escalation|喜劇エスカレーション|大オチ/.test(s)) return 'comedy-escalation';
+  if (/heist-outwit|ルール逆手どり|奇策/.test(s)) return 'heist-outwit';
+  if (/ironic-twist|ビター反転|皮肉な真相/.test(s)) return 'ironic-twist';
+  if (/simple-joy|3拍子発見/.test(s)) return 'simple-joy';
+  return 'oppression-release';
+}
+
+const SYNERGY_STAGE_DEFS = {
+  'oppression-release': [
     { key: 'motif', label: '共通モチーフ', re: /(核|共通モチーフ|具体物|象徴)/ },
-    { key: 'oppression', label: '世界観の抑圧', re: /(世界観|抑圧|閉塞|格差|理不尽|寂れ|衰退|構造)/ },
-    { key: 'wound', label: '傷と反動', re: /(傷|反動|喪失|負い目|思い込み|反発|執着|恐れ|拒絶)/ },
-    { key: 'limit', label: '自力の限界・葛藤', re: /(限界|自力|葛藤|板挟み|救えない|失敗|破綻|手放す|通じない|生焼け)/ },
-    { key: 'payoffRelease', label: '期待達成（反転）と期待超え（解放）', test: (s) => /(反転|期待達成|真相)/.test(s) && /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/.test(s) },
-  ];
+    { key: 'setup', label: '世界観の抑圧', re: /(世界観|抑圧|閉塞|格差|理不尽|寂れ|衰退|構造)/ },
+    { key: 'engine', label: '傷と反動', re: /(傷|反動|喪失|負い目|思い込み|反発|執着|恐れ|拒絶)/ },
+    { key: 'turn', label: '自力の限界・葛藤', re: /(限界|自力|葛藤|板挟み|救えない|失敗|破綻|手放す|通じない|生焼け)/ },
+    { key: 'ending', label: '期待達成（反転）と期待超え（解放）', test: (s) => /(反転|期待達成|真相)/.test(s) && /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/.test(s) },
+  ],
+  'comedy-escalation': [
+    { key: 'motif', label: '共通モチーフ', re: /(核|共通モチーフ|小道具|合図|具体物)/ },
+    { key: 'setup', label: 'ズレ・企み', re: /(ズレ|企み|詐欺|勘違い|嘘|芝居|噛み合わ)/ },
+    { key: 'engine', label: 'ペース握り・とぼけ', re: /(とぼけ|ペース|主導権|誘導|乗せ|掛け合い|落語|笑顔)/ },
+    { key: 'turn', label: '連鎖エスカレーション', re: /(加速|膨ら|雪だるま|墓穴|ボロ|焦|限界|エスカレーション)/ },
+    { key: 'ending', label: '逆転オチ・爆笑', test: (s) => /(反転|お見通し|罠|逆転|オチ)/.test(s) && /(爆笑|笑い|オチ|爽快|スッキリ|自白)/.test(s) },
+  ],
+  'heist-outwit': [
+    { key: 'motif', label: '共通モチーフ', re: /(核|共通モチーフ|天秤|計測|具体物|一点)/ },
+    { key: 'setup', label: '圧倒的ルール・権威', re: /(ルール|契約|条文|権威|税|無理難題|2倍|二倍|条件)/ },
+    { key: 'engine', label: '観察と挑戦', re: /(観察|企む|退屈|盲点|帳簿|算盤|計算|機転)/ },
+    { key: 'turn', label: '正面突破の失敗', re: /(失敗|弾かれ|足りない|限界|不可能|破綻|通じない)/ },
+    { key: 'ending', label: '穴を突く奇策・勝利', test: (s) => /(逆手|穴|定義|奇策|反転)/.test(s) && /(勝利|勝つ|痛快|笑い|弾ける|解放|覆す)/.test(s) },
+  ],
+  'ironic-twist': [
+    { key: 'motif', label: '共通モチーフ', re: /(核|共通モチーフ|印|星|花|象徴|具体物)/ },
+    { key: 'setup', label: '善意の秩序・制度', re: /(善意|秩序|合理|制度|清潔|システム|確信|業務|救う)/ },
+    { key: 'engine', label: '微かな違和感・盲点', re: /(違和感|既視感|盲点|疑問|欠落|記録|不思議)/ },
+    { key: 'turn', label: '遂行・完遂と裂け目', re: /(遂行|完了|完遂|開いた|判明|直視|モニター|限界)/ },
+    { key: 'ending', label: '皮肉な反転・ビター余韻', test: (s) => /(反転|皮肉|自分自身|ループ|同じ)/.test(s) && /(戦慄|ビター|冷た|静か|余韻|メリーバッド|悲劇|諦観|繰り返)/.test(s) },
+  ],
+};
+
+function checkSynergyStages(text = '', mode = '') {
+  const body = String(text || '').replace(/^#{1,2}\s+.*$/gm, '');
+  const resolved = inferSynergyMode(mode, text);
+  if (resolved === 'simple-joy') return { mode: resolved, passed: [], missing: [] };
+  const checks = SYNERGY_STAGE_DEFS[resolved] || SYNERGY_STAGE_DEFS['oppression-release'];
   const passed = [];
   const missing = [];
   for (const c of checks) {
@@ -130,7 +169,7 @@ function checkSynergyStages(text = '') {
     if (ok) passed.push(c.label);
     else missing.push(c.label);
   }
-  return { passed, missing };
+  return { mode: resolved, passed, missing };
 }
 
 /**
@@ -183,13 +222,15 @@ export function auditSynergyChain({
   draftText = '',
   synergyParams = null,
   subplotParams = null,
+  synergyMode = '',
   anchorMotif = '',
   length = '',
   hasSubplot = false,
 } = {}) {
   const tier = getStoryScaleTier(length);
-  if (tier.plotDepth === 'simple') {
-    return { tier, warnings: [], ok: true, motifTokens: [], passedStages: [], missingStages: [] };
+  const mode = inferSynergyMode(synergyMode || synergyParams?.synergyMode, `${spineText}\n${blueprintText}`);
+  if (tier.plotDepth === 'simple' || mode === 'simple-joy') {
+    return { tier, mode, warnings: [], ok: true, motifTokens: [], passedStages: [], missingStages: [] };
   }
 
   const warnings = [];
@@ -197,27 +238,34 @@ export function auditSynergyChain({
   let missingStages = [];
 
   if (String(spineText || '').trim()) {
-    const stageRes = checkSynergyStages(spineText);
+    const stageRes = checkSynergyStages(spineText, mode);
     passedStages = stageRes.passed;
     missingStages = stageRes.missing;
     if (missingStages.length > 0) {
       warnings.push(
-        `【仕掛け結束の欠損】因果骨格の結束チェーンに「${missingStages.join('・')}」が不足しています。世界観→傷→限界→反転達成→同じモチーフでの期待超え解放までを1本でつないでください。`,
+        `【仕掛け結束の欠損】展開型「${mode}」の結束チェーンに「${missingStages.join('・')}」が不足しています。全要素を1本の核へつないでください。`,
       );
     }
   }
 
   if (String(blueprintText || '').trim()) {
-    if (hasSubplot && !/(合流|結びつ|連動|貫く|一本|重な|回収|同じ)/.test(blueprintText)) {
+    if (hasSubplot && !/(合流|結びつ|連動|貫く|一本|重な|回収|同じ|収束)/.test(blueprintText)) {
       warnings.push(
         '【仕掛け結束の分断】サブプロットや裏事情が本筋の反転・期待超えと合流する設計が見当たりません。',
       );
     }
-    const hasPayoff = /(反転|期待達成|真相)/.test(blueprintText);
-    const hasRelease = /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/.test(blueprintText);
-    if (!hasPayoff || !hasRelease) {
+    const endReByMode = {
+      'oppression-release': [/(反転|期待達成|真相)/, /(期待超え|解放|解き放|未来へ|絶景|視界|報われ)/],
+      'comedy-escalation': [/(反転|お見通し|罠|逆転|オチ)/, /(爆笑|笑い|オチ|爽快|スッキリ|自白)/],
+      'heist-outwit': [/(逆手|穴|定義|奇策|反転)/, /(勝利|勝つ|痛快|笑い|弾ける|解放|覆す)/],
+      'ironic-twist': [/(反転|皮肉|自分自身|ループ|同じ)/, /(戦慄|ビター|冷た|静か|余韻|メリーバッド|悲劇|諦観|繰り返)/],
+    };
+    const [payRe, endRe] = endReByMode[mode] || endReByMode['oppression-release'];
+    const hasPayoff = payRe.test(blueprintText);
+    const hasEnding = endRe.test(blueprintText);
+    if (!hasPayoff || !hasEnding) {
       warnings.push(
-        `【構成の結束不足】プロット上に「${[!hasPayoff ? '反転による期待達成' : '', !hasRelease ? '期待超えと世界観の解放' : ''].filter(Boolean).join('・')}」の場面配置が見当たりません。`,
+        `【構成の結束不足】プロット上に展開型「${mode}」にふさわしい「${[!hasPayoff ? '反転／逆転／奇策の場面' : '', !hasEnding ? '結末の余韻／オチ／戦慄' : ''].filter(Boolean).join('・')}」が見当たりません。`,
       );
     }
   }
@@ -225,7 +273,7 @@ export function auditSynergyChain({
   // サブプロットの2段目のWhy検査（deepWhy が指定されているか、または大人向け設計テキストに合理的根拠があるか）
   if (hasSubplot && (subplotParams || (spineText && blueprintText))) {
     const whyCorpus = `${subplotParams?.deepWhy || ''}\n${spineText || ''}\n${blueprintText || ''}`;
-    if (!/(2段目|二段目|合理|再現|属人|続かない|守るため|却下|信用|なぜなら|でしか)/.test(whyCorpus)) {
+    if (!/(2段目|二段目|合理|再現|属人|続かない|守るため|却下|信用|なぜなら|でしか|防犯|自白|飢える|計算|確信|救える)/.test(whyCorpus)) {
       warnings.push(
         '【サブプロットの2段目のWhy不足】当事者がなぜそのやり方や主張を合理的に信じるのか（もう一段深いWhy）と、それに対する反転応答が見当たりません。',
       );
@@ -287,10 +335,10 @@ export function auditStorySpine(spineText = '', opts = {}) {
     if (!/(引き算|省|削|絞|出さない|不要|焦点)/.test(raw)) {
       warnings.push('【因果骨格の不足】全体のバランスを保つ「引き算（あえて描かない・削る要素）」が明記されていません。');
     }
-    const stageRes = checkSynergyStages(raw);
+    const stageRes = checkSynergyStages(raw, opts.synergyMode);
     if (stageRes.passed.length < 4) {
       warnings.push(
-        `【仕掛け結束の不足】結束チェーン5段階のうち ${stageRes.passed.length}/5 しか確認できません（不足: ${stageRes.missing.join('・')}）。世界観の抑圧・傷と反動・自力の限界・反転達成・期待超え解放を1つの核へ結びつけてください。`,
+        `【仕掛け結束の不足】展開型「${stageRes.mode}」の結束チェーン5段階のうち ${stageRes.passed.length}/5 しか確認できません（不足: ${stageRes.missing.join('・')}）。`,
       );
     }
   }
@@ -522,6 +570,50 @@ export function parseDiagnosisVerdicts(nodeType, text = '') {
   }
 
   return empty;
+}
+
+/**
+ * 作品ラインナップ全体の多様性（展開構造・結末トーン・定番型の重複）を自己診断する
+ */
+export function auditPortfolioDiversity(projects = []) {
+  const warnings = [];
+  const adult = projects.filter((p) => {
+    const len = p.boards?.scenario?.nodes?.find((n) => n.type === 'scenario-seed')?.params?.length || '';
+    return getStoryScaleTier(len).plotDepth !== 'simple';
+  });
+
+  const modeCounts = {};
+  let mentorHeirloomCount = 0;
+  const genreSet = new Set();
+
+  for (const p of adult) {
+    const nodes = p.boards?.scenario?.nodes || [];
+    const syn = nodes.find((n) => n.type === 'pattern-synergy')?.params || {};
+    const mode = syn.synergyMode || 'oppression-release';
+    modeCounts[mode] = (modeCounts[mode] || 0) + 1;
+    if (p.genre) genreSet.add(p.genre);
+
+    const draft = nodes.find((n) => n.type === 'scenario-draft')?.output || '';
+    if (/(師匠|先輩|父).{0,40}(亡き|死んだ|遺した|翻訳|補正式)/.test(draft)) {
+      mentorHeirloomCount += 1;
+    }
+  }
+
+  if (adult.length >= 4) {
+    for (const [mode, count] of Object.entries(modeCounts)) {
+      if (count / adult.length > 0.6) {
+        warnings.push(`【展開構造の偏重】大人向け${adult.length}作品のうち${count}作品が「${mode}」型に偏っています。喜劇・奇策・ビター反転など別モードを混ぜてください。`);
+      }
+    }
+    if (mentorHeirloomCount / adult.length > 0.5) {
+      warnings.push(`【定型モチーフの重複】大人向け${adult.length}作品中${mentorHeirloomCount}作品が「先人の遺した道具・補正式」型に偏っています。`);
+    }
+    if (genreSet.size < 3) {
+      warnings.push(`【ジャンルの偏り】大人向け${adult.length}作品でジャンルが${genreSet.size}種類しかありません。`);
+    }
+  }
+
+  return { adultCount: adult.length, modeCounts, mentorHeirloomCount, genreCount: genreSet.size, warnings, ok: warnings.length === 0 };
 }
 
 /**

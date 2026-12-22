@@ -15,10 +15,17 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
   assert.equal(status.defaultProvider, 'demo');
 
   const list = await browserApi.listProjects();
-  assert.equal(list.projects.length, 5);
+  assert.equal(list.projects.length, 6);
   assert.deepEqual(
     list.projects.map((p) => p.title),
-    ['午前四時のパン焼き窯', '軌道エレベーターの最終点検', '雪国の調律師と凍った鍵盤', '古書店街の偽書鑑定', 'あかい長ぐつと水たまり'],
+    [
+      '七十二歳、詐欺師を落語に誘う',
+      '竜の税金は、笑い声で払え',
+      '完璧な記憶消去クリニックの七人目',
+      '軌道エレベーターの最終点検',
+      '午前四時のパン焼き窯',
+      'あかい長ぐつと水たまり',
+    ],
   );
 
   // 新規スターター作成 → ボード実行 → 3段階改修（spine）→ 往復連携
@@ -84,10 +91,10 @@ test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定
   assert.equal(an.value, 'an-browser-ok');
 });
 
-test('BrowserProjectStore が古い未編集見本を自動同期し、編集済み見本とマイ作品は保持する', async () => {
+test('BrowserProjectStore が古い未編集見本を自動同期し、退役見本を自動削除し、編集済み見本とマイ作品は保持する', async () => {
   const store = new BrowserProjectStore({ forceMemory: true });
-  // 事前に古い見本（userModified なし）、編集済み見本、マイ作品を投入
   store.cache.set('showcase-dawn-bakery', { id: 'showcase-dawn-bakery', title: '旧版パン屋', showcase: true, showcaseVersion: 'old-v1', updatedAt: '2026-01-01T00:00:00.000Z' });
+  store.cache.set('showcase-snow-tuner', { id: 'showcase-snow-tuner', title: '退役見本', showcase: true, showcaseVersion: 'old-v3', updatedAt: '2026-01-01T00:00:00.000Z' });
   store.cache.set('showcase-orbital-check', { id: 'showcase-orbital-check', title: '手編集済み見本', showcase: true, userModified: true, showcaseVersion: 'old-v1', updatedAt: '2026-01-02T00:00:00.000Z' });
   store.cache.set('my-work-1', { id: 'my-work-1', title: 'マイ作品', showcase: false, updatedAt: '2026-01-03T00:00:00.000Z' });
 
@@ -96,6 +103,8 @@ test('BrowserProjectStore が古い未編集見本を自動同期し、編集済
   const bakery = await store.get('showcase-dawn-bakery');
   assert.equal(bakery.title, '午前四時のパン焼き窯');
   assert.equal(bakery.showcaseVersion, SHOWCASE_VERSION);
+
+  assert.equal(await store.get('showcase-snow-tuner'), null);
 
   const edited = await store.get('showcase-orbital-check');
   assert.equal(edited.title, '手編集済み見本');

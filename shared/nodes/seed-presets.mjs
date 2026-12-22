@@ -1,7 +1,55 @@
-// 3ボード（シナリオ・キャラクター・世界観）の初期プリセット（完全新作3作品ベース）
+// 3ボード（シナリオ・キャラクター・世界観）の初期プリセット（多様な6ジャンル対応）
 
 export const SEED_PRESETS = {
   scenario: [
+    {
+      id: 'rakugo-scam-comedy',
+      label: '😄 七十二歳、詐欺師を落語に誘う',
+      badge: '喜劇',
+      params: {
+        title: '七十二歳、詐欺師を落語に誘う',
+        genre: '会話コメディ・落語',
+        medium: 'ラジオドラマ',
+        length: 'light-novel',
+        logline: '72歳の町内防犯会長トメ婆さんが、押し掛けてきた21歳の受け子をぬか漬けと落語調で引き止め、笑い声いっぱいの罠で自白をいただく。',
+        settingSummary: '陽だまりの下町商店街に建つ木造家屋の縁側と畳の茶の間。',
+        protagonistSummary: 'トメ（72歳）。白髪のお団子に藍色×辛子色の和モダン羽織。落語好きの町内防犯会長。',
+        audienceFeeling: '最初から最後までクスクス笑えて、最後の大オチでスカッとする',
+        coreAnchor: '急須の蓋のカタカタ音ときゅうりのぬか漬け',
+      },
+    },
+    {
+      id: 'dragon-tax-heist',
+      label: '🪙 竜の税金は、笑い声で払え',
+      badge: 'ファンタジー',
+      params: {
+        title: '竜の税金は、笑い声で払え',
+        genre: '異世界ファンタジー・頭脳戦',
+        medium: '短編小説',
+        length: 'light-novel',
+        logline: '毎月2倍の金貨税で飢えかける天空都市。14歳の見習い会計少女が、たった1枚の銅貨と契約条文の穴を突いて500歳の古竜を大爆笑させ、真鍮の天秤を傾ける。',
+        settingSummary: '青空と白雲の上に浮かぶ天空城塞都市の中央市場広場と巨大真鍮天秤。',
+        protagonistSummary: 'リノ（14歳）。赤茶のポニーテールにエメラルドグリーンのケープ、木製そろばんを携行。',
+        audienceFeeling: '知恵と度胸で大物をひっくり返す痛快なワクワク感',
+        coreAnchor: '巨大な真鍮の天秤と、銅貨一枚',
+      },
+    },
+    {
+      id: 'memory-clinic-bitter',
+      label: '🪞 完璧な記憶消去クリニックの七人目',
+      badge: 'ビターSF',
+      params: {
+        title: '完璧な記憶消去クリニックの七人目',
+        genre: 'ダークSF・ショートショート',
+        medium: '短編小説',
+        length: 'light-novel',
+        logline: '「痛みを消せば人は笑える」と信じる誠実な記憶消去技師が、7人目の患者の映像に自分自身を見つけ、善意が作る永遠のループへ沈むビターSF。',
+        settingSummary: '近未来の純白ミニマルな記憶消去クリニックと、ガラス越しの青いバラ。',
+        protagonistSummary: 'カズヤ（38歳）。真っ白な白衣に銀縁メガネ、星印のない銀バッジ。',
+        audienceFeeling: '読み終えた瞬間、静かな戦慄と切ない余韻に背筋が冷える',
+        coreAnchor: 'カルテ右肩の6→7つの星印と、一輪の青いバラ',
+      },
+    },
     {
       id: 'dawn-bakery-oven',
       label: '🍞 午前四時のパン焼き窯',

@@ -253,6 +253,7 @@ export function buildDawnBakeryShowcase(now = '2026-12-22T00:00:00.000Z') {
     },
     {
       synergy: {
+        synergyMode: 'oppression-release',
         anchorMotif: '青い表紙の温度記録ノートと、石窯左奥の冷え（温度癖）',
         worldOppression: '駅前モールの24時間自動パン工場に客を奪われ、シャッターが閉まり続ける古い商店街の閉塞感',
         woundAndReaction: '3年前に「最新オーブンに変えろ」と父と衝突し、反動で感覚を嫌って数値管理だけにしがみつき、青いノートを見下してきた',

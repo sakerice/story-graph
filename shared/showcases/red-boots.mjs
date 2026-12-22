@@ -144,6 +144,7 @@ export function buildRedBootsShowcase(now = '2026-12-21T00:00:00.000Z') {
     },
     {
       synergy: {
+        synergyMode: 'simple-joy',
         anchorMotif: 'ぴかぴかの赤い長ぐつと3つの水たまり',
       },
       craft: {

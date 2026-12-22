@@ -1,19 +1,21 @@
-// 完成見本5作品アグリゲータ（すべてゼロ構築・旧作流用ゼロ）
-import { buildDawnBakeryShowcase } from './dawn-bakery.mjs';
+// 完成見本6作品アグリゲータ（5種の展開構造×異なる世界観・年齢・結末トーン）
+import { buildRakugoScamShowcase } from './rakugo-scam.mjs';
+import { buildDragonTaxShowcase } from './dragon-tax.mjs';
+import { buildMemoryClinicShowcase } from './memory-clinic.mjs';
 import { buildOrbitalCheckShowcase } from './orbital-check.mjs';
-import { buildSnowTunerShowcase } from './snow-tuner.mjs';
-import { buildRareBookShowcase } from './rare-book.mjs';
+import { buildDawnBakeryShowcase } from './dawn-bakery.mjs';
 import { buildRedBootsShowcase } from './red-boots.mjs';
 
-export const SHOWCASE_VERSION = '2026-12-22-synergy-v3-rhetoric';
+export const SHOWCASE_VERSION = '2026-12-23-diverse-modes-v4';
 
 export function createShowcaseProjects() {
-  const now = '2026-12-22T12:00:00.000Z';
+  const now = '2026-12-23T00:00:00.000Z';
   return [
-    buildDawnBakeryShowcase(now),
+    buildRakugoScamShowcase(now),
+    buildDragonTaxShowcase(now),
+    buildMemoryClinicShowcase(now),
     buildOrbitalCheckShowcase(now),
-    buildSnowTunerShowcase(now),
-    buildRareBookShowcase(now),
+    buildDawnBakeryShowcase(now),
     buildRedBootsShowcase(now),
   ].map((p) => ({ ...p, showcaseVersion: SHOWCASE_VERSION }));
 }

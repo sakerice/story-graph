@@ -59,10 +59,11 @@ async function build() {
     'shared/story-patterns.mjs',
     'shared/node-registry.mjs',
     'shared/presets.mjs',
+    'art/rakugo/scene-art.jpg',
+    'art/dragon/scene-art.jpg',
+    'art/clinic/scene-art.jpg',
     'art/bakery/scene-art.jpg',
     'art/elevator/scene-art.jpg',
-    'art/tuner/scene-art.jpg',
-    'art/rarebook/scene-art.jpg',
     'art/boots/scene-art.jpg',
   ];
   for (const rel of required) {

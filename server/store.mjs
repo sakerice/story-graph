@@ -23,8 +23,16 @@ export class ProjectStore {
         if (proj?.id && SAFE_ID.test(proj.id)) this.cache.set(proj.id, proj);
       } catch {}
     }
-    // 初回起動時、または未編集の公式見本が旧版の場合に最新版へ自動同期
-    for (const showcase of createShowcaseProjects()) {
+    // 初回起動時、または未編集の公式見本が旧版の場合に最新版へ自動同期し、退役した未編集見本は整理
+    const currentShowcases = createShowcaseProjects();
+    const currentShowcaseIds = new Set(currentShowcases.map((s) => s.id));
+    for (const [id, existing] of [...this.cache.entries()]) {
+      if (existing?.showcase && !existing.userModified && !currentShowcaseIds.has(id)) {
+        this.cache.delete(id);
+        await unlink(join(this.dataDir, `${id}.json`)).catch(() => {});
+      }
+    }
+    for (const showcase of currentShowcases) {
       const existing = this.cache.get(showcase.id);
       const needsSync =
         !existing ||

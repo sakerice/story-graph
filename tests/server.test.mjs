@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createStoryGraphServer } from '../server/index.mjs';
 import { SHOWCASE_VERSION } from '../shared/presets.mjs';
 
-test('HTTPサーバーが完全新作5作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
+test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
   const server = createStoryGraphServer({ dataDir });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -16,11 +16,12 @@ test('HTTPサーバーが完全新作5作品・作成・3段階改修・新モ�
     const listRes = await fetch(`${base}/api/projects`);
     assert.equal(listRes.status, 200);
     const list = await listRes.json();
-    assert.equal(list.projects.length, 5);
+    assert.equal(list.projects.length, 6);
+    assert.ok(list.projects.some((p) => p.title === '七十二歳、詐欺師を落語に誘う' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '竜の税金は、笑い声で払え' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '完璧な記憶消去クリニックの七人目' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '午前四時のパン焼き窯' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '軌道エレベーターの最終点検' && p.xrayCount >= 5));
-    assert.ok(list.projects.some((p) => p.title === '雪国の調律師と凍った鍵盤' && p.xrayCount >= 5));
-    assert.ok(list.projects.some((p) => p.title === '古書店街の偽書鑑定' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === 'あかい長ぐつと水たまり' && p.xrayCount >= 4));
 
     const createRes = await fetch(`${base}/api/projects`, {
@@ -63,8 +64,9 @@ test('HTTPサーバーが完全新作5作品・作成・3段階改修・新モ�
       '/shared/demo-engine.mjs',
       '/art/bakery/scene-art.jpg',
       '/art/bakery/turnaround.jpg',
-      '/art/tuner/scene-art.jpg',
-      '/art/rarebook/scene-art.jpg',
+      '/art/rakugo/scene-art.jpg',
+      '/art/dragon/scene-art.jpg',
+      '/art/clinic/scene-art.jpg',
     ]) {
       const r = await fetch(base + path);
       assert.equal(r.status, 200, `静的配信失敗: ${path}`);
@@ -80,6 +82,11 @@ test('ProjectStore が古い未編集見本JSONを自動同期し、編集済み
   await writeFile(
     join(dataDir, 'showcase-dawn-bakery.json'),
     JSON.stringify({ id: 'showcase-dawn-bakery', title: '旧版パン屋', showcase: true, updatedAt: '2026-01-01T00:00:00.000Z' }),
+    'utf8',
+  );
+  await writeFile(
+    join(dataDir, 'showcase-snow-tuner.json'),
+    JSON.stringify({ id: 'showcase-snow-tuner', title: '退役見本', showcase: true, showcaseVersion: 'old-v3', updatedAt: '2026-01-01T00:00:00.000Z' }),
     'utf8',
   );
   await writeFile(
@@ -106,6 +113,9 @@ test('ProjectStore が古い未編集見本JSONを自動同期し、編集済み
     assert.equal(bakery.title, '午前四時のパン焼き窯');
     assert.equal(bakery.showcaseVersion, SHOWCASE_VERSION);
     assert.ok(bakery.boards.scenario.nodes.find((n) => n.id === 's-draft').output.includes('生焼け'));
+
+    const retiredRes = await fetch(`${base}/api/projects/showcase-snow-tuner`);
+    assert.equal(retiredRes.status, 404);
 
     const bootsRes = await fetch(`${base}/api/projects/showcase-red-boots`);
     const bootsRaw = await bootsRes.json();

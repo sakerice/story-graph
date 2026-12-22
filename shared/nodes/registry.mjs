@@ -1,5 +1,6 @@
 // 3ボード（シナリオ・キャラクター・世界観）＋パターン＋因果の背骨＋連携ノードの型付きレジストリ
 import {
+  SYNERGY_MODES,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -101,22 +102,23 @@ export const NODE_TYPES = {
     category: 'pattern',
     patternCategory: 'synergy',
     label: '仕掛け結束・期待の連鎖',
-    effectTag: '世界観・傷・葛藤・期待超えを1本の核へ束ねる',
+    effectTag: '選んだ展開型で全仕掛けを1本の核へ束ねる',
     icon: '🔗',
     color: '#4F46E5',
     medium: 'pattern',
-    desc: '世界観の抑圧→主人公の傷と反動→共感できる目的→自力の限界→反転達成→期待超え解放までを1つの共通モチーフへ結束する',
+    desc: '抑圧→解放／喜劇エスカレーション／ルール逆手どり／ビター反転／絵本3拍子から型を選び、全仕掛けを1つの共通モチーフへ結束する',
     inputs: [{ name: 'premise', label: '企画', type: 'PREMISE', optional: true }],
     outputs: [{ name: 'pattern', label: '仕掛け', type: 'PATTERN' }],
     presets: PATTERN_PRESETS.synergy,
     fields: [
+      { key: 'synergyMode', label: '展開構造の型（ジャンル・トーン別）', kind: 'select', options: SYNERGY_MODES },
       { key: 'anchorMotif', label: '核・共通モチーフ（前半→後半で貫く具体物）', kind: 'text' },
-      { key: 'worldOppression', label: '① 世界観の抑圧・閉塞', kind: 'textarea', rows: 2 },
-      { key: 'woundAndReaction', label: '② 主人公の傷と反動', kind: 'textarea', rows: 2 },
+      { key: 'worldOppression', label: '① 世界観の土台・圧力／ズレ', kind: 'textarea', rows: 2 },
+      { key: 'woundAndReaction', label: '② 主人公のエンジン（反動・企み・信念）', kind: 'textarea', rows: 2 },
       { key: 'empathyGoal', label: '③ 共感できる目的・期待の誘導', kind: 'textarea', rows: 2 },
-      { key: 'selfLimitConflict', label: '④ 自力の限界と葛藤', kind: 'textarea', rows: 2 },
-      { key: 'expectationPayoff', label: '⑤ 期待の達成（意味反転）', kind: 'textarea', rows: 2 },
-      { key: 'beyondAndRelease', label: '⑥ 期待超えと世界観の解放', kind: 'textarea', rows: 2 },
+      { key: 'selfLimitConflict', label: '④ 行き詰まり・エスカレーション／違和感', kind: 'textarea', rows: 2 },
+      { key: 'expectationPayoff', label: '⑤ 達成・反転（真相／逆転／奇策）', kind: 'textarea', rows: 2 },
+      { key: 'beyondAndRelease', label: '⑥ 期待超えの余韻（解放／大オチ／戦慄）', kind: 'textarea', rows: 2 },
       { key: 'subplotBinding', label: '⑦ サブプロット・裏事情の結束先（独立禁止）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ ...PATTERN_PRESETS.synergy[0].params }),
@@ -469,7 +471,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '追加メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ sceneCount: '4場面（標準・起承転結）', extraNote: '' }),
-    instruction: '接続された企画・仕掛け結束チェーン・因果の背骨（時系列・既知/未知・物理検算・引き算・結束マップ）・話の芯・面白さデザインパターン・人物資料・世界観資料を統合し、日本語Markdownで場面構成を作ってください。因果の背骨に反する情報漏れや時刻の矛盾を入れないこと。短編小説・ラノベ以上の規模では、必ず次の結束チェーン順で場面を組むこと：S1（世界観の抑圧＋主人公の傷と反動＋共通モチーフと動機制約の先置き）→ S2（公平な手掛かり＋自力の限界への追い込み）→ S3（自力の破綻＋葛藤の決断＋反転による期待達成＋サブプロット合流）→ S4（同じ共通モチーフによる期待超え＋世界観の抑圧解放）。幼児絵本・掌編レベルでは引き算を徹底し、シンプルなリズム構成に留めます。',
+    instruction: '接続された企画・仕掛け結束チェーン（選択された展開構造の型 `synergyMode`）・因果の背骨・話の芯・面白さデザインパターン・人物資料・世界観資料を統合し、日本語Markdownで場面構成を作ってください。因果の背骨に反する情報漏れや時刻の矛盾を入れないこと。短編小説・ラノベ以上の規模では、必ず選択された展開構造の型（抑圧→解放／喜劇エスカレーション／ルール逆手どり／ビター反転）に沿って S1〜S4 を組み立て、共通モチーフとサブプロットを合流させます。コメディを湿っぽくしたり、ビター反転を無理に感動ハッピーエンドへ逃がしたりしないこと。幼児絵本・掌編レベルでは引き算を徹底します。',
   },
 
   'blueprint-critic': {
@@ -535,7 +537,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '改稿・執筆メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ voiceTone: '読みやすい物語文', extraNote: '' }),
-    instruction: '指定された媒体・長さ・トーンに従い、五感に届く具体的な描写と生きた台詞で完成した日本語作品を執筆してください。因果の背骨で確定した時系列・既知/未知・物理検算・確定事実境界を厳守し、設定にない離脱・異動・背景などを勢いで書かないこと。語彙意味論に従い、逆接（「のに／けれど」）を使うときは必ず対比する努力や条件を明示し、指定された修辞法（倒置法・対句・体言止め等）を決め台詞へ意図的に適用してください。大人向け規模では、共通モチーフを前半と後半の両方に通し、世界観の抑圧を結末で解き放ちます。小説指定なら本文にS番号やメタ表現を混ぜず、末尾に「## 制作メモ」を別見出しで付けます。',
+    instruction: '指定された媒体・長さ・トーンに従い、五感に届く具体的な描写と生きた台詞で完成した日本語作品を執筆してください。因果の背骨で確定した時系列・既知/未知・物理検算・確定事実境界を厳守し、設定にない離脱・異動・背景などを勢いで書かないこと。語彙意味論に従い、逆接（「のに／けれど」）を使うときは必ず対比する努力や条件を明示し、指定された修辞法（倒置法・対句・体言止め等）を決め台詞へ意図的に適用してください。大人向け規模では、共通モチーフを前半と後半の両方に通し、選択された展開構造の型（抑圧→解放／喜劇大オチ／ルール逆手どり／ビター反転）にふさわしい結末トーンを貫きます。小説指定なら本文にS番号やメタ表現を混ぜず、末尾に「## 制作メモ」を別見出しで付けます。',
   },
 
   'story-critic-feedback': {

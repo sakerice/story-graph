@@ -285,6 +285,7 @@ export function buildOrbitalCheckShowcase(now = '2026-12-22T00:00:00.000Z') {
     },
     {
       synergy: {
+        synergyMode: 'oppression-release',
         anchorMotif: 'タカシの「ぐちゃぐちゃなメモ」と外れない「青い絶縁体」',
         worldOppression: '荒廃した地球から富裕層だけを運ぶ軌道エレベーターを薄給で支える理不尽な現場',
         woundAndReaction: '尊敬していたタカシの死を「規則破りのせい」と思い込み、反動で規則に厳格化してメモと青い絶縁体を拒絶している',

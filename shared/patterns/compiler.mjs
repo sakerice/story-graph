@@ -1,5 +1,6 @@
 // 面白さデザインパターン・ノードのパラメータをLLMプロンプト向けの設計指示文へ変換
 import {
+  SYNERGY_MODES,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -23,17 +24,20 @@ function descOf(list, id) {
 
 export function compilePatternDirective(category, params = {}) {
   if (category === 'synergy') {
+    const modeObj = SYNERGY_MODES.find((m) => m.id === params.synergyMode) || SYNERGY_MODES[0];
     return [
-      '【最優先・仕掛け結束チェーン（全仕掛けを1本の核へ束ねる）】',
+      `【最優先・仕掛け結束チェーン｜型：${modeObj.label}】`,
+      `- 構造方針: ${modeObj.desc}`,
+      `- トーン厳守: ${modeObj.toneRule}`,
       params.anchorMotif ? `- 共通モチーフ（核）: ${params.anchorMotif}` : '',
-      params.worldOppression ? `- ① 世界観の抑圧・閉塞: ${params.worldOppression}` : '',
-      params.woundAndReaction ? `- ② 主人公の傷と反動: ${params.woundAndReaction}` : '',
+      params.worldOppression ? `- ① 世界観の土台・圧力／ズレ: ${params.worldOppression}` : '',
+      params.woundAndReaction ? `- ② 主人公のエンジン（反動・企み・信念）: ${params.woundAndReaction}` : '',
       params.empathyGoal ? `- ③ 共感できる目的・期待の誘導: ${params.empathyGoal}` : '',
-      params.selfLimitConflict ? `- ④ 自力の限界と葛藤: ${params.selfLimitConflict}` : '',
-      params.expectationPayoff ? `- ⑤ 期待の達成（意味反転）: ${params.expectationPayoff}` : '',
-      params.beyondAndRelease ? `- ⑥ 期待超えと世界観の解放: ${params.beyondAndRelease}` : '',
+      params.selfLimitConflict ? `- ④ 行き詰まり・エスカレーション／違和感: ${params.selfLimitConflict}` : '',
+      params.expectationPayoff ? `- ⑤ 達成・反転（真相／逆転／奇策）: ${params.expectationPayoff}` : '',
+      params.beyondAndRelease ? `- ⑥ 期待超えの余韻（解放／大オチ／戦慄）: ${params.beyondAndRelease}` : '',
       params.subplotBinding ? `- ⑦ サブプロット・裏事情の結束先: ${params.subplotBinding}` : '',
-      '- 結束厳守: サブプロット・期待超えの小道具を独立させず、必ず共通モチーフと主人公の傷・世界観の抑圧へ直結させること。',
+      '- 結束厳守: サブプロット・期待超えの小道具を独立させず、必ず共通モチーフへ直結させること。選択した展開構造の型に合わない湿っぽい説教や無理なハッピーエンドへ流さないこと。',
     ].filter(Boolean).join('\n');
   }
 

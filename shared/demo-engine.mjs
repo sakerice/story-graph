@@ -3,6 +3,7 @@
 
 import { buildConceptSvg, svgToDataUri } from './svg-art.mjs';
 import {
+  SYNERGY_MODES,
   HOOK_TYPES,
   FULFILLMENT_MODES,
   BEYOND_PATTERNS,
@@ -134,6 +135,7 @@ export async function demoGenerate(compiled) {
           '- 作品規模に対して過剰なサブキャラ・説明セリフ・第2の事件は入れず、1つの因果線と反転へ焦点を絞る。',
           '',
           '### ⑤ 仕掛け結束マップ（感情の核・共通モチーフ）',
+          `- 展開構造の型: ${SYNERGY_MODES.find((m) => m.id === synergy.synergyMode)?.label || synergy.synergyMode || '抑圧→解放・継承型'}（\`${synergy.synergyMode || 'oppression-release'}\`）`,
           `- 核・共通モチーフ: **${synergy.anchorMotif || seed.coreAnchor || twist.anchorObject || beyond.foreshadowItem || '物語全体を貫くひとつの具体物'}**`,
           `- ① 世界観の抑圧 → ${synergy.worldOppression || stressArc.structuralWall || seed.settingSummary || '主人公が息苦しさを感じる環境・制度'}`,
           `- ② 主人公の傷と反動 → ${synergy.woundAndReaction || opening.personalStake || conflict.dilemmaA || '過去の喪失や思い込みから生まれる譲れないルール'}`,

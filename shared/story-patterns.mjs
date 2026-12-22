@@ -1,5 +1,6 @@
 // 面白さデザインパターン＆汎用診断フレームワークのバレルエクスポート
 export {
+  SYNERGY_MODES,
   PATTERN_CATEGORIES,
   GENERAL_REVIEW_FRAMEWORK,
   SUBPLOT_ROLES,
@@ -30,6 +31,7 @@ export {
   auditBlueprintStructure,
   auditProseCraft,
   auditProseSemantics,
+  auditPortfolioDiversity,
   parseDiagnosisVerdicts,
   extractCardSummary,
 } from './patterns/audit.mjs';

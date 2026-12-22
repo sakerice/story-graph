@@ -16,7 +16,9 @@ import {
   auditBlueprintStructure,
   auditProseCraft,
   auditProseSemantics,
+  auditPortfolioDiversity,
   parseDiagnosisVerdicts,
+  SYNERGY_MODES,
   RHETORIC_DEVICES,
 } from '../shared/story-patterns.mjs';
 import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
@@ -202,19 +204,62 @@ test('auditProseSemantics が逆接の対象ズレ・感情の直説明を検出
   assert.ok(auditProseSemantics(flatEmotion).some((w) => w.includes('修辞・表現の余地')));
 });
 
-test('完全新作5作品すべてが旧作残骸ゼロ・25枚実画像存在・因果/結束/2段目Why/語彙意味論全合格・X-Ray完全一致である', () => {
+test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多様性を正しく検査する', () => {
+  assert.deepEqual(
+    SYNERGY_MODES.map((m) => m.id),
+    ['oppression-release', 'comedy-escalation', 'heist-outwit', 'ironic-twist', 'simple-joy'],
+  );
+  assert.ok(PATTERN_PRESETS.synergy.length >= 6);
+
+  // 喜劇モードでは「抑圧・解放」を強制せず喜劇構成として合格すること
+  const comedyRes = auditSynergyChain({
+    synergyMode: 'comedy-escalation',
+    spineText: '## 因果\n- 共通モチーフ: 急須の蓋\n- ズレ・企み: 詐欺口上\n- ペース握り・とぼけ: 落語調で誘導\n- 連鎖エスカレーション: ボロが膨らむ\n- 逆転オチ・爆笑: お見通しの罠で爆笑',
+    blueprintText: '### S1 ズレ\n### S2 加速\n### S3 逆転オチ\n裏の録音が合流してお見通しの爆笑',
+    subplotParams: { deepWhy: 'すぐ追い返すと逃げられるため自白と拠点を録音する防犯会長の合理的な作戦' },
+    length: 'light-novel',
+    hasSubplot: true,
+  });
+  assert.equal(comedyRes.ok, true, comedyRes.warnings.join(' / '));
+
+  // 多様性監査：同一モード偏重を検出する
+  const clones = Array.from({ length: 4 }, (_, i) => ({
+    title: `同型${i}`,
+    genre: '職業ドラマ',
+    boards: {
+      scenario: {
+        nodes: [
+          { type: 'scenario-seed', params: { length: 'light-novel' } },
+          { type: 'pattern-synergy', params: { synergyMode: 'oppression-release' } },
+          { type: 'scenario-draft', output: '亡き師匠が遺した補正式で救われた。' },
+        ],
+      },
+    },
+  }));
+  const badDiv = auditPortfolioDiversity(clones);
+  assert.equal(badDiv.ok, false);
+  assert.ok(badDiv.warnings.some((w) => w.includes('展開構造の偏重')));
+  assert.ok(badDiv.warnings.some((w) => w.includes('定型モチーフの重複')));
+});
+
+test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像存在・多様性＆全監査合格・X-Ray完全一致である', () => {
   const works = createShowcaseProjects();
-  assert.equal(works.length, 5);
+  assert.equal(works.length, 6);
   assert.deepEqual(
     works.map((w) => w.title),
     [
-      '午前四時のパン焼き窯',
+      '七十二歳、詐欺師を落語に誘う',
+      '竜の税金は、笑い声で払え',
+      '完璧な記憶消去クリニックの七人目',
       '軌道エレベーターの最終点検',
-      '雪国の調律師と凍った鍵盤',
-      '古書店街の偽書鑑定',
+      '午前四時のパン焼き窯',
       'あかい長ぐつと水たまり',
     ],
   );
+
+  // ポートフォリオ多様性監査も完全合格
+  const div = auditPortfolioDiversity(works);
+  assert.equal(div.ok, true, `多様性警告: ${div.warnings.join(' / ')}`);
 
   const forbidden = ['潮待ち', '最終便の窓あかり', '雲の上の七秒ルール', '閉店前のコインランドリー', '石杭浜', '合言葉', 'ここを離れる私'];
   for (const work of works) {
@@ -238,7 +283,7 @@ test('完全新作5作品すべてが旧作残骸ゼロ・25枚実画像存在�
 
     assert.ok(spineOut.length >= 60, `${work.title} に因果の背骨がありません`);
     assert.ok(bpOut.length >= 80, `${work.title} に場面構成がありません`);
-    assert.equal(auditStorySpine(spineOut, { length: seed.length }).ok, true, `${work.title} の因果の背骨が警告あり: ${auditStorySpine(spineOut, { length: seed.length }).warnings.join(' / ')}`);
+    assert.equal(auditStorySpine(spineOut, { length: seed.length, synergyMode: synergyParams.synergyMode }).ok, true, `${work.title} の因果の背骨が警告あり: ${auditStorySpine(spineOut, { length: seed.length, synergyMode: synergyParams.synergyMode }).warnings.join(' / ')}`);
     const synRes = auditSynergyChain({
       spineText: spineOut,
       blueprintText: bpOut,
@@ -272,14 +317,14 @@ test('完全新作5作品すべてが旧作残骸ゼロ・25枚実画像存在�
 
     // 氷山フィルタと5枚の実画像（ディスク存在確認）
     assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-story-brief'), `${work.title} に氷山フィルタがありません`);
-    assert.match(work.coverImage, /^\/art\/(bakery|elevator|tuner|rarebook|boots)\/scene-art\.jpg$/);
+    assert.match(work.coverImage, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots)\/scene-art\.jpg$/);
     const imgNodes = [
       ...work.boards.character.nodes.filter((n) => n.image),
       ...work.boards.world.nodes.filter((n) => n.image),
     ];
     assert.equal(imgNodes.length, 5, `${work.title} の画像ノード数が5枚ではありません`);
     for (const imgNode of imgNodes) {
-      assert.match(imgNode.image, /^\/art\/(bakery|elevator|tuner|rarebook|boots)\/[^/]+\.jpg$/);
+      assert.match(imgNode.image, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots)\/[^/]+\.jpg$/);
       if (existsSync(resolve(PUBLIC_DIR, 'art/boots/scene-art.jpg'))) {
         assert.ok(existsSync(resolve(PUBLIC_DIR, '.' + imgNode.image)), `画像ファイルが存在しません: ${imgNode.image}`);
       }

@@ -156,8 +156,7 @@ flowchart TD
   - `npm run build` → `node scripts/build-static.mjs`（`dist/` 70ファイル生成）
   - `npm run build:ios` → `npm run build && npx cap sync ios`（Capacitor 8 + SPM / `ios/`）
   - `npm run open:ios` → Xcode で `ios/App/App.xcodeproj` を開く
-  - Cloudflare Pages 本番：`https://story-graph.pages.dev/`（`wrangler@3` 使用、`main` マージ・デプロイはユーザー承認後のみ）。
-  - カスタムドメイン：`https://story-graph.srapps.us/`（開通・HTTPS 200 確認済み）。
+  - Cloudflare Pages 本番：`https://story-graph.srapps.us/` / `https://story-graph.pages.dev/`（`wrangler@3` Direct Upload、v6 `2026-12-23-pov-depth-art-v6` 稼働中、`main` マージ・デプロイはユーザー承認後のみ）。
 
 ---
 

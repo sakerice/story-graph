@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/admob-prod-ids` の `main` マージ・本番デプロイ（`app-ads.txt` 配信）＆TestFlight / App Store Connect 登録** | StoryGraph 専用 AdMob 本番 ID（`ca-app-pub-4528937548485493~9356550498`・最大レーティング **G**）と `public/app-ads.txt` を反映済み（33/33テスト PASS、`build:ios` 71ファイル、`xcodebuild` Simulator Build 成功）。`srapps-billing/legal/ads/` 追記と App Store Connect 登録・Xcode 署名が残り。 | `feat/admob-prod-ids` を `main` へマージして `https://story-graph.srapps.us/app-ads.txt` を公開してよいか、また `srapps-billing/legal/ads/` への追記も続けて行うか。 | 本番反映して TestFlight へ |
+| 1 | **`srapps-billing/legal/ads/` 追記・App Store Connect 登録・Xcode 署名 / TestFlight** | StoryGraph 専用 AdMob 本番 ID・`app-ads.txt` は `main` マージ＆`https://story-graph.srapps.us/app-ads.txt` で公開済み（33/33テスト PASS、`xcodebuild` Simulator Build 成功）。 | `srapps-billing/legal/ads/` への追記、App Store Connect 登録（[IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md)）、Xcode 署名・TestFlight へ進めるか。 | 法的文書追記＆App Store Connect 登録へ |
 
 ---
 
@@ -38,6 +38,15 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-24 03:10｜AdMob 本番 ID ＆ `app-ads.txt` を `main` マージ＆本番デプロイ
+- **ブランチ**: `main`（`feat/admob-prod-ids` `3b76432` を fast-forward マージ、`origin/main` へ push）
+- **デプロイ先**: Cloudflare Pages `story-graph`（Direct Upload、`https://1ce42af8.story-graph.pages.dev` → `https://story-graph.srapps.us/`）
+- **検証**:
+  - `npm test` **33 / 33 PASS**、`npm run build` 成功（`dist/` **71ファイル**）。
+  - `https://story-graph.srapps.us/`：`HTTP 200`。
+  - `https://story-graph.srapps.us/app-ads.txt` & `https://story-graph.pages.dev/app-ads.txt`：`HTTP 200`（`text/plain`、`google.com, pub-4528937548485493, DIRECT, f08c47fec0942fa0` 確認済み）。
+  - `https://story-graph.srapps.us/js/ads.mjs`：`HTTP 200`（本番 ID 3件・`isTesting: false` 確認済み）。
 
 ### 2026-12-23 23:35｜StoryGraph 専用 AdMob 本番 ID 発行・反映＆`app-ads.txt` 追加
 - **ブランチ**: `feat/admob-prod-ids`（`main` `6b81a2a` から派生・未マージ・未デプロイ）

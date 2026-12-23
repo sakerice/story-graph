@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`srapps-billing/legal/ads/` 追記・App Store Connect 登録・Xcode 署名 / TestFlight** | StoryGraph 専用 AdMob 本番 ID・`app-ads.txt` は `main` マージ＆`https://story-graph.srapps.us/app-ads.txt` で公開済み（33/33テスト PASS、`xcodebuild` Simulator Build 成功）。 | `srapps-billing/legal/ads/` への追記、App Store Connect 登録（[IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md)）、Xcode 署名・TestFlight へ進めるか。 | 法的文書追記＆App Store Connect 登録へ |
+| 1 | **Xcode Archive → TestFlight 実機確認 → App Store 審査提出（スクリーンショット・説明文）** | AdMob 本番 ID・`app-ads.txt`・法的文書（`srapps-billing` `ed665c6`）・アプリ内法的リンク・`DEVELOPMENT_TEAM = E8399GGFDM`・App Store Connect 登録（Apple ID `6851334432`、**4+**、無料、日本のみ、プライバシー7項目公開済み）まで完了。 | `npm run open:ios` で Xcode Archive → TestFlight アップロード・実機確認後、スクリーンショット＆説明文を用意して審査提出へ進めるか。 | TestFlight 実機確認後に審査提出 |
 
 ---
 
@@ -20,6 +20,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-24 | **App Store Connect 初期登録・法的文書追記・Xcode Team 設定完了** | Apple ID `6851334432`（`us.srapps.storygraph`）、年齢区分 `4+`（広告: はい）、コンテンツ配信権 `いいえ`、無料・日本のみ、プライバシー7項目公開済み。Team ID は `buzz-shop-map` と同一の `E8399GGFDM`。 |
 | 2026-12-23 | **StoryGraph 専用 AdMob 本番 ID 発行・最大レーティング G 設定・`app-ads.txt` 配置** | `pub-4528937548485493` で新規アプリ（ストア未掲載）・バナー/インタースティシャル2ユニットを作成し、`kasanete` 固有 ID の流用ゼロをテストで担保。 |
 | 2026-12-23 | **v6＋モバイルタッチUI・iOS対応を `main` マージ＆本番デプロイ完了** | `story-graph.srapps.us` / `story-graph.pages.dev` へ v6（`SHOWCASE_VERSION = 2026-12-23-pov-depth-art-v6`、全6作品・30枚アート）を反映・疎通確認済み。 |
 | 2026-12-23 | **カスタムドメイン `story-graph.srapps.us` 開通** | Cloudflare Pages へのカスタムドメイン紐付け・HTTPS 200・静的アセット（CSS/JS）配信を確認済み。 |
@@ -38,6 +39,14 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-24 05:45｜App Store Connect 登録・法的文書追記・Xcode Team 設定＆法的リンク本番反映
+- **リポジトリ**:
+  - `story-graph`（`main` `cf2458c`、Cloudflare Pages `https://9f479484.story-graph.pages.dev` → `https://story-graph.srapps.us/`）：`DEVELOPMENT_TEAM = E8399GGFDM;` 設定、フッター＆`AI接続`モーダル内への法的リンク（プライバシーポリシー・外部送信に関する公表・お問い合わせ）追加。`npm test` **33 / 33 PASS**、`npm run build:ios` **71ファイル**同期。
+  - `srapps-billing`（`main` `ed665c6` push 済み）：`legal/ads/privacy.md` と `legal/ads/external-transmission.md` に `StoryGraph（Web 版・iOS アプリ）` を追記（`npm run build -w @sakerice/srapps-legal-site` 5ページ成功）。
+- **App Store Connect（Apple ID: `6851334432`）**:
+  - Developer Portal で Explicit Bundle ID `us.srapps.storygraph` 新規登録。
+  - `StoryGraph - 物語構成スタジオ` 作成、サブタイトル・カテゴリ（グラフィック／デザイン＋ブック）・コンテンツ配信権（`いいえ`）・年齢制限指定（**`4+`**、広告: はい）・価格（無料）・配信地域（日本のみ）・App のプライバシー（AdMob 7項目公開済み）・1.0 URL 類／著作権をすべて保存済み（審査提出は未実施）。
 
 ### 2026-12-24 03:10｜AdMob 本番 ID ＆ `app-ads.txt` を `main` マージ＆本番デプロイ
 - **ブランチ**: `main`（`feat/admob-prod-ids` `3b76432` を fast-forward マージ、`origin/main` へ push）

@@ -4,10 +4,13 @@
 
 ---
 
-## 1. App Store Connect 登録値
+## 1. App Store Connect 登録値（完了済み / Apple ID: `6851334432`）
+
+`us.srapps.storygraph` を Apple Developer Portal で新規作成し、App Store Connect の基本情報・価格（無料・日本のみ）・年齢制限指定（**4+**）・コンテンツ配信権（**いいえ**）・App のプライバシー（AdMob 7項目公開済み）・1.0 URL 類をすべて保存済みです。
 
 | 欄 | 値 |
 | --- | --- |
+| Apple ID | `6851334432` |
 | 名前 | StoryGraph - 物語構成スタジオ |
 | サブタイトル | ノードで物語・キャラ・世界観を設計 |
 | Bundle ID（本番） | `us.srapps.storygraph` |
@@ -15,12 +18,14 @@
 | SKU | `story-graph-ios` |
 | 価格 | 無料 |
 | 配信地域 | 日本のみ（EU の DSA は「トレーダーではない、または EU に配信しない」で申告） |
-| カテゴリ | グラフィック/デザイン（または仕事効率化）、2つ目にブック |
-| 年齢区分 | 4+（ユーザー作成テキスト・広告の最大レーティングは G） |
+| カテゴリ | グラフィック／デザイン、2つ目にブック |
+| 年齢区分 | **4+**（広告: はい、その他: いいえ/なし、AdMob 最大レーティング: **G**） |
+| コンテンツ配信権 | いいえ（サードパーティ製コンテンツを含まない） |
 | 最低 iOS | 17.0（iPhone・iPad 両対応） |
 | プライバシーポリシー URL | `https://srapps.us/legal/privacy` |
 | サポート URL | `https://srapps.us/legal/privacy` |
 | マーケティング URL | `https://story-graph.srapps.us` |
+| 著作権 | `2026 SRApps Lab` |
 | 利用規約（EULA） | Apple の標準 EULA |
 
 ---
@@ -43,13 +48,14 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 
 ---
 
-## 3. 法的文書・プライバシー申告
+## 3. 法的文書・プライバシー申告（反映済み）
 
-- **`srapps-billing/legal/ads/` へ追記**:
-  - `StoryGraph`（iOS アプリ版・AdMob 利用・端末内 IndexedDB 保存・任意のユーザー API キー直接通信）の項目を追加する。
-- **`https://srapps.us/app-ads.txt`**: 既存公開済みのファイルをそのまま共用。
-- **App Store Connect「App のプライバシー」**:
-  - `kasanete` と同様に、AdMob（Google Mobile Ads SDK）経由の「おおよその場所」「デバイス ID（トラッキング: はい）」「製品の操作」「広告データ」「パフォーマンス／診断／クラッシュデータ」を申告。
+- **`srapps-billing/legal/ads/` へ追記済み**（`ed665c6` / `main` push 済み）：
+  - `privacy.md` と `external-transmission.md` に `StoryGraph（Web 版・iOS アプリ）` の項目を追加。
+- **`https://story-graph.srapps.us/app-ads.txt` および `https://srapps.us/app-ads.txt`**: 両方公開済み。
+- **アプリ内法的リンク配置済み**：控えめな1行フッターおよび `AI接続` モーダル内から `プライバシーポリシー`・`外部送信に関する公表`・`お問い合わせ` へ遷移可能。
+- **App Store Connect「App のプライバシー」**（公開済み）：
+  - AdMob 7項目（おおよその場所・デバイス ID［トラッキング: はい］・製品の操作・広告データ・パフォーマンスデータ・その他の診断データ・クラッシュデータ）を申告済み。
   - StoryGraph 本体としてはユーザー作品を運営者サーバーへ送信しない（端末内 IndexedDB 保存のみ）。
 
 ---

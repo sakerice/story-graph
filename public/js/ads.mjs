@@ -5,11 +5,11 @@
 import { isNativeIos } from './native-bridge.mjs';
 
 export const AD_CONFIG = {
-  // Google 公式 iOS テスト ID（本番審査前に StoryGraph 専用の AdMob アプリ/ユニット ID へ差し替え）
-  appId: 'ca-app-pub-3940256099942544~1458002511',
-  bannerId: 'ca-app-pub-3940256099942544/2934735716',
-  interstitialId: 'ca-app-pub-3940256099942544/4411468910',
-  isTesting: true,
+  // StoryGraph（iOS）専用の AdMob 本番 ID（パブリッシャー: pub-4528937548485493 / 最大レーティング: G）
+  appId: 'ca-app-pub-4528937548485493~9356550498',
+  bannerId: 'ca-app-pub-4528937548485493/9693435725',
+  interstitialId: 'ca-app-pub-4528937548485493/1468808846',
+  isTesting: false,
 };
 
 const STORAGE_KEY = 'storygraph_ad_history_v1';

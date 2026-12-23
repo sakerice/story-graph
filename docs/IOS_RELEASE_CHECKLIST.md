@@ -25,19 +25,21 @@
 
 ---
 
-## 2. AdMob 本番 ID の発行と差し替え箇所
+## 2. AdMob 本番 ID の発行と反映（完了済み）
 
-現在は **Google 公式 iOS テスト ID** を入れています（`kasanete` / `buzzmap` の ID は流用していません）。
-AdMob 管理画面で **StoryGraph（iOS）専用** のアプリと広告ユニット2つを発行し、以下3箇所だけ差し替えてください。
+AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用** のアプリ・広告ユニット2件・最大レーティング **G** を作成し、以下へ反映済みです（`kasanete` / `buzzmap` の固有 ID は流用していません）。
 
-1. `ios/App/App.xcodeproj/project.pbxproj`
-   - `STORYGRAPH_GAD_APP_ID = "ca-app-pub-3940256099942544~1458002511";`（Debug / Release）
-2. `public/js/ads.mjs`
-   - `AD_CONFIG.appId` / `AD_CONFIG.bannerId` / `AD_CONFIG.interstitialId`
-   - `AD_CONFIG.isTesting: false`
-3. 広告の最大コンテンツレーティングを AdMob 側で **G** に設定。
+- **アプリ ID**：`ca-app-pub-4528937548485493~9356550498`（ストア掲載: いいえ）
+- **バナー（`storygraph_ios_banner`）**：`ca-app-pub-4528937548485493/9693435725`
+- **インタースティシャル（`storygraph_ios_interstitial`）**：`ca-app-pub-4528937548485493/1468808846`
+- **最大広告コンテンツ レーティング**：**G**（一般ユーザー／PG・T・MA ブロック）
 
-> **注意**: 実機確認では自分の本番広告をタップしないでください（AdMob ポリシー違反）。シミュレーターでは SDK が自動でテスト広告になります。
+反映済み箇所：
+1. `ios/App/App.xcodeproj/project.pbxproj`：`STORYGRAPH_GAD_APP_ID = "ca-app-pub-4528937548485493~9356550498";`（Debug / Release）
+2. `public/js/ads.mjs`：`AD_CONFIG.appId` / `bannerId` / `interstitialId` および `isTesting: false`
+3. `public/app-ads.txt`：`google.com, pub-4528937548485493, DIRECT, f08c47fec0942fa0`（`main` デプロイで `https://story-graph.srapps.us/app-ads.txt` から配信）
+
+> **注意**: 実機確認では自分の本番広告をタップしないでください（AdMob ポリシー違反）。App Store 公開後に AdMob 管理画面で「アプリストアにリンク」を行ってください。
 
 ---
 

@@ -53,6 +53,7 @@ async function build() {
     'index.html',
     'favicon.svg',
     '_headers',
+    'app-ads.txt',
     'js/browser-store.mjs',
     'js/browser-runner.mjs',
     'js/native-bridge.mjs',

@@ -41,12 +41,18 @@ test('interstitialAllowed が初日抑止・クールダウン・1日3回上限�
   );
 });
 
-test('AD_CONFIG に他アプリ（kasanete等）の本番AdMob IDが混入していない', () => {
+test('AD_CONFIG に他アプリ（kasanete等）の固有AdMob IDが混入せず、本番形式・app-ads.txtと整合している', async () => {
   const joined = JSON.stringify(AD_CONFIG);
-  assert.ok(!joined.includes('4528937548485493'), '他アプリのAdMob IDが混入しています');
-  assert.match(AD_CONFIG.appId, /^ca-app-pub-\d+~\d+$/);
-  assert.match(AD_CONFIG.bannerId, /^ca-app-pub-\d+\/\d+$/);
-  assert.match(AD_CONFIG.interstitialId, /^ca-app-pub-\d+\/\d+$/);
+  for (const otherId of ['1941979381', '8176215242', '5781649488']) {
+    assert.ok(!joined.includes(otherId), `kasaneteの固有AdMob ID(${otherId})が混入しています`);
+  }
+  assert.match(AD_CONFIG.appId, /^ca-app-pub-4528937548485493~\d+$/);
+  assert.match(AD_CONFIG.bannerId, /^ca-app-pub-4528937548485493\/\d+$/);
+  assert.match(AD_CONFIG.interstitialId, /^ca-app-pub-4528937548485493\/\d+$/);
+  assert.equal(AD_CONFIG.isTesting, false);
+
+  const appAds = await readFile(resolve(ROOT, 'public/app-ads.txt'), 'utf8');
+  assert.equal(appAds.trim(), 'google.com, pub-4528937548485493, DIRECT, f08c47fec0942fa0');
 });
 
 test('iOS設定ファイル（capacitor.config.json / Info.plist / PrivacyInfo / AppIcon / pbxproj）が揃っている', async () => {
@@ -61,7 +67,7 @@ test('iOS設定ファイル（capacitor.config.json / Info.plist / PrivacyInfo /
   assert.ok(plist.includes('<key>NSUserTrackingUsageDescription</key>'));
   assert.ok(plist.includes('<key>SKAdNetworkItems</key>'));
   assert.ok(plist.includes('<key>ITSAppUsesNonExemptEncryption</key>'));
-  assert.ok(!plist.includes('4528937548485493'));
+  assert.ok(!plist.includes('1941979381'));
 
   const privacy = await readFile(resolve(ROOT, 'ios/App/App/PrivacyInfo.xcprivacy'), 'utf8');
   assert.ok(privacy.includes('NSPrivacyAccessedAPICategoryUserDefaults'));
@@ -75,5 +81,7 @@ test('iOS設定ファイル（capacitor.config.json / Info.plist / PrivacyInfo /
   assert.ok(pbx.includes('PRODUCT_BUNDLE_IDENTIFIER = us.srapps.storygraph;'));
   assert.ok(pbx.includes('TARGETED_DEVICE_FAMILY = "1,2";'));
   assert.ok(pbx.includes('PrivacyInfo.xcprivacy in Resources'));
-  assert.ok(pbx.includes('STORYGRAPH_GAD_APP_ID = '));
+  const matches = [...pbx.matchAll(/STORYGRAPH_GAD_APP_ID = "([^"]+)";/g)].map((m) => m[1]);
+  assert.equal(matches.length, 2, 'Debug/Release 両方に STORYGRAPH_GAD_APP_ID が必要です');
+  assert.deepEqual(matches, [AD_CONFIG.appId, AD_CONFIG.appId]);
 });

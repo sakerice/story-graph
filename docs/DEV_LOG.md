@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **iOS 1.0 アプリ版（`feat/native-ios-app`）の確認と AdMob ID 発行** | Capacitor 8 + SPM で `ios/` プロジェクト生成・AdMob/ATT・共有・Haptics・2本指ピンチズーム・スマホ用ボトムシート・1024pxアイコン・`PrivacyInfo.xcprivacy` 実装済み（33/33テスト PASS、`xcodebuild` Simulator Build 成功、`main` へマージ済み）。現在は Google 公式テスト ID。 | 実機/シミュレータで確認の上、StoryGraph 専用の AdMob アプリ/ユニット ID を発行するか、および [IOS_RELEASE_CHECKLIST.md](file:///Users/nariiwa/Projects/story-graph/docs/IOS_RELEASE_CHECKLIST.md) の App Store Connect 登録内容で問題ないか。 | テスト確認後に AdMob ID 発行＆TestFlight |
+| 1 | **`feat/admob-prod-ids` の `main` マージ・本番デプロイ（`app-ads.txt` 配信）＆TestFlight / App Store Connect 登録** | StoryGraph 専用 AdMob 本番 ID（`ca-app-pub-4528937548485493~9356550498`・最大レーティング **G**）と `public/app-ads.txt` を反映済み（33/33テスト PASS、`build:ios` 71ファイル、`xcodebuild` Simulator Build 成功）。`srapps-billing/legal/ads/` 追記と App Store Connect 登録・Xcode 署名が残り。 | `feat/admob-prod-ids` を `main` へマージして `https://story-graph.srapps.us/app-ads.txt` を公開してよいか、また `srapps-billing/legal/ads/` への追記も続けて行うか。 | 本番反映して TestFlight へ |
 
 ---
 
@@ -20,6 +20,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-23 | **StoryGraph 専用 AdMob 本番 ID 発行・最大レーティング G 設定・`app-ads.txt` 配置** | `pub-4528937548485493` で新規アプリ（ストア未掲載）・バナー/インタースティシャル2ユニットを作成し、`kasanete` 固有 ID の流用ゼロをテストで担保。 |
 | 2026-12-23 | **v6＋モバイルタッチUI・iOS対応を `main` マージ＆本番デプロイ完了** | `story-graph.srapps.us` / `story-graph.pages.dev` へ v6（`SHOWCASE_VERSION = 2026-12-23-pov-depth-art-v6`、全6作品・30枚アート）を反映・疎通確認済み。 |
 | 2026-12-23 | **カスタムドメイン `story-graph.srapps.us` 開通** | Cloudflare Pages へのカスタムドメイン紐付け・HTTPS 200・静的アセット（CSS/JS）配信を確認済み。 |
 | 2026-12-23 | **iOS ネイティブアプリは Capacitor 8 + SPM／無料＋AdMob/ATT／iPhone・iPad 両対応** | `srapps-billing/README.md`・`kasanete`・`buzzmap` の共通流儀に揃え、既存 Web ソース（ゼロバンドラ ESM）をそのまま包装する。Bundle ID は `us.srapps.storygraph`（開発 `.dev`）。他アプリの AdMob ID は絶対に流用しない。 |
@@ -37,6 +38,15 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-23 23:35｜StoryGraph 専用 AdMob 本番 ID 発行・反映＆`app-ads.txt` 追加
+- **ブランチ**: `feat/admob-prod-ids`（`main` `6b81a2a` から派生・未マージ・未デプロイ）
+- **内容**:
+  - App 内ブラウザ（`webview_browser` / `Model: "flash"`）で Google AdMob（`pub-4528937548485493`）へアクセスし、`StoryGraph`（iOS・ストア未掲載）を新規作成。
+  - 発行 ID：`appId = ca-app-pub-4528937548485493~9356550498` / `bannerId = ca-app-pub-4528937548485493/9693435725`（`storygraph_ios_banner`）/ `interstitialId = ca-app-pub-4528937548485493/1468808846`（`storygraph_ios_interstitial`）。
+  - 最大広告コンテンツ レーティングをアプリ単位で **G**（一般ユーザー／PG・T・MA ブロック）に設定・保存しリロード後も維持を確認。
+  - `ios/App/App.xcodeproj/project.pbxproj`（Debug/Release）、`public/js/ads.mjs`（`isTesting: false`）、`public/app-ads.txt`、`scripts/build-static.mjs`（`required` に `'app-ads.txt'`）、`tests/native-ads.test.mjs`（`kasanete` 固有 ID 流用禁止・`app-ads.txt` 整合・`pbxproj` 一致検証）を更新。
+- **検証**: `npm test` **33 / 33 PASS**、`npm run build:ios` 成功（`dist/` **71ファイル** → `ios/App/App/public` 同期・SPM 5プラグイン更新）、`xcodebuild` iOS Simulator Debug ビルド **`** BUILD SUCCEEDED **`**（31秒・exit 0）。
 
 ### 2026-12-23 08:42｜v6＋モバイルタッチUI・iOS対応を `main` マージ＆本番デプロイ
 - **ブランチ**: `main`（`feat/native-ios-app` `2ab37bb` を fast-forward マージ、`origin/main` へ push）

@@ -1236,6 +1236,30 @@ html.is-native-ios .sg-dialog {
   max-block-size: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
 }
 
+/* ====== 法的情報フッター（控えめな1行） ====== */
+.site-legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 14px calc(16px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px) + var(--sg-ad-banner-h, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  border-block-start: 1px solid var(--sg-line);
+  font-size: 12px;
+  color: var(--sg-muted);
+}
+.site-legal-footer a {
+  color: var(--sg-muted);
+  text-decoration: none;
+}
+.site-legal-footer a:hover {
+  color: var(--sg-ink);
+  text-decoration: underline;
+}
+body:has(#view-studio:not([hidden])) .site-legal-footer {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

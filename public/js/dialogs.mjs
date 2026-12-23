@@ -160,6 +160,17 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
     wrap.append(keySection);
   }
 
+  wrap.append(
+    el('div', {
+      style: 'border-top:1px solid var(--sg-line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:12px;color:var(--sg-muted);',
+    }, [
+      el('strong', { text: '法的情報・お問い合わせ', style: 'color:var(--sg-ink);font-size:12px;' }),
+      el('a', { href: 'https://srapps.us/legal/privacy', target: '_blank', rel: 'noopener noreferrer', class: 'text-link', text: 'プライバシーポリシー' }),
+      el('a', { href: 'https://srapps.us/legal/external-transmission', target: '_blank', rel: 'noopener noreferrer', class: 'text-link', text: '外部送信に関する公表' }),
+      el('a', { href: 'mailto:contact@srapps.us', class: 'text-link', text: '広告について報告・お問い合わせ' }),
+    ]),
+  );
+
   openModal('AIプロバイダ設定', wrap, true);
 }
 

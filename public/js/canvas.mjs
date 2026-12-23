@@ -829,7 +829,7 @@ export function renderStudio(container, state, actions) {
       })
     : null;
 
-  body.append(wrap, mobileTrigger, backdrop, inspector);
+  body.append(...[wrap, mobileTrigger, backdrop, inspector].filter(Boolean));
   container.append(body);
 
   requestAnimationFrame(() => {

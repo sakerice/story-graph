@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
+| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ（`3840×1646`）・検索結果（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続（`no active webview browser windows connected to Language Server`）のため、画像アップロードおよび App Review 連絡先情報の自動転記は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ画像ドロップ＆App Review連絡先入力（既存アプリと同一値）＆保存（または webview 接続後の再実行指示）、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋画像登録＆実機確認後に審査提出 |
 
 ---
 
@@ -41,6 +41,15 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 03:05｜プロダクトページ ヘッダ＆検索結果画像を作成／連絡先設定は webview 未接続で停止
+- **ヘッダ＆検索結果画像（`kasanete-store` 仕様準拠・`sips` 検証＆目視確認済み）**:
+  - `header-3840x1646.png`（`3840 × 1646` RGB PNG / `hasAlpha=no` / 文字焼き込みなし、セーフゾーン `1646×661`）
+  - `search-3840x2560.png`（`3840 × 2560` RGB PNG / `hasAlpha=no` / 文字焼き込みなし、セーフゾーン `2168×1030`）
+  - 出力先: `~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/ヘッダと検索結果/`
+  - スクリプト: `~/Projects/story-graph-archive/notes/2026-12-25_ヘッダと検索結果画像生成_compose_header_search.py`（セーフゾーン確認プレビューも `notes/` に保存）
+  - 構成: StoryGraph クリムゾン背景に、左4枚のキャラ／表情／衣装カードから白いベジェ配線と4色ポートが「ノード編集＋X-Ray ハイライト」UIパネルへ収束し、右に6異種メディアアート（バンド・デシネ／35mmシネマ／浮世絵木版画／水彩／グラフィック・インク／貼り絵コラージュ）の3パネルを並べる構成。
+- **App Review 連絡先情報の転記・保存**: 組み込み `webview_browser` が `no active webview browser windows connected to Language Server` を返したため、リトライせず未実施のまま報告。
 
 ### 2026-12-25 02:54｜App Store スクリーンショットを現行規定サイズ（RGB PNG 透過なし）へ再生成
 - **原因**: 前回の `1290×2796` / `2048×2732`（旧世代サイズ）では App Store Connect で「サイズが無効です」と弾かれたため、`kasanete-store` / `buzzmap-files` の通過済みサイズに照合して再生成。

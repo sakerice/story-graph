@@ -74,6 +74,7 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 - **`StoryGraph 1.0 (1)`** / **`StoryGraph 1.0 (2)`**（`canvas.mjs` の `"null"` 混入＆iPad 2カラム崩れ修正版）を Release Archive → App Store Connect（TestFlight）へアップロード済み（`** EXPORT SUCCEEDED **`、`GoogleMobileAds` / `UserMessagingPlatform` の dSYM 欠落警告2件は Google 配布仕様で影響なし）。
 - App Store Connect の `1.0 提出準備中` 下書きへ **ビルド `1.0 (2)` 選択・プロモ文・概要・キーワード・審査メモ** を保存済み。
 - **残作業**：
-  1. スクリーンショット（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` `1320×2868` 5枚・`iPad_13/` `2064×2752` 5枚、予備 `iPhone_6.3/` `1206×2622` 5枚・透過なし RGB PNG）の App Store Connect へアップロード＆App Review 連絡先入力＆保存
-  2. TestFlight 実機確認（ATT 表示、バナー／全画面広告、2本指ピンチズーム、ボトムシート、共有シート、オフライン保存）
-  3. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」
+  1. スクリーンショット（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` `1320×2868` 5枚・`iPad_13/` `2064×2752` 5枚、予備 `iPhone_6.3/` `1206×2622` 5枚・透過なし RGB PNG）およびヘッダ・検索結果画像（`ヘッダと検索結果/` 配下 `header-3840x1646.png` `3840×1646`・`search-3840x2560.png` `3840×2560`・透過なし RGB PNG）の App Store Connect へアップロード
+  2. App Review 連絡先情報の入力＆保存（※組み込み webview ブラウザ未接続のため自動入力は未実施）
+  3. TestFlight 実機確認（ATT 表示、バナー／全画面広告、2本指ピンチズーム、ボトムシート、共有シート、オフライン保存）
+  4. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」

@@ -42,6 +42,14 @@
 
 ## 📝 開発ログ（新しいものが上）
 
+### 2026-12-25 02:54｜App Store スクリーンショットを現行規定サイズ（RGB PNG 透過なし）へ再生成
+- **原因**: 前回の `1290×2796` / `2048×2732`（旧世代サイズ）では App Store Connect で「サイズが無効です」と弾かれたため、`kasanete-store` / `buzzmap-files` の通過済みサイズに照合して再生成。
+- **新サイズ（計15枚・`sips` で `hasAlpha=no` 検証済み）**:
+  - `iPhone_6.9/`：**`1320 × 2868`**（5枚、`iphone_*.png`）
+  - `iPhone_6.3/`：**`1206 × 2622`**（予備5枚、`iphone63_*.png`）
+  - `iPad_13/`：**`2064 × 2752`**（5枚、`ipad_*.png`）
+- 旧サイズの `.jpg` ファイルは削除し、混在を解消済み。
+
 ### 2026-12-25 00:40｜ストア素材・X投稿ネタ・生成画像 127枚を `~/Projects/story-graph-archive/` へ整理集約
 - **対象**: `~/Projects/story-graph-archive/`（git 外・`CLAUDE.md` へ保管ルール追記）、`docs/IOS_RELEASE_CHECKLIST.md`
 - **整理内容**:

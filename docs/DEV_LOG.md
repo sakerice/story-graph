@@ -42,6 +42,16 @@
 
 ## 📝 開発ログ（新しいものが上）
 
+### 2026-12-25 00:40｜ストア素材・X投稿ネタ・生成画像 127枚を `~/Projects/story-graph-archive/` へ整理集約
+- **対象**: `~/Projects/story-graph-archive/`（git 外・`CLAUDE.md` へ保管ルール追記）、`docs/IOS_RELEASE_CHECKLIST.md`
+- **整理内容**:
+  - `shots/2026-12-24_ストアスクリーンショット_1.0/`（`iPhone_6.9/`・`iPad_13/`・`生スクリーンショット/`）
+  - `shots/2026-12-24_iOSシミュレータ実起動とATT/`（iPhone 17 / iPad Pro 13-inch）
+  - `shots/2026-12-24_ノード編集バグ修正_前と後/`・`shots/2026-12-23_アプリアイコン候補/`・`shots/2026-12-23_画風進化_アニメ収束から6異種メディアへ/`（X投稿向け比較セット）
+  - `notes/`（登録原稿控え・`compose_store_shots.py`・`ExportOptions.plist`）
+  - `old/2026-12-25/brain-art-generations/`（生成画像 127枚を退避移動）
+  - Xcode DerivedData 一時ビルドキャッシュ（`archive-dd` / `sim-dd` 約 863MB）を削除し、会話一時領域を `1.0GB → 73MB` へ軽量化。
+
 ### 2026-12-25 00:32｜SEO・AIO 基盤（`feat/seo-aio`）を `main` マージ＆本番デプロイ
 - **ブランチ**: `main`（`feat/seo-aio` `3468e62` を fast-forward マージ、`origin/main` へ push。未マージブランチなし）
 - **デプロイ先**: Cloudflare Pages `story-graph`（`https://55b7abd1.story-graph.pages.dev` → `https://story-graph.srapps.us/`、14新規ファイル＋68既存、`1.24s`）

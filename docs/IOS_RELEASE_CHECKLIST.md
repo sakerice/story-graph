@@ -74,6 +74,6 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 - **`StoryGraph 1.0 (1)`** / **`StoryGraph 1.0 (2)`**（`canvas.mjs` の `"null"` 混入＆iPad 2カラム崩れ修正版）を Release Archive → App Store Connect（TestFlight）へアップロード済み（`** EXPORT SUCCEEDED **`、`GoogleMobileAds` / `UserMessagingPlatform` の dSYM 欠落警告2件は Google 配布仕様で影響なし）。
 - App Store Connect の `1.0 提出準備中` 下書きへ **ビルド `1.0 (2)` 選択・プロモ文・概要・キーワード・審査メモ** を保存済み。
 - **残作業**：
-  1. スクリーンショット10枚（`1290×2796` 5枚＋`2048×2732` 5枚）の App Store Connect へアップロード＆App Review 連絡先入力＆保存
+  1. スクリーンショット10枚（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` 5枚＋`iPad_13/` 5枚）の App Store Connect へアップロード＆App Review 連絡先入力＆保存
   2. TestFlight 実機確認（ATT 表示、バナー／全画面広告、2本指ピンチズーム、ボトムシート、共有シート、オフライン保存）
   3. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」

@@ -12,7 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
+| 1 | **`feat/seo-aio`（SEO/AIO 基盤）の本番マージ＆デプロイ** | `shared/seo.mjs`・`robots.txt`・`sitemap.xml`・`llms.txt`・`llms-full.txt`・`/guide/`・`/works/<slug>/` 6ページ・JSON-LD・ディープリンク・Smart App Banner を `feat/seo-aio` に実装済み（38/38テスト PASS、`dist/` 83ファイル、`build:ios` 同期完了）。 | 品質チェックのタイミングで `main` マージ＆Cloudflare Pages 本番デプロイしてよいか。 | 確認後に本番反映 |
+| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
 
 ---
 
@@ -20,6 +21,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-24 | **SEO/AIO は検索・AI検索ボット許可＆AI学習ボット拒否（`buzz-shop-map` 統一）** | `robots.txt` で `Googlebot` / `OAI-SearchBot` / `Claude-SearchBot` / `PerplexityBot` 等を許可しつつ `GPTBot` / `ClaudeBot` / `Google-Extended` 等を拒否し、`llms.txt`・`llms-full.txt`・静的 `/guide/`・`/works/<slug>/` 6ページを `shared/showcases/` から自動生成する。 |
 | 2026-12-24 | **ビルド `1.0 (2)` へ上げ、ノード編集 `"null"` / iPad 2カラム崩れを根治** | ストアスクショ撮影時に `public/js/canvas.mjs:832` の `body.append(..., backdrop, ...)` が `null` を文字列化して iPad 2カラムを壊しているのを発見し、審査提出前に修正・本番Web再デプロイ・TestFlight再送信完了。 |
 | 2026-12-24 | **App Store Connect 初期登録・法的文書追記・Xcode Team 設定完了** | Apple ID `6851334432`（`us.srapps.storygraph`）、年齢区分 `4+`（広告: はい）、コンテンツ配信権 `いいえ`、無料・日本のみ、プライバシー7項目公開済み。Team ID は `buzz-shop-map` と同一の `E8399GGFDM`。 |
 | 2026-12-23 | **StoryGraph 専用 AdMob 本番 ID 発行・最大レーティング G 設定・`app-ads.txt` 配置** | `pub-4528937548485493` で新規アプリ（ストア未掲載）・バナー/インタースティシャル2ユニットを作成し、`kasanete` 固有 ID の流用ゼロをテストで担保。 |
@@ -40,6 +42,17 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-24 19:45｜SEO・AIO 対策基盤をゼロ依存 ESM で実装（`feat/seo-aio`）
+- **ブランチ**: `feat/seo-aio`（`main` `2918c4b` から派生・未マージ・未デプロイ）
+- **主な実装**:
+  - `shared/seo.mjs` 新設：`shared/showcases/` と `shared/patterns/catalog.mjs` から自動生成（二重管理なし）。
+  - 静的生成ファイル（`scripts/build-static.mjs`）：`robots.txt`（純ASCII・検索/AI検索許可・AI学習拒否）、`sitemap.xml`（8 URL）、`llms.txt` / `llms-full.txt`（6作品＋X-Ray＋FAQ全文・退役見本ゼロ）、`/guide/index.html`、`/works/<slug>/index.html`（6作品）、`index.html` 向け JSON-LD（`SoftwareApplication` + `ItemList` + `FAQPage`）＆非JSクローラー用初期HTML。
+  - `public/index.html`：`canonical`、`og:site_name` / `og:locale` / `og:image:alt`、`apple-itunes-app`（`app-id=6851334432`）、`<dialog>` 見出しの `h2` 化（単一 `h1` 制約厳守）、フッターに `/guide/` リンク追加。
+  - `public/js/main.mjs`：`?work=<id>&xray=1` および `?view=studio|roundtrip` のディープリンク起動に対応。
+  - `dist/_headers`：`/shared/*` と `/js/*` に `X-Robots-Tag: noindex` を付与。
+  - `tests/seo.test.mjs` 追加（5テスト）。
+- **検証**: `npm run build`（`dist/` **83ファイル**）、`npm test` **38 / 38 PASS**、`npm run build:ios` 成功（SPM 5プラグイン同期）。
 
 ### 2026-12-24 19:39｜`1.0 (2)` TestFlight 提出準備完了・ストア下書き＆スクショ10枚生成
 - **バグ修正＆再リリース**（`main` `8f39e70`、`https://92be6c1e.story-graph.pages.dev` → `https://story-graph.srapps.us/`）：

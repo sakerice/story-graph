@@ -3,6 +3,18 @@ import { rm, mkdir, cp, readFile, writeFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createShowcaseProjects } from '../shared/showcases/index.mjs';
+import {
+  getShowcaseSlug,
+  buildRobotsTxt,
+  buildSitemapXml,
+  buildLlmsTxt,
+  buildLlmsFullTxt,
+  buildHomeJsonLd,
+  buildHomeCrawlableFallbackHtml,
+  buildGuideHtml,
+  buildWorkPageHtml,
+} from '../shared/seo.mjs';
 
 const ROOT_DIR = fileURLToPath(new URL('../', import.meta.url));
 const PUBLIC_DIR = resolve(ROOT_DIR, 'public');
@@ -27,14 +39,43 @@ async function build() {
   await cp(SHARED_DIR, join(DIST_DIR, 'shared'), { recursive: true });
 
   // 静的ビルドであることを index.html に明示し、初回ロード時の /api/status 404 をゼロにする
+  // 併せて構造化データ（JSON-LD）と非JSクローラー向け初期HTMLを注入する
+  const showcases = createShowcaseProjects();
   const htmlPath = join(DIST_DIR, 'index.html');
-  const html = await readFile(htmlPath, 'utf8');
+  let html = await readFile(htmlPath, 'utf8');
   if (!html.includes('name="storygraph-mode"')) {
-    const injected = html.replace(
+    html = html.replace(
       '<meta name="theme-color" content="#E60012">',
       '<meta name="theme-color" content="#E60012">\n  <meta name="storygraph-mode" content="static">',
     );
-    await writeFile(htmlPath, injected, 'utf8');
+  }
+  const homeJsonLd = JSON.stringify(buildHomeJsonLd(showcases), null, 2).replace(/</g, '\\u003c');
+  if (!html.includes('application/ld+json')) {
+    html = html.replace(
+      '</head>',
+      `  <script type="application/ld+json">\n${homeJsonLd}\n  </script>\n</head>`,
+    );
+  }
+  html = html.replace(
+    '<section id="view-playground" class="page-shell"></section>',
+    `<section id="view-playground" class="page-shell">\n${buildHomeCrawlableFallbackHtml(showcases)}\n    </section>`,
+  );
+  await writeFile(htmlPath, html, 'utf8');
+
+  // SEO / AIO 静的ファイル生成（robots.txt / sitemap.xml / llms.txt / llms-full.txt / guide / works）
+  await writeFile(join(DIST_DIR, 'robots.txt'), buildRobotsTxt(), 'utf8');
+  await writeFile(join(DIST_DIR, 'sitemap.xml'), buildSitemapXml(showcases), 'utf8');
+  await writeFile(join(DIST_DIR, 'llms.txt'), buildLlmsTxt(showcases), 'utf8');
+  await writeFile(join(DIST_DIR, 'llms-full.txt'), buildLlmsFullTxt(showcases), 'utf8');
+
+  await mkdir(join(DIST_DIR, 'guide'), { recursive: true });
+  await writeFile(join(DIST_DIR, 'guide', 'index.html'), buildGuideHtml(showcases), 'utf8');
+
+  for (const project of showcases) {
+    const slug = getShowcaseSlug(project);
+    const workDir = join(DIST_DIR, 'works', slug);
+    await mkdir(workDir, { recursive: true });
+    await writeFile(join(workDir, 'index.html'), buildWorkPageHtml(project, showcases), 'utf8');
   }
 
   // Cloudflare Pages セキュリティ & キャッシュヘッダー
@@ -42,6 +83,12 @@ async function build() {
     '/*',
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
+    '',
+    '/shared/*',
+    '  X-Robots-Tag: noindex',
+    '',
+    '/js/*',
+    '  X-Robots-Tag: noindex',
     '',
     '/art/*',
     '  Cache-Control: public, max-age=86400',
@@ -54,6 +101,17 @@ async function build() {
     'favicon.svg',
     '_headers',
     'app-ads.txt',
+    'robots.txt',
+    'sitemap.xml',
+    'llms.txt',
+    'llms-full.txt',
+    'guide/index.html',
+    'works/rakugo/index.html',
+    'works/dragon/index.html',
+    'works/clinic/index.html',
+    'works/elevator/index.html',
+    'works/bakery/index.html',
+    'works/boots/index.html',
     'js/browser-store.mjs',
     'js/browser-runner.mjs',
     'js/native-bridge.mjs',

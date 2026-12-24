@@ -510,12 +510,29 @@ async function boot() {
     updateProviderButton();
     state.summaries = list.projects;
     if (list.projects.length) {
-      const first = await api.getProject(list.projects[0].id);
+      const params = new URLSearchParams(window.location.search);
+      const requestedWork = params.get('work');
+      const requestedView = params.get('view');
+      const requestedXray = params.get('xray');
+      const matchedSummary = requestedWork
+        ? list.projects.find((p) => p.id === requestedWork)
+        : null;
+      const targetId = matchedSummary ? matchedSummary.id : list.projects[0].id;
+      const first = await api.getProject(targetId);
       state.activeProject = first.project;
       state.studioMode = first.project.showcase ? 'view' : 'edit';
       state.selectedXrayId = first.project.xray?.[0]?.id || null;
       state.selectedNodeId = first.project.boards.scenario.nodes.find((n) => n.id === 's-draft')?.id
         || first.project.boards.scenario.nodes[0]?.id || null;
+      if (matchedSummary) {
+        state.readingOpen = true;
+      }
+      if (requestedXray === '1') {
+        state.xrayOn = true;
+      }
+      if (requestedView === 'studio' || requestedView === 'roundtrip') {
+        state.view = requestedView;
+      }
       state.autoFitPending = true;
     }
     rerender();

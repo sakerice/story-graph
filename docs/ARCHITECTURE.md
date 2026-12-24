@@ -110,8 +110,9 @@ flowchart TD
 | `public/js/` | フロントエンド UI（`api.mjs` / `browser-store.mjs` / `browser-runner.mjs` / `canvas.mjs` / `showcase.mjs` / `inspector.mjs` / `dialogs.mjs` / `roundtrip-ui.mjs` / `rich-viewer.mjs` / `icons.mjs` / `main.mjs`） |
 | `public/art/` | 公式見本6作品 × 5枚 ＝ 全30枚の実アート（`{rakugo,dragon,clinic,elevator,bakery,boots}/{scene-art,region-art,turnaround,expressions,costume}.jpg`） |
 | `server/` | ローカルHTTPサーバー（`index.mjs`）・JSONストア（`store.mjs`）・ランナー（`runner.mjs`）・プロバイダ群（`providers/`） |
-| `scripts/build-static.mjs` | Cloudflare Pages 向け `dist/` 静的ビルド（現在 71ファイル） |
-| `tests/` | `node --test` ユニット＆統合テスト（現在 33テスト） |
+| `shared/seo.mjs` | SEO / AIO 自動生成（`robots.txt` / `sitemap.xml` / `llms.txt` / `llms-full.txt` / `/guide/` / `/works/<slug>/` / JSON-LD） |
+| `scripts/build-static.mjs` | Cloudflare Pages 向け `dist/` 静的ビルド（現在 83ファイル、SEO/AIO 静的ページ含む） |
+| `tests/` | `node --test` ユニット＆統合テスト（現在 38テスト） |
 | `docs/` | リポジトリ正本ドキュメント（`DEV_LOG.md` / `ARCHITECTURE.md` / `IOS_RELEASE_CHECKLIST.md`） |
 
 ---
@@ -153,7 +154,7 @@ flowchart TD
   - ローカルサーバー版：デモ即生成＋ローカルCLI（`claude-cli` / `codex-cli` / `gemini-cli`）。有償APIプロバイダは `STORYGRAPH_ENABLE_PAID_API=1` が明示されない限り安全ロックされる。
 - **ビルド・デプロイ**:
   - `npm test` → `node --test tests/*.test.mjs`
-  - `npm run build` → `node scripts/build-static.mjs`（`dist/` 71ファイル生成、`app-ads.txt` 含む）
+  - `npm run build` → `node scripts/build-static.mjs`（`dist/` 83ファイル生成、`app-ads.txt`・SEO/AIO 静的ファイル含む）
   - `npm run build:ios` → `npm run build && npx cap sync ios`（Capacitor 8 + SPM / `ios/`）
   - `npm run open:ios` → Xcode で `ios/App/App.xcodeproj` を開く
   - Cloudflare Pages 本番：`https://story-graph.srapps.us/` / `https://story-graph.pages.dev/`（`wrangler@3` Direct Upload、v6 `2026-12-23-pov-depth-art-v6` 稼働中、`main` マージ・デプロイはユーザー承認後のみ）。

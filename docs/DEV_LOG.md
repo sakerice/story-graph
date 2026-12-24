@@ -12,8 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/seo-aio`（SEO/AIO 基盤）の本番マージ＆デプロイ** | `shared/seo.mjs`・`robots.txt`・`sitemap.xml`・`llms.txt`・`llms-full.txt`・`/guide/`・`/works/<slug>/` 6ページ・JSON-LD・ディープリンク・Smart App Banner を `feat/seo-aio` に実装済み（38/38テスト PASS、`dist/` 83ファイル、`build:ios` 同期完了）。 | 品質チェックのタイミングで `main` マージ＆Cloudflare Pages 本番デプロイしてよいか。 | 確認後に本番反映 |
-| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
+| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
 
 ---
 
@@ -42,6 +41,13 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 00:32｜SEO・AIO 基盤（`feat/seo-aio`）を `main` マージ＆本番デプロイ
+- **ブランチ**: `main`（`feat/seo-aio` `3468e62` を fast-forward マージ、`origin/main` へ push。未マージブランチなし）
+- **デプロイ先**: Cloudflare Pages `story-graph`（`https://55b7abd1.story-graph.pages.dev` → `https://story-graph.srapps.us/`、14新規ファイル＋68既存、`1.24s`）
+- **検証**:
+  - `npm test` **38 / 38 PASS**、`npm run build:ios` 成功（`dist/` **83ファイル**同期）。
+  - 本番 `https://story-graph.srapps.us/`：`/`（`200`・`canonical`・`apple-itunes-app`・JSON-LD）、`/robots.txt`（`200`・`OAI-SearchBot`・`GPTBot`・`Sitemap:`）、`/sitemap.xml`（`200`・`8 URL`）、`/llms.txt`・`/llms-full.txt`（`200` `text/plain`）、`/guide/`（`200` `text/html`）、`/works/{rakugo,dragon,clinic,elevator,bakery,boots}/`（全6件 `200` `text/html`）、`/app-ads.txt`（`200` `text/plain`）。
 
 ### 2026-12-24 19:45｜SEO・AIO 対策基盤をゼロ依存 ESM で実装（`feat/seo-aio`）
 - **ブランチ**: `feat/seo-aio`（`main` `2918c4b` から派生・未マージ・未デプロイ）

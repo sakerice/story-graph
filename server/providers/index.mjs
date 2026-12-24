@@ -1,5 +1,4 @@
-// マルチプロバイダ統合ルーター＆有償API安全ガード
-import { demoGenerate } from '../../shared/demo-engine.mjs';
+// マルチプロバイダ統合ルーター＆有償API安全ガード（demo は廃止済み）
 import { probeClaudeCli, claudeCliGenerate } from './claude-cli.mjs';
 import { probeCodexCli, codexCliGenerate } from './codex-cli.mjs';
 import { probeGeminiCli, geminiCliGenerate } from './gemini-cli.mjs';
@@ -21,18 +20,10 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
 
   const list = [
     {
-      id: 'demo',
-      label: 'デモ即生成（課金ゼロ）',
-      kind: 'free',
-      icon: '⚡',
-      available: true,
-      note: 'トークン消費0・待機0秒。全パラメータと往復照会を反映した日本語出力＆SVG設定画を生成',
-    },
-    {
       id: 'claude-cli',
       label: 'Claude CLI（通常サブスク枠）',
       kind: 'subscription',
-      icon: '🧠',
+      icon: 'cpu',
       available: claudeCli.installed && claudeCli.loggedIn !== false,
       version: claudeCli.version,
       note: !claudeCli.installed
@@ -45,7 +36,7 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
       id: 'codex-cli',
       label: 'Codex CLI（ChatGPT枠）',
       kind: 'subscription',
-      icon: '🎨',
+      icon: 'sparkles',
       available: codexCli.installed && codexCli.loggedIn,
       note: codexCli.loggedIn ? 'ChatGPTログイン検出済み（画像生成対応）' : '未検出または未ログイン',
     },
@@ -53,7 +44,7 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
       id: 'gemini-cli',
       label: 'Gemini CLI（通常枠）',
       kind: 'subscription',
-      icon: '✨',
+      icon: 'sparkles',
       available: geminiCli.installed,
       version: geminiCli.version,
       note: geminiCli.installed ? `ローカル検出済み (${geminiCli.version})` : '未検出（gemini コマンドが必要）',
@@ -62,7 +53,7 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
       id: 'anthropic',
       label: 'Claude API（有償）',
       kind: 'paid',
-      icon: '🔒',
+      icon: 'lock',
       available: paidEnabled && Boolean(env.ANTHROPIC_API_KEY),
       hasKey: Boolean(env.ANTHROPIC_API_KEY),
       note: paidEnabled ? (env.ANTHROPIC_API_KEY ? '有効' : 'ANTHROPIC_API_KEY 未設定') : '安全ロック中（STORYGRAPH_ENABLE_PAID_API=1 で解放）',
@@ -71,7 +62,7 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
       id: 'gemini',
       label: 'Gemini API（有償）',
       kind: 'paid',
-      icon: '🔒',
+      icon: 'lock',
       available: paidEnabled && Boolean(env.GEMINI_API_KEY || env.GOOGLE_API_KEY),
       hasKey: Boolean(env.GEMINI_API_KEY || env.GOOGLE_API_KEY),
       note: paidEnabled ? ((env.GEMINI_API_KEY || env.GOOGLE_API_KEY) ? '有効' : 'GEMINI_API_KEY 未設定') : '安全ロック中（STORYGRAPH_ENABLE_PAID_API=1 で解放）',
@@ -80,27 +71,35 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
       id: 'openai',
       label: 'OpenAI API（有償）',
       kind: 'paid',
-      icon: '🔒',
+      icon: 'lock',
       available: paidEnabled && Boolean(env.OPENAI_API_KEY),
       hasKey: Boolean(env.OPENAI_API_KEY),
       note: paidEnabled ? (env.OPENAI_API_KEY ? '有効' : 'OPENAI_API_KEY 未設定') : '安全ロック中（STORYGRAPH_ENABLE_PAID_API=1 で解放）',
     },
   ];
 
-  // 開発時は誤ってトークン消費しすぎないよう既定を demo にしつつ、利用可能な Claude CLI を推奨表示
+  const recommendedCli = (claudeCli.installed && claudeCli.loggedIn !== false)
+    ? 'claude-cli'
+    : codexCli.loggedIn
+      ? 'codex-cli'
+      : geminiCli.installed
+        ? 'gemini-cli'
+        : (paidEnabled && env.ANTHROPIC_API_KEY ? 'anthropic' : 'claude-cli');
+
   return {
     paidApiEnabled: paidEnabled,
-    defaultProvider: 'demo',
-    recommendedCli: (claudeCli.installed && claudeCli.loggedIn !== false) ? 'claude-cli' : codexCli.loggedIn ? 'codex-cli' : geminiCli.installed ? 'gemini-cli' : 'demo',
+    defaultProvider: recommendedCli,
+    recommendedCli,
     providers: list,
   };
 }
 
 export async function runWithProvider(providerId, compiled, env = process.env, handlers = {}) {
-  if (!providerId || providerId === 'demo') {
-    return (handlers.demo || demoGenerate)(compiled);
+  if (providerId === 'demo') {
+    if (typeof handlers.demo === 'function') return handlers.demo(compiled);
+    throw new Error('デモ生成（ルールベース擬似生成）は品質基準を満たさないため廃止されました。Claude CLI / Gemini CLI または StoryGraph AI をご利用ください。');
   }
-  if (providerId === 'claude-cli') {
+  if (!providerId || providerId === 'claude-cli') {
     return (handlers['claude-cli'] || claudeCliGenerate)(compiled);
   }
   if (providerId === 'codex-cli') {

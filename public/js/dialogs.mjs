@@ -58,6 +58,50 @@ export function openLightbox(src, title = '設定画プレビュー', caption = 
   }
 }
 
+export function openAiConsentModal({ onAccept, onDecline } = {}) {
+  const wrap = el('div', { style: 'display:grid;gap:14px;' }, [
+    el('p', {
+      style: 'margin:0;color:var(--sg-ink);font-size:13.5px;line-height:1.65;font-weight:600;',
+      text: 'StoryGraph AI で生成を行う前に、外部の AI サービスへのデータ送信について確認してください。',
+    }),
+    el('div', {
+      style: 'background:var(--sg-surface-soft);border:1px solid var(--sg-line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:12.5px;color:var(--sg-muted);line-height:1.6;',
+    }, [
+      el('div', {}, [el('strong', { text: '送る内容：', style: 'color:var(--sg-ink);' }), '入力した企画・ノード設定・生成プロンプト（作品データ全体や端末の個人情報は送りません）']),
+      el('div', {}, [el('strong', { text: '送信先：', style: 'color:var(--sg-ink);' }), 'Cloudflare, Inc. の中継サーバー（story-graph.srapps.us）を経由し、Anthropic, PBC（Claude）または Google LLC（Gemini API / Vertex AI）へ送信します']),
+      el('div', {}, [el('strong', { text: '用途・学習への利用：', style: 'color:var(--sg-ink);' }), '物語・キャラクター・世界観の生成にのみ使用します。各社の有料 API 契約に基づき、送信内容が AI モデルの学習に使われることはありません']),
+      el('div', {}, [el('strong', { text: '無料枠の上限：', style: 'color:var(--sg-ink);' }), 'テキストは Claude → Gemini の順で無料枠を自動切替し、画像は1人1日2枚まで。上限を超えた場合は自動で停止します（課金は発生しません）']),
+    ]),
+    el('div', {
+      style: 'display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--sg-muted);',
+    }, [
+      el('a', { href: 'https://srapps.us/legal/privacy', target: '_blank', rel: 'noopener noreferrer', class: 'text-link', text: 'プライバシーポリシー' }),
+      el('a', { href: 'https://srapps.us/legal/external-transmission', target: '_blank', rel: 'noopener noreferrer', class: 'text-link', text: '外部送信に関する公表' }),
+    ]),
+    el('div', { style: 'display:flex;justify-content:flex-end;gap:10px;padding-top:4px;' }, [
+      el('button', {
+        type: 'button',
+        class: 'btn btn-sm',
+        text: 'キャンセル',
+        onClick: () => {
+          closeModal();
+          if (onDecline) onDecline();
+        },
+      }),
+      el('button', {
+        type: 'button',
+        class: 'btn btn-red btn-sm',
+        text: '同意して生成する',
+        onClick: () => {
+          closeModal();
+          if (onAccept) onAccept();
+        },
+      }),
+    ]),
+  ]);
+  openModal('AI へのデータ送信の確認', wrap, true);
+}
+
 export function openProviderModal(status, currentId, onSelect, byokHandlers = {}) {
   const isStatic = status?.mode === 'static';
   const wrap = el('div', { style: 'display:grid;gap:14px;' });
@@ -65,8 +109,8 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
     el('p', {
       style: 'margin:0;color:var(--sg-muted);font-size:13px;line-height:1.6;',
       text: isStatic
-        ? 'ブラウザ完結モードで動作しています（作品データはこのブラウザ内の IndexedDB に保存されます）。標準の「デモ即生成」は無料・登録不要です。AI生成を使う場合は、ご自身の API キーをこのブラウザだけに保存して直接呼び出せます。'
-        : '開発中は課金を避けるため「デモ即生成」またはローカル CLI（通常のサブスク枠）を利用できます。有償APIは環境変数 STORYGRAPH_ENABLE_PAID_API=1 がない限り安全ロックされます。',
+        ? '作品データはこのブラウザ（IndexedDB）に保存されます。標準の「StoryGraph AI（無料枠）」は Anthropic（Claude）→ Google（Gemini）の順で無料クレジット枠を自動切替し、上限超過時は自動停止します（画像は1人1日2枚まで）。'
+        : 'ローカル開発モードです。利用可能な CLI（普段のサブスク枠）または環境変数で解放された API を利用できます。',
     }),
   );
 
@@ -104,7 +148,7 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
       el('div', {}, [
         el('h3', { text: 'カスタムAI接続（上級者向け・任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
         el('p', {
-          text: 'キーがなくても、ノード設計・デモ即生成・本文書き出しはすべて無料でそのまま使えます。ご自身のAPIキーを入力した場合のみ、この端末内（localStorage）に保存して直接呼び出します。',
+          text: '無料枠の上限到達時やご自身のモデルで続けたい場合のみ、APIキーをこの端末内（localStorage）に保存して直接呼び出せます。',
           style: 'margin:0;font-size:12px;color:var(--sg-muted);',
         }),
       ]),

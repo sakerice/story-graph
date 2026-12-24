@@ -134,7 +134,7 @@ export const api = {
           body: JSON.stringify({ editionId, draftProject: project }),
         });
   },
-  async applyRevision(project, sourceNodeId, targetKind = 'auto', provider = 'demo', autoRun = true) {
+  async applyRevision(project, sourceNodeId, targetKind = 'auto', provider = 'storygraph-ai', autoRun = true) {
     return (await ensureMode()) === 'static'
       ? getBrowserApi().applyRevision(project, sourceNodeId, targetKind, provider, autoRun)
       : req(`/api/projects/${encodeURIComponent(project.id)}/apply-revision`, {

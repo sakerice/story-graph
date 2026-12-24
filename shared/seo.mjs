@@ -46,15 +46,15 @@ export const SEO_FAQS = [
   },
   {
     q: '無料でアカウント登録なしでも使えますか？',
-    a: 'はい。アカウント登録やログインは不要で、標準の「デモ即生成」と6つの公式見本・全編集・書き出し機能をすべて無料でそのまま利用できます。',
+    a: 'はい。アカウント登録やログインは不要で、6つの公式見本・全編集・書き出しと、「StoryGraph AI（無料枠・日次/月次上限あり）」をそのまま利用できます。',
   },
   {
     q: '作成した物語やノードデータはどこに保存されますか？',
-    a: 'すべて利用者の端末内（ブラウザの IndexedDB）に保存され、運営者のサーバーには送信されません。機内モードなどのオフライン環境でも閲覧・編集・保存が可能です。',
+    a: 'すべて利用者の端末内（ブラウザの IndexedDB）に保存されます。AI生成を実行したときのみ、入力プロンプトを Cloudflare 経由で Anthropic（Claude）または Google（Gemini / Vertex AI）へ送信します（各社有料API契約に基づきAI学習には使用されません）。',
   },
   {
     q: 'AI API キーがなくても使えますか？',
-    a: 'はい。API キーなしでも全機能が動作します。上級者向け（任意）として、ご自身の Gemini / OpenAI / Claude API キーを端末内に保存して直接呼び出す「カスタムAI接続（BYOK）」にも対応しています。',
+    a: 'はい。標準の「StoryGraph AI（無料枠・Claude → Gemini 自動切替・上限到達時は自動停止）」により、API キーなしでも利用できます。上級者向け（任意）として、ご自身の Gemini / OpenAI / Claude API キーを端末内に保存して直接呼び出す「カスタムAI接続（BYOK）」にも対応しています。',
   },
   {
     q: '「因果の背骨」や「2段目のWhy」とは何ですか？',
@@ -192,7 +192,7 @@ export function buildLlmsTxt(showcases) {
     '- 展開構造5モード: oppression-release / comedy-escalation / heist-outwit / ironic-twist / simple-joy',
     '- 品質監査エンジン: 因果の背骨・POV/人称ロック・2段目のWhy（代替案棄却）・修辞法・規模別密度を自動検証',
     '- 4軸アートディレクション: 表現メディア×主線×頭身×収束禁止指定で、6作品の画風を明確に分離',
-    '- プライバシー・料金: 無料・ログイン不要・端末内 IndexedDB 保存（オフライン動作）。APIキー不要の「デモ即生成」と、任意のBYOK（Gemini / OpenAI / Claude）に対応',
+    '- プライバシー・料金: 無料・ログイン不要・端末内 IndexedDB 保存（オフライン動作）。APIキー不要の「StoryGraph AI（無料枠・Claude → Gemini 自動切替）」と、任意のBYOK（Gemini / OpenAI / Claude）に対応',
     `- iOSアプリ: App Store ID ${APP_STORE_ID}（iOS 17.0+、iPhone / iPad 対応）`,
     '',
     '## 主要ページ',
@@ -289,7 +289,7 @@ export function buildHomeJsonLd(showcases) {
           '因果の背骨・POV/人称ロック・2段目のWhy厳格監査',
           '展開構造5モード（抑圧解放・喜劇・頭脳戦・皮肉反転・素直な喜び）',
           'アカウント登録不要・端末内 IndexedDB オフライン保存',
-          'APIキー不要のデモ即生成と任意のBYOK対応',
+          'APIキー不要の StoryGraph AI（無料枠・Claude → Gemini 自動切替）と任意のBYOK対応',
         ],
       },
       {

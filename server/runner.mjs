@@ -3,7 +3,7 @@ import { NODE_TYPES } from '../shared/node-registry.mjs';
 import { compileNodeExecution, topologicalOrder, markDownstreamStale } from '../shared/graph-engine.mjs';
 import { runWithProvider } from './providers/index.mjs';
 
-export async function executeSingleNode(project, boardKind, nodeId, providerId = 'demo', env = process.env, handlers = {}) {
+export async function executeSingleNode(project, boardKind, nodeId, providerId = 'claude-cli', env = process.env, handlers = {}) {
   const board = project.boards[boardKind];
   if (!board) throw new Error(`ボードが見つかりません: ${boardKind}`);
   const node = board.nodes.find((n) => n.id === nodeId);
@@ -30,7 +30,7 @@ export async function executeSingleNode(project, boardKind, nodeId, providerId =
 export async function executeBoardNodes(project, boardKind, options = {}, env = process.env, handlers = {}) {
   const board = project.boards[boardKind];
   if (!board) throw new Error(`ボードが見つかりません: ${boardKind}`);
-  const providerId = options.provider || 'demo';
+  const providerId = options.provider || 'claude-cli';
   const onlyStaleOrEmpty = options.onlyStaleOrEmpty !== false;
   const targetIds = options.targetNodeIds || null;
 

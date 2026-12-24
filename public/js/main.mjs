@@ -1,8 +1,8 @@
 // StoryGraph アプリケーション統括コントローラー
 import { api, el } from './api.mjs';
-import { initDialogs, openProviderModal, openNewProjectModal, openAddNodeModal } from './dialogs.mjs';
+import { initDialogs, openProviderModal, openAiConsentModal, openNewProjectModal, openAddNodeModal } from './dialogs.mjs';
 import { openRichOutputModal } from './rich-viewer.mjs';
-import { setByokKey, clearByokKeys } from './browser-runner.mjs';
+import { setByokKey, clearByokKeys, hasAiConsent, setAiConsent } from './browser-runner.mjs';
 import { renderPlayground } from './showcase.mjs';
 import { renderStudio } from './canvas.mjs';
 import { renderRoundtripHub } from './roundtrip-ui.mjs';
@@ -14,7 +14,7 @@ const state = {
   view: 'playground',
   readingOpen: false,
   providerStatus: null,
-  provider: 'demo',
+  provider: 'storygraph-ai',
   summaries: [],
   activeProject: null,
   activeBoard: 'scenario',
@@ -50,8 +50,24 @@ function toast(message, isError = false) {
 function updateProviderButton() {
   const btn = document.getElementById('btn-provider');
   const p = state.providerStatus?.providers?.find((x) => x.id === state.provider);
-  const label = state.provider === 'demo' ? 'AI接続' : (p ? p.label.split('（')[0] : 'AI接続');
+  const label = state.provider === 'storygraph-ai' ? 'AI接続' : (p ? p.label.split('（')[0] : 'AI接続');
   btn.textContent = label;
+}
+
+function ensureAiConsentThen(onAllowed) {
+  if (state.provider !== 'storygraph-ai' || hasAiConsent()) {
+    onAllowed();
+    return;
+  }
+  openAiConsentModal({
+    onAccept: () => {
+      setAiConsent(true);
+      onAllowed();
+    },
+    onDecline: () => {
+      toast('AI への送信をキャンセルしました');
+    },
+  });
 }
 
 function syncHeader() {
@@ -356,60 +372,66 @@ const actions = {
 
   async runNode(boardKind, nodeId) {
     if (state.busy) return;
-    state.busy = true;
-    state.runningNodeId = nodeId;
-    rerender();
-    try {
-      const res = await api.runNode(state.activeProject, boardKind, nodeId, state.provider);
-      state.activeProject = res.project;
-      toast(`「${res.node.label}」を生成しました（${res.origin}）`);
-    } catch (err) {
-      toast(err.message, true);
-    } finally {
-      state.busy = false;
-      state.runningNodeId = null;
+    ensureAiConsentThen(async () => {
+      state.busy = true;
+      state.runningNodeId = nodeId;
       rerender();
-    }
+      try {
+        const res = await api.runNode(state.activeProject, boardKind, nodeId, state.provider);
+        state.activeProject = res.project;
+        toast(`「${res.node.label}」を生成しました（${res.origin}）`);
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        state.busy = false;
+        state.runningNodeId = null;
+        rerender();
+      }
+    });
   },
 
   async runBoard(boardKind, onlyStaleOrEmpty = true) {
     if (state.busy) return;
-    state.busy = true;
-    rerender();
-    try {
-      const res = await api.runBoard(state.activeProject, boardKind, state.provider, { onlyStaleOrEmpty });
-      state.activeProject = res.project;
-      toast(res.executed.length ? `${res.executed.length}件のノードを生成しました` : 'すべて最新です');
-    } catch (err) {
-      toast(err.message, true);
-    } finally {
-      state.busy = false;
+    ensureAiConsentThen(async () => {
+      state.busy = true;
       rerender();
-    }
+      try {
+        const res = await api.runBoard(state.activeProject, boardKind, state.provider, { onlyStaleOrEmpty });
+        state.activeProject = res.project;
+        toast(res.executed.length ? `${res.executed.length}件のノードを生成しました` : 'すべて最新です');
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        state.busy = false;
+        rerender();
+      }
+    });
   },
 
   async applyRevision(sourceNodeId, targetKind = 'auto') {
     if (state.busy) return;
-    state.busy = true;
-    state.runningNodeId = sourceNodeId;
-    rerender();
-    try {
-      const res = await api.applyRevision(state.activeProject, sourceNodeId, targetKind, state.provider, true);
-      state.activeProject = res.project;
-      state.selectedNodeId = sourceNodeId;
-      const label = res.revision?.targetKind === 'spine'
-        ? '因果設計・仕掛け結束から根本再構築して再評価しました'
-        : res.revision?.targetKind === 'blueprint'
-          ? 'プロットから改修して再評価しました'
-          : '本文の表現だけ改修して再評価しました';
-      toast(`${label}（${res.executed?.length || 0}件更新）`);
-    } catch (err) {
-      toast(err.message, true);
-    } finally {
-      state.busy = false;
-      state.runningNodeId = null;
+    ensureAiConsentThen(async () => {
+      state.busy = true;
+      state.runningNodeId = sourceNodeId;
       rerender();
-    }
+      try {
+        const res = await api.applyRevision(state.activeProject, sourceNodeId, targetKind, state.provider, true);
+        state.activeProject = res.project;
+        state.selectedNodeId = sourceNodeId;
+        const label = res.revision?.targetKind === 'spine'
+          ? '因果設計・仕掛け結束から根本再構築して再評価しました'
+          : res.revision?.targetKind === 'blueprint'
+            ? 'プロットから改修して再評価しました'
+            : '本文の表現だけ改修して再評価しました';
+        toast(`${label}（${res.executed?.length || 0}件更新）`);
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        state.busy = false;
+        state.runningNodeId = null;
+        rerender();
+      }
+    });
   },
 
   async saveEdition(boardKind) {
@@ -473,7 +495,7 @@ async function boot() {
     const reopen = async () => {
       state.providerStatus = await api.status();
       if (!state.providerStatus.providers?.find((p) => p.id === state.provider && p.available)) {
-        state.provider = 'demo';
+        state.provider = state.providerStatus.defaultProvider || 'storygraph-ai';
       }
       updateProviderButton();
       openProviderModal(state.providerStatus, state.provider, (id) => {
@@ -506,7 +528,7 @@ async function boot() {
   try {
     const [status, list] = await Promise.all([api.status(), api.listProjects()]);
     state.providerStatus = status;
-    state.provider = status.defaultProvider || 'demo';
+    state.provider = status.defaultProvider || 'storygraph-ai';
     updateProviderButton();
     state.summaries = list.projects;
     if (list.projects.length) {

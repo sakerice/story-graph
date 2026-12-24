@@ -1,0 +1,45 @@
+name = "story-graph"
+main = "worker.mjs"
+compatibility_date = "2026-12-25"
+
+[build]
+command = "node scripts/build-static.mjs"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+# 本番の環境変数（APIキーは絶対にここへ書かず `wrangler secret put` で入れること）
+#   必須シークレット:
+#     wrangler secret put ANTHROPIC_API_KEY
+#     wrangler secret put GEMINI_API_KEY
+#     wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
+#
+# 本番ドメイン切替時に有効化（Pages の story-graph.srapps.us 紐付けを解除したあとで有効にする）:
+# routes = [
+#   { pattern = "story-graph.srapps.us", custom_domain = true }
+# ]
+[vars]
+AI_GEMINI_FALLBACK = "on"
+AI_VERTEX_IMAGE_ENABLED = "on"
+AI_ANTHROPIC_MONTHLY_USD = "15"
+AI_GOOGLE_TEXT_MONTHLY_USD = "15"
+AI_GOOGLE_IMAGE_MONTHLY_USD = "5"
+AI_IMAGE_DAILY_PER_USER = "2"
+AI_IMAGE_DAILY_TOTAL = "20"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "404-page"
+
+[[durable_objects.bindings]]
+name = "AI_QUOTA"
+class_name = "AiQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AiQuota"]

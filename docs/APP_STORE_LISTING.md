@@ -42,7 +42,8 @@ StoryGraph は、完成作品から逆算して物語の構造をほどき、ノ
 ・アカウント登録は不要。作成した作品やノードはすべて端末内（IndexedDB）に保存され、機内モードのオフライン環境でも閲覧・編集・保存が可能です。
 
 ■ 無料・登録不要ですぐ使える
-・標準の「デモ即生成」機能により、APIキーを用意しなくてもノード設計・連携体験・構成確認・書き出しまで全機能を無料でそのままお試しいただけます。
+・標準の「StoryGraph AI（無料枠）」により、APIキーを用意しなくてもノード設計・連携体験・構成確認・書き出しまで全機能を無料でそのままお試しいただけます（Claude → Gemini 自動切替・日次/月次上限到達時は自動停止）。
+・初回 AI 生成時に外部送信（Cloudflare 経由で Anthropic / Google 有料API・AI学習不使用）の同意ダイアログを表示します。
 ・上級者向け（任意）として、ご自身の Gemini / OpenAI / Claude API キーを端末内に保存して直接呼び出す「カスタムAI接続」にも対応しています（キーや入力内容は運営者のサーバーへ送信されません）。
 
 ※無料提供のため広告（Google AdMob）が表示されますが、ノード編集画面やモーダル表示中は広告を非表示にし、創作の邪魔にならないよう配慮しています。
@@ -79,7 +80,7 @@ StoryGraph is a free, offline-capable node-based storytelling and plot-design st
 All sample showcases and user creations are stored locally on the device (IndexedDB). No user account or server login is required.
 
 2. All Features Work Without Any API Key
-The app includes a built-in local generator ("デモ即生成") and 6 complete showcase projects (including X-Ray breakdowns, character sheets, and world concept art). Every node editing, roundtrip workflow, and export/share feature works out of the box—even in Airplane Mode.
+The app includes 6 complete showcase projects (including X-Ray breakdowns, character sheets, and world concept art) and a built-in free-tier AI studio ("StoryGraph AI", routed via Cloudflare Worker with hard per-user/daily/monthly quota caps, automatically switching from Anthropic Claude to Google Gemini; image nodes use Vertex AI gemini-nano-banana-2.1 capped at 2 images/user/day). On first AI generation, the app shows a clear consent dialog before sending prompts. No login, payment, or user API key is required, and offline editing/viewing works in Airplane Mode.
 
 3. Optional BYOK (Guideline 3.1.1 Note)
 Inside the "AI接続" dialog, there is an optional advanced setting ("カスタムAI接続（上級者向け・任意）") allowing users who already own an API key (Gemini / OpenAI / Anthropic) to connect directly from their device. There are no external payment links, no subscriptions, and no features locked behind an API key.

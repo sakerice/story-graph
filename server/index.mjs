@@ -122,7 +122,7 @@ export function createStoryGraphServer(options = {}) {
           const p = await store.get(projectId);
           if (!p) return sendJson(res, 404, { error: '作品が見つかりません。' });
           const body = await readJsonBody(req);
-          const { boardKind, nodeId, provider = 'demo', draftProject } = body;
+          const { boardKind, nodeId, provider = 'claude-cli', draftProject } = body;
           const target = draftProject?.boards ? { ...draftProject, id: projectId } : p;
           const out = await executeSingleNode(target, boardKind, nodeId, provider, env, options.handlers);
           const saved = await store.save(target);
@@ -138,7 +138,7 @@ export function createStoryGraphServer(options = {}) {
           const p = await store.get(projectId);
           if (!p) return sendJson(res, 404, { error: '作品が見つかりません。' });
           const body = await readJsonBody(req);
-          const { boardKind, provider = 'demo', onlyStaleOrEmpty = true, targetNodeIds = null, draftProject } = body;
+          const { boardKind, provider = 'claude-cli', onlyStaleOrEmpty = true, targetNodeIds = null, draftProject } = body;
           const target = draftProject?.boards ? { ...draftProject, id: projectId } : p;
           const out = await executeBoardNodes(target, boardKind, { provider, onlyStaleOrEmpty, targetNodeIds }, env, options.handlers);
           const saved = await store.save(out.project);
@@ -153,7 +153,7 @@ export function createStoryGraphServer(options = {}) {
           const p = await store.get(projectId);
           if (!p) return sendJson(res, 404, { error: '作品が見つかりません。' });
           const body = await readJsonBody(req);
-          const { sourceNodeId, targetKind = 'auto', autoRun = true, provider = 'demo', draftProject } = body;
+          const { sourceNodeId, targetKind = 'auto', autoRun = true, provider = 'claude-cli', draftProject } = body;
           const target = draftProject?.boards ? { ...draftProject, id: projectId } : p;
           const revision = applyDiagnosisRevision(target, sourceNodeId, targetKind);
           let executed = [];

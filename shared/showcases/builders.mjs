@@ -210,10 +210,19 @@ export function buildWorldBaseBoard(worldParams, presetIds = {}, overrides = {})
   return { kind: 'world', nodes, edges };
 }
 
+// シナリオ・キャラ・世界観の初期プリセットを同一題材で確実に揃えるマッピング
+const MATCHED_STARTER_PAIRS = [
+  { scenarioId: 'dawn-bakery-oven', charId: 'sora-bakery', worldId: 'dawn-bakery-street', accent: '#B45309' },
+  { scenarioId: 'orbital-elevator-check', charId: 'mio-orbital', worldId: 'orbital-relay-gondola', accent: '#0284C7' },
+  { scenarioId: 'red-boots-puddle', charId: 'yuu-boots', worldId: 'rainy-morning-lane', accent: '#E60012' },
+];
+
 export function createStarterProject(presetIndex = 0) {
-  const sPreset = SEED_PRESETS.scenario[presetIndex] || SEED_PRESETS.scenario[0];
-  const cPreset = SEED_PRESETS.character[presetIndex] || SEED_PRESETS.character[0];
-  const wPreset = SEED_PRESETS.world[presetIndex] || SEED_PRESETS.world[0];
+  const idx = Number(presetIndex) || 0;
+  const pair = MATCHED_STARTER_PAIRS[idx] || MATCHED_STARTER_PAIRS[0];
+  const sPreset = SEED_PRESETS.scenario.find((p) => p.id === pair.scenarioId) || SEED_PRESETS.scenario[0];
+  const cPreset = SEED_PRESETS.character.find((p) => p.id === pair.charId) || SEED_PRESETS.character[0];
+  const wPreset = SEED_PRESETS.world.find((p) => p.id === pair.worldId) || SEED_PRESETS.world[0];
   const now = new Date().toISOString();
 
   return {
@@ -222,7 +231,7 @@ export function createStarterProject(presetIndex = 0) {
     tagline: sPreset.params.logline,
     genre: sPreset.params.genre,
     medium: sPreset.params.medium,
-    accent: presetIndex === 1 ? '#0284C7' : presetIndex === 2 ? '#059669' : '#E60012',
+    accent: pair.accent,
     coverImage: '',
     showcase: false,
     createdAt: now,

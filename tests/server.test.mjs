@@ -5,10 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createStoryGraphServer } from '../server/index.mjs';
 import { SHOWCASE_VERSION } from '../shared/presets.mjs';
+import { demoGenerate } from '../shared/demo-engine.mjs';
 
 test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
-  const server = createStoryGraphServer({ dataDir });
+  const server = createStoryGraphServer({ dataDir, handlers: { demo: demoGenerate } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
 
@@ -52,7 +53,7 @@ test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジ�
     assert.equal(revSpineData.revision.targetKind, 'spine');
     assert.ok(revSpineData.executed.length >= 4);
 
-    // 静的配信（分割モジュール・共有 demo-engine・新作アート）
+    // 静的配信（分割モジュール・新作アート）
     for (const path of [
       '/',
       '/css/tokens.css',
@@ -61,7 +62,6 @@ test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジ�
       '/shared/patterns/audit.mjs',
       '/shared/nodes/registry.mjs',
       '/shared/showcases/dawn-bakery.mjs',
-      '/shared/demo-engine.mjs',
       '/art/bakery/scene-art.jpg',
       '/art/bakery/turnaround.jpg',
       '/art/rakugo/scene-art.jpg',

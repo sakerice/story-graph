@@ -1,4 +1,7 @@
-// 静的公開（Cloudflare Pages）向け ブラウザ実行エンジン＋任意 BYOK（APIキーはブラウザ内のみ保存）
+// 静的公開・iOS（Capacitor）向け API ランナー
+// 既定: StoryGraph AI（Cloudflare Worker 経由で Anthropic → Google Gemini 自動切替・Vertex 画像生成）
+// 上級者向け（任意）: ご自身の API キー（BYOK）をこのブラウザ内（localStorage）にのみ保存して直接呼び出し
+// ※ demo（ルールベース擬似生成）は品質基準未達のため廃止済み。
 
 import { NODE_TYPES } from '../../shared/node-registry.mjs';
 import {
@@ -14,9 +17,37 @@ import {
   applyDiagnosisRevision,
 } from '../../shared/roundtrip.mjs';
 import { createStarterProject, createBlankProject } from '../../shared/presets.mjs';
-import { demoGenerate } from '../../shared/demo-engine.mjs';
 
 const BYOK_STORAGE_KEY = 'storygraph_byok_keys';
+const CONSENT_STORAGE_KEY = 'storygraph_ai_consent_v1';
+const PRODUCTION_API_ORIGIN = 'https://story-graph.srapps.us';
+
+export function resolveAiApiBase() {
+  if (typeof window === 'undefined' || !window.location) return '';
+  const proto = String(window.location.protocol || '');
+  if (proto === 'capacitor:' || proto === 'ionic:' || proto === 'file:') {
+    return PRODUCTION_API_ORIGIN;
+  }
+  return '';
+}
+
+export function hasAiConsent(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!storage) return false;
+  try {
+    return storage.getItem(CONSENT_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setAiConsent(accepted = true, storage = typeof localStorage !== 'undefined' ? localStorage : null) {
+  if (!storage) return accepted;
+  try {
+    if (accepted) storage.setItem(CONSENT_STORAGE_KEY, '1');
+    else storage.removeItem(CONSENT_STORAGE_KEY);
+  } catch {}
+  return accepted;
+}
 
 export function getByokKeys(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
   if (!storage) return { gemini: '', openai: '', anthropic: '' };
@@ -51,28 +82,38 @@ export function clearByokKeys(storage = typeof localStorage !== 'undefined' ? lo
   return { gemini: '', openai: '', anthropic: '' };
 }
 
-export function getBrowserProviderStatus(keysOverride = null) {
+export function getBrowserProviderStatus(keysOverride = null, remoteStatus = null) {
   const keys = keysOverride || getByokKeys();
+  const textOk = remoteStatus?.text?.available !== false;
+  const imgNote = remoteStatus?.image?.configured
+    ? (remoteStatus.image.remaining !== null && remoteStatus.image.remaining !== undefined
+      ? `・本日の画像残り ${remoteStatus.image.remaining}/${remoteStatus.image.limit}枚`
+      : `・画像は1人1日${remoteStatus.image.limit ?? 2}枚`)
+    : '・画像は外部生成差し替え対応';
+
   return {
     ok: true,
     mode: 'static',
     paidApiEnabled: true,
-    defaultProvider: 'demo',
-    recommendedCli: 'demo',
+    defaultProvider: 'storygraph-ai',
+    recommendedCli: 'storygraph-ai',
+    remoteStatus: remoteStatus || null,
     providers: [
       {
-        id: 'demo',
-        label: 'デモ即生成（課金ゼロ・標準）',
+        id: 'storygraph-ai',
+        label: 'StoryGraph AI（無料枠・自動切替）',
         kind: 'free',
-        icon: '⚡',
-        available: true,
-        note: '登録不要・通信0・待機0秒。全パラメータと因果の背骨・診断を反映した出力＆SVG設定画を生成',
+        icon: 'sparkles',
+        available: textOk,
+        note: textOk
+          ? `Claude → Gemini の順で無料枠を自動切替（上限到達時は停止・課金ゼロ）${imgNote}`
+          : '本日の無料枠は受付終了中です。朝9時以降に再開、または下の BYOK を利用できます。',
       },
       {
         id: 'gemini',
         label: 'Gemini API（ご自身のキー）',
         kind: 'byok',
-        icon: '✨',
+        icon: 'sparkles',
         available: Boolean(keys.gemini),
         hasKey: Boolean(keys.gemini),
         note: keys.gemini
@@ -83,7 +124,7 @@ export function getBrowserProviderStatus(keysOverride = null) {
         id: 'openai',
         label: 'OpenAI API（ご自身のキー）',
         kind: 'byok',
-        icon: '🧠',
+        icon: 'cpu',
         available: Boolean(keys.openai),
         hasKey: Boolean(keys.openai),
         note: keys.openai
@@ -94,7 +135,7 @@ export function getBrowserProviderStatus(keysOverride = null) {
         id: 'anthropic',
         label: 'Claude API（ご自身のキー）',
         kind: 'byok',
-        icon: '💬',
+        icon: 'cpu',
         available: Boolean(keys.anthropic),
         hasKey: Boolean(keys.anthropic),
         note: keys.anthropic
@@ -105,28 +146,55 @@ export function getBrowserProviderStatus(keysOverride = null) {
   };
 }
 
-function buildImageGuidanceResult(compiled, providerLabel) {
-  return demoGenerate(compiled).then((demo) => ({
-    value: `${demo.value}\n\n※ブラウザ版 ${providerLabel} はテキスト生成に対応しています。設定画・コンセプトアートは「画像プロンプトをコピー」で外部画像生成ツールに貼り、作成画像をドラッグ＆ドロップで差し替えできます。`,
-    image: demo.image,
-    origin: `${providerLabel}（SVGプレビュー）`,
-  }));
+function buildByokImageNotice(providerLabel) {
+  throw new Error(
+    `BYOK の ${providerLabel} はテキスト生成のみ対応しています。画像は「StoryGraph AI（無料枠）」または「画像プロンプトをコピー」→ 差し替えをご利用ください。`,
+  );
 }
 
-export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch, keysOverride = null) {
-  if (!providerId || providerId === 'demo') {
-    return demoGenerate(compiled);
+export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch, keysOverride = null, options = {}) {
+  const effectiveId = providerId || 'storygraph-ai';
+  if (effectiveId === 'demo') {
+    throw new Error('デモ生成（ルールベース擬似生成）は品質基準を満たさないため廃止されました。「StoryGraph AI」またはご自身の API キーをご利用ください。');
+  }
+
+  if (options.aiExecutor) {
+    return options.aiExecutor(effectiveId, compiled);
+  }
+
+  if (effectiveId === 'storygraph-ai') {
+    const apiBase = options.apiBase ?? resolveAiApiBase();
+    const res = await fetchImpl(`${apiBase}/api/ai/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: compiled.prompt,
+        medium: compiled.medium,
+        nodeType: compiled.nodeType,
+        imageSlot: compiled.imageSlot || '',
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || data.error || `StoryGraph AI エラー (HTTP ${res.status})`);
+    }
+    if (compiled.medium === 'image') {
+      if (!data.image) throw new Error('画像データが返りませんでした。');
+      return { value: data.value || 'AI 画像生成で設定画を作成しました。', image: data.image, origin: data.origin || 'StoryGraph AI' };
+    }
+    if (!data.value) throw new Error('StoryGraph AI から空の応答が返りました。');
+    return { value: data.value, origin: data.origin || 'StoryGraph AI' };
   }
 
   const keys = keysOverride || getByokKeys();
 
-  if (providerId === 'gemini') {
+  if (effectiveId === 'gemini') {
     if (!keys.gemini) throw new Error('Gemini APIキーが設定されていません。「AI接続」から入力してください。');
-    if (compiled.medium === 'image') return buildImageGuidanceResult(compiled, 'Gemini');
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keys.gemini)}`;
+    if (compiled.medium === 'image') return buildByokImageNotice('Gemini');
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
     const res = await fetchImpl(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': keys.gemini },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: compiled.prompt }] }],
       }),
@@ -136,14 +204,14 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
       throw new Error(`Gemini APIエラー (${res.status}): ${errText.slice(0, 140)}`);
     }
     const data = await res.json();
-    const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+    const text = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p?.thought).map((p) => p.text || '').join('').trim();
     if (!text) throw new Error('Gemini APIから空の応答が返りました。');
     return { value: text, origin: 'Gemini API（BYOK）' };
   }
 
-  if (providerId === 'openai') {
+  if (effectiveId === 'openai') {
     if (!keys.openai) throw new Error('OpenAI APIキーが設定されていません。「AI接続」から入力してください。');
-    if (compiled.medium === 'image') return buildImageGuidanceResult(compiled, 'OpenAI');
+    if (compiled.medium === 'image') return buildByokImageNotice('OpenAI');
     const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -165,9 +233,9 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
     return { value: text, origin: 'OpenAI API（BYOK）' };
   }
 
-  if (providerId === 'anthropic') {
+  if (effectiveId === 'anthropic') {
     if (!keys.anthropic) throw new Error('Claude APIキーが設定されていません。「AI接続」から入力してください。');
-    if (compiled.medium === 'image') return buildImageGuidanceResult(compiled, 'Claude');
+    if (compiled.medium === 'image') return buildByokImageNotice('Claude');
     const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -177,7 +245,7 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
         'anthropic-dangerous-direct-browser-access': 'true',
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-latest',
+        model: 'claude-sonnet-5-5',
         max_tokens: 4096,
         messages: [{ role: 'user', content: compiled.prompt }],
       }),
@@ -192,10 +260,10 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
     return { value: text, origin: 'Claude API（BYOK）' };
   }
 
-  throw new Error(`未知のAIプロバイダです: ${providerId}`);
+  throw new Error(`未知のAIプロバイダです: ${effectiveId}`);
 }
 
-async function execSingle(project, boardKind, nodeId, providerId, fetchImpl, keysOverride) {
+async function execSingle(project, boardKind, nodeId, providerId, fetchImpl, keysOverride, runOpts = {}) {
   const board = project.boards[boardKind];
   if (!board) throw new Error(`ボードが見つかりません: ${boardKind}`);
   const node = board.nodes.find((n) => n.id === nodeId);
@@ -205,7 +273,7 @@ async function execSingle(project, boardKind, nodeId, providerId, fetchImpl, key
     throw new Error('このノードは入力／設定ノードです。生成ノードを選んでください。');
   }
   const compiled = compileNodeExecution(project, boardKind, nodeId);
-  const result = await runBrowserProvider(providerId, compiled, fetchImpl, keysOverride);
+  const result = await runBrowserProvider(providerId, compiled, fetchImpl, keysOverride, runOpts);
   node.output = result.value || '';
   if (def.medium === 'image' && result.image) node.image = result.image;
   node.origin = result.origin || providerId;
@@ -216,10 +284,10 @@ async function execSingle(project, boardKind, nodeId, providerId, fetchImpl, key
   return { node, compiled, result };
 }
 
-async function execBoard(project, boardKind, options, fetchImpl, keysOverride) {
+async function execBoard(project, boardKind, options, fetchImpl, keysOverride, runOpts = {}) {
   const board = project.boards[boardKind];
   if (!board) throw new Error(`ボードが見つかりません: ${boardKind}`);
-  const providerId = options.provider || 'demo';
+  const providerId = options.provider || 'storygraph-ai';
   const onlyStaleOrEmpty = options.onlyStaleOrEmpty !== false;
   const targetIds = options.targetNodeIds || null;
   const order = topologicalOrder(board, targetIds);
@@ -229,7 +297,7 @@ async function execBoard(project, boardKind, options, fetchImpl, keysOverride) {
     if (!def || (def.medium !== 'text' && def.medium !== 'image')) continue;
     const hasOutput = def.medium === 'image' ? Boolean(node.image) : Boolean(node.output?.trim());
     if (onlyStaleOrEmpty && hasOutput && !node.stale) continue;
-    const step = await execSingle(project, boardKind, node.id, providerId, fetchImpl, keysOverride);
+    const step = await execSingle(project, boardKind, node.id, providerId, fetchImpl, keysOverride, runOpts);
     executed.push({ nodeId: node.id, label: node.label, medium: def.medium, origin: step.result.origin });
   }
   return { executed, project };
@@ -238,6 +306,10 @@ async function execBoard(project, boardKind, options, fetchImpl, keysOverride) {
 export function createBrowserApi(store, options = {}) {
   const fetchImpl = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
   const getKeys = options.getKeys || (() => getByokKeys());
+  const runOpts = {
+    aiExecutor: options.aiExecutor || null,
+    apiBase: options.apiBase,
+  };
 
   const loadTarget = async (draftProject) => {
     if (!draftProject?.id) throw new Error('作品IDが見つかりません。');
@@ -248,7 +320,17 @@ export function createBrowserApi(store, options = {}) {
   };
 
   return {
-    status: async () => getBrowserProviderStatus(getKeys()),
+    status: async () => {
+      let remoteStatus = null;
+      if (fetchImpl && !runOpts.aiExecutor) {
+        try {
+          const base = runOpts.apiBase ?? resolveAiApiBase();
+          const res = await fetchImpl(`${base}/api/ai/status`, { headers: { Accept: 'application/json' } });
+          if (res.ok) remoteStatus = await res.json();
+        } catch {}
+      }
+      return getBrowserProviderStatus(getKeys(), remoteStatus);
+    },
 
     listProjects: async () => ({
       projects: await store.listSummaries(),
@@ -296,9 +378,9 @@ export function createBrowserApi(store, options = {}) {
       return { ok: true };
     },
 
-    runNode: async (project, boardKind, nodeId, provider = 'demo') => {
+    runNode: async (project, boardKind, nodeId, provider = 'storygraph-ai') => {
       const target = await loadTarget(project);
-      const out = await execSingle(target, boardKind, nodeId, provider, fetchImpl, getKeys());
+      const out = await execSingle(target, boardKind, nodeId, provider, fetchImpl, getKeys(), runOpts);
       const saved = await store.save(target);
       return {
         project: saved,
@@ -308,9 +390,9 @@ export function createBrowserApi(store, options = {}) {
       };
     },
 
-    runBoard: async (project, boardKind, provider = 'demo', opts = {}) => {
+    runBoard: async (project, boardKind, provider = 'storygraph-ai', opts = {}) => {
       const target = await loadTarget(project);
-      const out = await execBoard(target, boardKind, { provider, ...opts }, fetchImpl, getKeys());
+      const out = await execBoard(target, boardKind, { provider, ...opts }, fetchImpl, getKeys(), runOpts);
       const saved = await store.save(out.project);
       return {
         project: saved,
@@ -342,21 +424,16 @@ export function createBrowserApi(store, options = {}) {
       return { ...out, project: saved, roundtrip: getRoundTripStatus(saved) };
     },
 
-    applyRevision: async (project, sourceNodeId, targetKind = 'auto', provider = 'demo', autoRun = true) => {
+    applyRevision: async (project, sourceNodeId, targetKind = 'auto', provider = 'storygraph-ai', autoRun = true) => {
       const target = await loadTarget(project);
       const revision = applyDiagnosisRevision(target, sourceNodeId, targetKind);
       let executed = [];
       if (autoRun) {
-        const out = await execBoard(target, 'scenario', { provider, onlyStaleOrEmpty: true }, fetchImpl, getKeys());
+        const out = await execBoard(target, 'scenario', { provider, onlyStaleOrEmpty: true }, fetchImpl, getKeys(), runOpts);
         executed = out.executed;
       }
       const saved = await store.save(target);
-      return {
-        revision,
-        executed,
-        project: saved,
-        roundtrip: getRoundTripStatus(saved),
-      };
+      return { revision, executed, project: saved, roundtrip: getRoundTripStatus(saved) };
     },
   };
 }

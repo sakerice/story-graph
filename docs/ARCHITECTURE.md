@@ -1,8 +1,8 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-23（`SHOWCASE_VERSION = '2026-12-23-pov-depth-art-v6'` / iOS Capacitor 8 + SPM 統合）
-> ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**Cloudflare Pages 静的ブラウザ完結版**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の3形態で動作する。
+> 最終更新: 2026-12-25（`feat/worker-ai-claude-gemini`: Cloudflare Worker + Durable Object `AiQuota` 導入・`demo` 廃止・iOS `1.0 (3)` 準備完了）
+> ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の3形態で動作する。
 
 ---
 
@@ -14,7 +14,15 @@ flowchart LR
     UI["ギャラリー / 作品鑑賞 / ノードキャンバス / インスペクター"]
     API["api.mjs (モード自動切替 + artUrl キャッシュ対策)"]
     BStore["browser-store.mjs (IndexedDB)"]
-    BRun["browser-runner.mjs (デモ即生成 + 任意BYOK)"]
+    BRun["browser-runner.mjs (StoryGraph AI 既定 + 任意BYOK)"]
+  end
+
+  subgraph Edge["Cloudflare Workers (worker.mjs + worker/*.mjs)"]
+    AI["routes-ai.mjs (/api/ai/status, /api/ai/generate)"]
+    DO["AiQuota Durable Object (仮押さえ・精算・fail-closed)"]
+    An["anthropic.mjs (月$15 第1優先)"]
+    Gm["gemini.mjs (gemini-4-hydrogen 月$15 自動切替)"]
+    Vx["vertex-image.mjs (gemini-nano-banana-2.1 月$5 / 1人2枚日)"]
   end
 
   subgraph Core["共通コア (shared/*.mjs)"]
@@ -33,8 +41,13 @@ flowchart LR
   end
 
   UI --> API
-  API -->|"static (Cloudflare Pages)"| BStore
-  API -->|"static (Cloudflare Pages)"| BRun
+  API -->|"static / iOS"| BStore
+  API -->|"static / iOS"| BRun
+  BRun -->|"StoryGraph AI (初回同意後)"| AI
+  AI --> DO
+  AI --> An
+  AI -.->|"上限/一時障害"| Gm
+  AI --> Vx
   API -->|"server (ローカル)"| HTTP
   HTTP --> JStore
   HTTP --> SRun
@@ -111,8 +124,10 @@ flowchart TD
 | `public/art/` | 公式見本6作品 × 5枚 ＝ 全30枚の実アート（`{rakugo,dragon,clinic,elevator,bakery,boots}/{scene-art,region-art,turnaround,expressions,costume}.jpg`） |
 | `server/` | ローカルHTTPサーバー（`index.mjs`）・JSONストア（`store.mjs`）・ランナー（`runner.mjs`）・プロバイダ群（`providers/`） |
 | `shared/seo.mjs` | SEO / AIO 自動生成（`robots.txt` / `sitemap.xml` / `llms.txt` / `llms-full.txt` / `/guide/` / `/works/<slug>/` / JSON-LD） |
-| `scripts/build-static.mjs` | Cloudflare Pages 向け `dist/` 静的ビルド（現在 83ファイル、SEO/AIO 静的ページ含む） |
-| `tests/` | `node --test` ユニット＆統合テスト（現在 38テスト） |
+| `worker.mjs` / `worker/*.mjs` | Cloudflare Workers + Durable Object `AiQuota` 予算制御（Anthropic 月\$15 → Gemini 月\$15 自動切替、Vertex 画像 月\$5 / 1人1日2枚・全体20枚、絶対 fail-closed、CORS 許可リスト） |
+| `wrangler.toml` | Cloudflare Workers（Static Assets + `run_worker_first = ["/api/*"]` + `AI_QUOTA` SQLite DO + Observability Traces） |
+| `scripts/build-static.mjs` | Cloudflare Workers Assets 向け `dist/` 静的ビルド（現在 83ファイル、SEO/AIO 静的ページ含む） |
+| `tests/` | `node --test` ユニット＆統合テスト（現在 44テスト、`worker-ai.test.mjs` 含む） |
 | `docs/` | リポジトリ正本ドキュメント（`DEV_LOG.md` / `ARCHITECTURE.md` / `IOS_RELEASE_CHECKLIST.md`） |
 
 ---

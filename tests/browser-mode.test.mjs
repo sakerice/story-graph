@@ -3,16 +3,24 @@ import assert from 'node:assert/strict';
 import { BrowserProjectStore } from '../public/js/browser-store.mjs';
 import { createBrowserApi, runBrowserProvider } from '../public/js/browser-runner.mjs';
 import { SHOWCASE_VERSION } from '../shared/presets.mjs';
+import { demoGenerate } from '../shared/demo-engine.mjs';
 
 test('静的ブラウザモード（IndexedDB代替メモリ）がサーバーなしで作成・実行・3段階改修・往復連携まで完結する', async () => {
   const store = new BrowserProjectStore({ forceMemory: true });
   const browserApi = createBrowserApi(store, {
     getKeys: () => ({ gemini: '', openai: '', anthropic: '' }),
+    aiExecutor: async (_id, compiled) => demoGenerate(compiled),
   });
 
   const status = await browserApi.status();
   assert.equal(status.mode, 'static');
-  assert.equal(status.defaultProvider, 'demo');
+  assert.equal(status.defaultProvider, 'storygraph-ai');
+
+  // demo プロバイダは本番 API から廃止済みでエラーになること
+  await assert.rejects(
+    () => runBrowserProvider('demo', { medium: 'text', prompt: 'hi' }, fetch, {}),
+    /廃止/,
+  );
 
   const list = await browserApi.listProjects();
   assert.equal(list.projects.length, 6);
@@ -30,10 +38,10 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
 
   // 新規スターター作成 → ボード実行 → 3段階改修（spine）→ 往復連携
   const { project } = await browserApi.createProject({ mode: 'starter', presetIndex: 0 });
-  const runRes = await browserApi.runBoard(project, 'scenario', 'demo');
+  const runRes = await browserApi.runBoard(project, 'scenario', 'storygraph-ai');
   assert.ok(runRes.executed.length >= 4);
 
-  const revRes = await browserApi.applyRevision(runRes.project, 's-critic', 'spine', 'demo', true);
+  const revRes = await browserApi.applyRevision(runRes.project, 's-critic', 'spine', 'storygraph-ai', true);
   assert.equal(revRes.revision.targetKind, 'spine');
   assert.ok(revRes.executed.length >= 4);
 
@@ -43,23 +51,30 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
   const sentRes = await browserApi.sendToSpecialists(edRes.project, edRes.edition.id, ['character', 'world']);
   assert.equal(sentRes.updated.length, 2);
 
-  const chRun = await browserApi.runBoard(sentRes.project, 'character', 'demo');
+  const chRun = await browserApi.runBoard(sentRes.project, 'character', 'storygraph-ai');
   const chEd = await browserApi.saveEdition(chRun.project, 'character', null, 'キャラ版');
   const retRes = await browserApi.returnToScenario(chEd.project, chEd.edition.id);
   assert.ok(retRes.project.boards.scenario.nodes.find((n) => n.id === 's-spine').stale);
 });
 
-test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定エラーが正しい', async () => {
+test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定エラー・画像案内が正しい', async () => {
   await assert.rejects(
     () => runBrowserProvider('gemini', { medium: 'text', prompt: 'hi' }, fetch, { gemini: '' }),
     /APIキーが設定されていません/,
   );
 
+  await assert.rejects(
+    () => runBrowserProvider('gemini', { medium: 'image', prompt: 'hi' }, fetch, { gemini: 'gm-test' }),
+    /画像プロンプトをコピー/,
+  );
+
   const gm = await runBrowserProvider(
     'gemini',
     { medium: 'text', prompt: 'hello' },
-    async (url) => {
-      assert.match(url, /generativelanguage\.googleapis\.com.*key=gm-test/);
+    async (url, init) => {
+      assert.match(url, /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-4-hydrogen:generateContent$/);
+      assert.doesNotMatch(url, /key=/);
+      assert.equal(init.headers['x-goog-api-key'], 'gm-test');
       return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'gm-browser-ok' }] } }] }) };
     },
     { gemini: 'gm-test' },

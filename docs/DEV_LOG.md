@@ -12,7 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ（`3840×1646`）・検索結果（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続（`no active webview browser windows connected to Language Server`）のため、画像アップロードおよび App Review 連絡先情報の自動転記は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ画像ドロップ＆App Review連絡先入力（既存アプリと同一値）＆保存（または webview 接続後の再実行指示）、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋画像登録＆実機確認後に審査提出 |
+| 1 | **Cloudflare Worker（`feat/worker-ai-claude-gemini`）本番切替＆`1.0 (3)` TestFlight 提出の承認** | `demo` 廃止・Cloudflare Worker + Durable Object `AiQuota`（Anthropic 月\$15 → Gemini 月\$15 自動切替・Vertex 画像 月\$5 / 1人1日2枚）・初回 AI 同意モーダル・`srapps-billing` 法的文書更新（未push）・iOS `1.0 (3)` 同期が完了。**`npm test` 44/44 PASS・`npm run build`（83ファイル）・`npm run build:ios`・シークレット混入検査クリーン**。なお `GEMINI_API_KEY` はローカル `.dev.vars` に未保存のため、本番登録時に用意が必要。 | ① `feat/worker-ai-claude-gemini` → `main` マージ＆push、② Worker `story-graph` デプロイ＆シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON`）登録、③ Pages カスタムドメイン解除 → Worker `story-graph.srapps.us` 紐付け、④ `srapps-billing` 法的文書 push、⑤ iOS `1.0 (3)` Archive & TestFlight 送信の実行可否。 | 審査提出前にすべて本番切替＆`1.0 (3)` 送信 |
+| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモは Worker 対応版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ画像ドロップ＆連絡先入力＆保存、③ `1.0 (3)` 実機確認後に審査提出。 | 本番切替＋`1.0 (3)` 確認後に審査提出 |
 
 ---
 
@@ -20,6 +21,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-25 | **`demo` 廃止・`house-planner` 準拠の Cloudflare Worker + Durable Object `AiQuota` 予算制御へ移行** | ルールベース `demo` 生成の品質不足を受け廃止。実費 \$0 を担保するため、Anthropic 月\$15 → 超過/一時障害時に Google Gemini（`gemini-4-hydrogen`）月\$15 自動切替、Vertex AI 画像（`gemini-nano-banana-2.1`）月\$5・1人1日2枚・全体20枚（絶対 fail-closed・事前仮押さえ＆事後実費精算）を実装。 |
 | 2026-12-24 | **SEO/AIO は検索・AI検索ボット許可＆AI学習ボット拒否（`buzz-shop-map` 統一）** | `robots.txt` で `Googlebot` / `OAI-SearchBot` / `Claude-SearchBot` / `PerplexityBot` 等を許可しつつ `GPTBot` / `ClaudeBot` / `Google-Extended` 等を拒否し、`llms.txt`・`llms-full.txt`・静的 `/guide/`・`/works/<slug>/` 6ページを `shared/showcases/` から自動生成する。 |
 | 2026-12-24 | **ビルド `1.0 (2)` へ上げ、ノード編集 `"null"` / iPad 2カラム崩れを根治** | ストアスクショ撮影時に `public/js/canvas.mjs:832` の `body.append(..., backdrop, ...)` が `null` を文字列化して iPad 2カラムを壊しているのを発見し、審査提出前に修正・本番Web再デプロイ・TestFlight再送信完了。 |
 | 2026-12-24 | **App Store Connect 初期登録・法的文書追記・Xcode Team 設定完了** | Apple ID `6851334432`（`us.srapps.storygraph`）、年齢区分 `4+`（広告: はい）、コンテンツ配信権 `いいえ`、無料・日本のみ、プライバシー7項目公開済み。Team ID は `buzz-shop-map` と同一の `E8399GGFDM`。 |
@@ -41,6 +43,16 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 06:00｜`demo` 廃止＆Cloudflare Worker + Durable Object `AiQuota` 実装（`feat/worker-ai-claude-gemini`）
+- **背景**: 試作サンプル `proj-116876d7` 確認でルールベース `demo` 生成の品質不足が明確化。`house-planner`（`webcad-planner` `origin/main`）と同一の API キー + Durable Object ゼロ超過ガード構成へ移行。
+- **主な実装**:
+  - `wrangler.toml` / `worker.mjs` / `worker/{ai-price,ai-quota,ai-budget,ai-fallback,anthropic,gemini,google-auth,vertex-image,cors,routes-ai}.mjs` を追加（Anthropic 月\$15 → Gemini 月\$15 自動切替、Vertex 画像 月\$5 / 1人1日2枚・全体20枚、絶対 fail-closed、`observability` + `traces` 有効）。
+  - `public/js/browser-runner.mjs` / `api.mjs` / `dialogs.mjs` / `main.mjs` / `server/providers/index.mjs` / `server/runner.mjs` / `server/index.mjs` から本番 `demo` を廃止し、既定を `storygraph-ai`（ローカルは `claude-cli`）へ変更。初回 AI 同意モーダル・BYOK `x-goog-api-key` ヘッダ送信化・BYOK 画像案内エラーを追加。
+  - `shared/showcases/builders.mjs` の `MATCHED_STARTER_PAIRS` で `createStarterProject(0/1/2)` の3ボード整合を修正。
+  - `shared/seo.mjs`（`llms.txt`・JSON-LD `featureList`）・`srapps-billing/legal/ads/{privacy,external-transmission}.md`（未 push）・`ios/App/App.xcodeproj/project.pbxproj`（`CURRENT_PROJECT_VERSION = 3`）を更新。
+- **検証**: `npm run build`（83ファイル）・`npm test`（**44/44 PASS**、`worker-ai.test.mjs` 新規6件含む）・`npm run build:ios`（`cap sync ios` 成功）・`dist/` シークレット厳格スキャン（`STRICT_SECRET_SCAN_CLEAN`）。
+- **未実施（承認待ち）**: `main` マージ・Cloudflare Worker 本番切替＆シークレット登録・`srapps-billing` push・iOS `1.0 (3)` TestFlight 送信。
 
 ### 2026-12-25 04:27｜ヘッダ・検索結果画像を「実画面準拠 v3」へ刷新（RGB PNG 透過なし）
 - **背景**: v1（6作品寄せ集め）・v2（概念的な色バー＋イラスト）ともにユーザー指摘で「何を伝えたいか／実際の画面の良さが伝わらない」ため、`public/css/tokens.css` / `canvas.css` 準拠の白ドットキャンバス上に **実際の StoryGraph 編集画面そのもの** を 4K ネイティブ描画。

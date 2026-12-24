@@ -116,7 +116,6 @@ async function build() {
     'js/browser-runner.mjs',
     'js/native-bridge.mjs',
     'js/ads.mjs',
-    'shared/demo-engine.mjs',
     'shared/story-patterns.mjs',
     'shared/node-registry.mjs',
     'shared/presets.mjs',

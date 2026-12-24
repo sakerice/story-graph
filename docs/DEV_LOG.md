@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **Xcode Archive → TestFlight 実機確認 → App Store 審査提出（スクリーンショット・説明文）** | AdMob 本番 ID・`app-ads.txt`・法的文書（`srapps-billing` `ed665c6`）・アプリ内法的リンク・`DEVELOPMENT_TEAM = E8399GGFDM`・App Store Connect 登録（Apple ID `6851334432`、**4+**、無料、日本のみ、プライバシー7項目公開済み）まで完了。 | `npm run open:ios` で Xcode Archive → TestFlight アップロード・実機確認後、スクリーンショット＆説明文を用意して審査提出へ進めるか。 | TestFlight 実機確認後に審査提出 |
+| 1 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・スクショ10枚ドロップ・TestFlight実機確認・審査提出** | `StoryGraph 1.0 (2)` を TestFlight 送信＆App Store Connect で選択保存済み（`提出準備完了`・非免除暗号化なし）。プロモ文・説明文・キーワード・審査メモも保存済み。iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚は生成＆目視確認済みだが、内蔵ブラウザホストの制約でアップロードのみ未完（手動ドラッグ＆ドロップ待ち）。App Review 連絡先欄も未入力。 | ① 文言＆スクショ10枚のレビュー、② App Store Connect へ10枚ドロップ＆App Review連絡先入力＆保存、③ TestFlight実機確認後に「審査用に追加」を押すか。 | 連絡先＋10枚登録＆実機確認後に審査提出 |
 
 ---
 
@@ -20,6 +20,7 @@
 
 | 決定日 | 内容 | 背景・理由 |
 | --- | --- | --- |
+| 2026-12-24 | **ビルド `1.0 (2)` へ上げ、ノード編集 `"null"` / iPad 2カラム崩れを根治** | ストアスクショ撮影時に `public/js/canvas.mjs:832` の `body.append(..., backdrop, ...)` が `null` を文字列化して iPad 2カラムを壊しているのを発見し、審査提出前に修正・本番Web再デプロイ・TestFlight再送信完了。 |
 | 2026-12-24 | **App Store Connect 初期登録・法的文書追記・Xcode Team 設定完了** | Apple ID `6851334432`（`us.srapps.storygraph`）、年齢区分 `4+`（広告: はい）、コンテンツ配信権 `いいえ`、無料・日本のみ、プライバシー7項目公開済み。Team ID は `buzz-shop-map` と同一の `E8399GGFDM`。 |
 | 2026-12-23 | **StoryGraph 専用 AdMob 本番 ID 発行・最大レーティング G 設定・`app-ads.txt` 配置** | `pub-4528937548485493` で新規アプリ（ストア未掲載）・バナー/インタースティシャル2ユニットを作成し、`kasanete` 固有 ID の流用ゼロをテストで担保。 |
 | 2026-12-23 | **v6＋モバイルタッチUI・iOS対応を `main` マージ＆本番デプロイ完了** | `story-graph.srapps.us` / `story-graph.pages.dev` へ v6（`SHOWCASE_VERSION = 2026-12-23-pov-depth-art-v6`、全6作品・30枚アート）を反映・疎通確認済み。 |
@@ -39,6 +40,18 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-24 19:39｜`1.0 (2)` TestFlight 提出準備完了・ストア下書き＆スクショ10枚生成
+- **バグ修正＆再リリース**（`main` `8f39e70`、`https://92be6c1e.story-graph.pages.dev` → `https://story-graph.srapps.us/`）：
+  - `public/js/canvas.mjs:832` の `backdrop=null` テキスト混入＆iPad 2カラム崩れを修正（`filter(Boolean)`）。`npm test` **33 / 33 PASS**、`npm run build:ios` **71ファイル**同期。
+  - `CURRENT_PROJECT_VERSION` を **`2`** に更新し、`StoryGraph 1.0 (2).xcarchive` を作成 → TestFlight へアップロード成功（`** EXPORT SUCCEEDED **`、`GoogleMobileAds`/`UserMessagingPlatform` の dSYM 警告2件は既知仕様）。
+- **実シミュレータ起動確認**：iPhone 17 (`1206×2622`)・iPad Pro 13-inch (`2064×2752`) で起動＆ATTダイアログ表示をキャプチャ確認（`sim_iphone_live.png` / `sim_ipad_live.png`）。
+- **ストア素材・申請 Artifact**：
+  - iPhone 6.9"（`1290×2796`）5枚・iPad 13"（`2048×2732`）5枚のバナー付き RGB JPEG を生成し `sips`＆目視確認済み。
+  - 正本 [APP_STORE_LISTING.md](file:///Users/nariiwa/Projects/story-graph/docs/APP_STORE_LISTING.md) とカルーセル付き Artifact `store_listing.md` を作成。
+- **App Store Connect（Apple ID `6851334432` / 「審査用に追加」未押下）**：
+  - プロモ文・説明文・キーワード・App Review メモ（サインイン不要）・ビルド `1.0 (2)` 選択＆保存完了（TestFlight 上 `提出準備完了`・非免除暗号化 `いいえ`）。
+  - **未完（手動対応待ち）**：スクショ10枚のアップロードは内蔵ブラウザホストの `script mode` 非対応エラー（`webview_browser`）で停止。App Review 連絡先欄も未入力。
 
 ### 2026-12-24 05:45｜App Store Connect 登録・法的文書追記・Xcode Team 設定＆法的リンク本番反映
 - **リポジトリ**:

@@ -68,15 +68,12 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 
 ---
 
-## 5. Xcode 署名・TestFlight ビルド手順
+## 5. Xcode 署名・TestFlight 提出状況（`1.0 (2)` 提出準備完了）
 
-1. `npm run build:ios`（`dist/` ビルド＋`cap sync ios`）
-2. `npm run open:ios` で Xcode を開く
-3. `App` ターゲット → `Signing & Capabilities` で Team を選択（Automatic Signing）
-4. `Product > Destination > Any iOS Device (arm64)` を選び、`Product > Archive` → `Distribute App > TestFlight`
-5. 実機で以下を確認：
-   - 初回起動で ATT ダイアログが表示されること
-   - ギャラリー／往復連携で下部にテストバナーが表示され、ノード編集画面・モーダル表示中は自動で隠れること
-   - ノードキャンバスの1本指パン・2本指ピンチズーム・ボトムシート開閉が滑らかなこと
-   - 「共有 / 書き出し」で iOS 共有シートが開くこと
-   - 機内モード（オフライン）でも作品閲覧・編集・保存が完結すること
+- `DEVELOPMENT_TEAM = E8399GGFDM;` 設定済み（Automatic Signing）。
+- **`StoryGraph 1.0 (1)`** / **`StoryGraph 1.0 (2)`**（`canvas.mjs` の `"null"` 混入＆iPad 2カラム崩れ修正版）を Release Archive → App Store Connect（TestFlight）へアップロード済み（`** EXPORT SUCCEEDED **`、`GoogleMobileAds` / `UserMessagingPlatform` の dSYM 欠落警告2件は Google 配布仕様で影響なし）。
+- App Store Connect の `1.0 提出準備中` 下書きへ **ビルド `1.0 (2)` 選択・プロモ文・概要・キーワード・審査メモ** を保存済み。
+- **残作業**：
+  1. スクリーンショット10枚（`1290×2796` 5枚＋`2048×2732` 5枚）の App Store Connect へアップロード＆App Review 連絡先入力＆保存
+  2. TestFlight 実機確認（ATT 表示、バナー／全画面広告、2本指ピンチズーム、ボトムシート、共有シート、オフライン保存）
+  3. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」

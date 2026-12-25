@@ -2,6 +2,13 @@ name = "story-graph"
 main = "worker.mjs"
 compatibility_date = "2026-12-25"
 
+# 既存の proxied CNAME を活かしてゼロダウンタイムで Worker へ全トラフィックを向ける。
+# 将来 Pages プロジェクトの story-graph.srapps.us 紐付け＆CNAME をダッシュボードで整理した後に
+# { pattern = "story-graph.srapps.us", custom_domain = true } へ切り替えることも可能。
+routes = [
+  { pattern = "story-graph.srapps.us/*", zone_name = "srapps.us" }
+]
+
 [build]
 command = "node scripts/build-static.mjs"
 
@@ -16,11 +23,6 @@ enabled = true
 #     wrangler secret put ANTHROPIC_API_KEY
 #     wrangler secret put GEMINI_API_KEY
 #     wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
-#
-# 本番ドメイン切替時に有効化（Pages の story-graph.srapps.us 紐付けを解除したあとで有効にする）:
-# routes = [
-#   { pattern = "story-graph.srapps.us", custom_domain = true }
-# ]
 [vars]
 AI_GEMINI_FALLBACK = "on"
 AI_VERTEX_IMAGE_ENABLED = "on"

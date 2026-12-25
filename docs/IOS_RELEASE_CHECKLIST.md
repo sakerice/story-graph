@@ -50,8 +50,8 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 
 ## 3. 法的文書・プライバシー申告（反映済み）
 
-- **`srapps-billing/legal/ads/` 更新済み（未 push・本番切替待ち）**：
-  - `privacy.md` と `external-transmission.md` の `StoryGraph（Web 版・iOS アプリ）` へ Cloudflare（`story-graph.srapps.us`）・Anthropic, PBC（Claude）・Google LLC（Gemini API / Vertex AI `gemini-nano-banana-2.1`）・IP アドレス保持期間（当日/前日のみ、障害調査最長7日）を追記済み。
+- **`srapps-billing/legal/ads/` 更新・公開済み（`b66b2ab` / `origin/main` push 済み）**：
+  - `https://srapps.us/legal/privacy` と `https://srapps.us/legal/external-transmission` にて `StoryGraph AI（無料枠）`・Cloudflare（`story-graph.srapps.us`）・Anthropic, PBC（Claude）・Google LLC（Gemini API / Vertex AI `gemini-nano-banana-2.1`）・IP アドレス保持期間（当日/前日のみ、障害調査最長7日）の反映を確認済み（`改定日：2026年12月25日`）。
 - **`https://story-graph.srapps.us/app-ads.txt` および `https://srapps.us/app-ads.txt`**: 両方公開済み。
 - **アプリ内法的リンク配置済み**：控えめな1行フッターおよび `AI接続` モーダル内から `プライバシーポリシー`・`外部送信に関する公表`・`お問い合わせ` へ遷移可能。
 - **App Store Connect「App のプライバシー」**（公開済み）：
@@ -68,14 +68,15 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 
 ---
 
-## 5. Xcode 署名・TestFlight 提出状況（`1.0 (3)` 準備完了・未アップロード）
+## 5. Xcode 署名・TestFlight 提出状況（`1.0 (3)` Archive 完了・Xcode 再ログイン待ち）
 
 - `DEVELOPMENT_TEAM = E8399GGFDM;` 設定済み（Automatic Signing）。
 - **`StoryGraph 1.0 (1)`** / **`StoryGraph 1.0 (2)`** は旧 `demo` 内蔵版として TestFlight へ送信済み。
-- **`StoryGraph 1.0 (3)`**（`feat/worker-ai-claude-gemini` で `CURRENT_PROJECT_VERSION = 3` に更新・`npm run build:ios` 同期済み）：`demo` 廃止・StoryGraph AI（Worker 連携）・初回 AI 同意モーダルを同梱。本番 Worker 切替と承認後に Archive → TestFlight アップロードを実施。
+- **`StoryGraph 1.0 (3)`**（`CURRENT_PROJECT_VERSION = 3`）：`npm run build:ios` ＆ `xcodebuild archive` 成功済み（`StoryGraph-1.0-b3.xcarchive` 保持）。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`App Store Connect access for “E8399GGFDM” is required`）のため停止中。
+- **本番 Worker 切替済み**：`story-graph.srapps.us/*`（Version `d992d437`）、`ANTHROPIC_API_KEY`・`GOOGLE_SERVICE_ACCOUNT_JSON` 登録・疎通確認済み（`GEMINI_API_KEY` は後続追加待ち）。
 - **残作業**：
-  1. 本番 Worker 切替承認（`feat/worker-ai-claude-gemini` → `main` マージ・`wrangler secret put` 3件・Pages カスタムドメイン解除 → Worker 紐付け・`srapps-billing` push）
-  2. `StoryGraph 1.0 (3)` Archive → TestFlight アップロード → App Store Connect ビルド選択更新
+  1. Xcode → Settings → Accounts で再ログインし、`StoryGraph-1.0-b3.xcarchive` を TestFlight へアップロード → App Store Connect で `1.0 (3)` ビルド選択
+  2. `GEMINI_API_KEY` の追加（`cd /Users/nariiwa/Projects/story-graph && npx wrangler secret put GEMINI_API_KEY`）で Gemini 自動フォールバックを有効化
   3. スクリーンショット（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` `1320×2868` 5枚・`iPad_13/` `2064×2752` 5枚、予備 `iPhone_6.3/` `1206×2622` 5枚・透過なし RGB PNG）およびヘッダ・検索結果画像（`ヘッダと検索結果/` 配下 `header-3840x1646.png` `3840×1646`・`search-3840x2560.png` `3840×2560`・透過なし RGB PNG）のアップロード
   4. App Review 連絡先情報の入力＆保存（※組み込み webview ブラウザ未接続のため自動入力は未実施）
   5. TestFlight 実機確認（ATT 表示、StoryGraph AI 初回同意・生成・上限メッセージ、バナー／全画面広告、ピンチズーム、ボトムシート、共有シート）

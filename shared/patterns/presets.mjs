@@ -678,8 +678,8 @@ export const PATTERN_PRESETS = {
         craftProfile: 'graphic-flat',
         colorRatio: 'ベース60%（原稿紙の白余白） / サブ30%（Gペン墨・網点トーン） / 差し色10%（朱赤1色のみ）',
         textureAndLine: '筆圧強弱のあるGペン黒インク線・網点スクリーントーン・ベタ黒との対比',
-        compositionNote: '白紙の余白を35〜40%残し、引き締まった6〜7頭身の人物と1点の朱赤へ視線を集める',
-        negativeGuard: 'フルカラー着色・デジタルエアブラシ光沢・星が光る瞳・吹き出しや文字・効果音を禁止',
+        compositionNote: '1つの連続した空間パースで、白紙の余白を35〜40%残し引き締まった6〜7頭身の人物と1点の朱赤へ視線を集める',
+        negativeGuard: 'コマ割り風の画面分断・空間パースの断絶・フルカラー着色・デジタルエアブラシ光沢・星が光る瞳・吹き出しや文字・効果音を禁止',
       },
     },
     // 2. 絵本・童話・手描き
@@ -896,9 +896,9 @@ export const PATTERN_PRESETS = {
         artMovement: 'jp-ink-manga',
         craftProfile: 'graphic-flat',
         lightingScript: 'chiaroscuro-split',
-        archRule: '湿った石段の路地と上部の広い白紙抜け、網点トーンのレンガ壁に1点だけ朱赤を効かせる',
+        archRule: '雨の窓辺の喫茶テーブルを1つの連続した室内パースで描き、明るい窓面の白紙余白35〜40%と網点トーンに1点だけ朱赤の封筒を効かせる',
         envPalette: '原稿紙の白60% / Gペン墨・網点トーン30% / 朱赤1色のみ10%',
-        negativeGuard: 'フルカラー着色・デジタル光沢・吹き出しや文字・効果音を禁止',
+        negativeGuard: 'コマ割り風の画面分断・空間パースの断絶・フルカラー着色・デジタル光沢・吹き出しや文字・効果音を禁止',
       },
     },
     // 2. 絵本・童話・手描き

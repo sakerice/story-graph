@@ -392,9 +392,9 @@ test('造形・世界観・画風デザインパターン5種カタログとプ�
   assert.ok(compiled.prompt.includes(ANTI_AI_ART_UNIVERSAL_RULES[0]));
 });
 
-test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像存在・多様性＆全監査合格・X-Ray完全一致である', () => {
+test('完全新作含む9作品すべてが旧作残骸ゼロ・45枚実画像存在・多様性＆全監査合格・X-Ray完全一致である', () => {
   const works = createShowcaseProjects();
-  assert.equal(works.length, 6);
+  assert.equal(works.length, 9);
   assert.deepEqual(
     works.map((w) => w.title),
     [
@@ -404,10 +404,13 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
       '軌道エレベーターの最終点検',
       '午前四時のパン焼き窯',
       'あかい長ぐつと水たまり',
+      '五時十分の、片道きっぷ',
+      '朱印ひとつの、完全なアリバイ',
+      'ドット港の、配達まちがい大騒動',
     ],
   );
 
-  // ポートフォリオ多様性監査も完全合格（6作品で新6つの異なる画風メディア）
+  // ポートフォリオ多様性監査も完全合格（9作品で9つの異なる画風メディア）
   const div = auditPortfolioDiversity(works);
   assert.equal(div.ok, true, `多様性警告: ${div.warnings.join(' / ')}`);
   assert.deepEqual(
@@ -416,7 +419,10 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
       'analog-watercolor-sketch',
       'bande-dessinee-arch',
       'cinema-35mm-matte',
+      'jp-ink-manga',
+      'jp-modern-anime',
       'papercut-diorama',
+      'retro-pixel-diorama',
       'risograph-ukiyoe',
       'swiss-noir-minimal',
     ],
@@ -480,16 +486,22 @@ test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像�
       assert.ok(work.boards[xr.board]?.nodes?.some((n) => n.id === xr.nodeId), `${work.title} の参照ノードが存在しません: ${xr.board}/${xr.nodeId}`);
     }
 
+    // 脱AIアート監査（キャラ設定書・世界観設定）
+    const cProfOut = work.boards.character.nodes.find((n) => n.id === 'c-profile')?.output || '';
+    const wCulOut = work.boards.world.nodes.find((n) => n.id === 'w-culture')?.output || '';
+    assert.equal(auditArtDirection(cProfOut).ok, true, `${work.title} の c-profile 脱AI警告: ${auditArtDirection(cProfOut).warnings.join(' / ')}`);
+    assert.equal(auditArtDirection(wCulOut).ok, true, `${work.title} の w-culture 脱AI警告: ${auditArtDirection(wCulOut).warnings.join(' / ')}`);
+
     // 氷山フィルタと5枚の実画像（ディスク存在確認）
     assert.ok(work.boards.world.nodes.some((n) => n.type === 'world-story-brief'), `${work.title} に氷山フィルタがありません`);
-    assert.match(work.coverImage, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots)\/scene-art\.jpg$/);
+    assert.match(work.coverImage, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots|station|proof|harbor)\/scene-art\.jpg$/);
     const imgNodes = [
       ...work.boards.character.nodes.filter((n) => n.image),
       ...work.boards.world.nodes.filter((n) => n.image),
     ];
     assert.equal(imgNodes.length, 5, `${work.title} の画像ノード数が5枚ではありません`);
     for (const imgNode of imgNodes) {
-      assert.match(imgNode.image, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots)\/[^/]+\.jpg$/);
+      assert.match(imgNode.image, /^\/art\/(rakugo|dragon|clinic|bakery|elevator|boots|station|proof|harbor)\/[^/]+\.jpg$/);
       if (existsSync(resolve(PUBLIC_DIR, 'art/boots/scene-art.jpg'))) {
         assert.ok(existsSync(resolve(PUBLIC_DIR, '.' + imgNode.image)), `画像ファイルが存在しません: ${imgNode.image}`);
       }

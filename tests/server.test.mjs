@@ -7,7 +7,7 @@ import { createStoryGraphServer } from '../server/index.mjs';
 import { SHOWCASE_VERSION } from '../shared/presets.mjs';
 import { demoGenerate } from '../shared/demo-engine.mjs';
 
-test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
+test('HTTPサーバーが多様な9作品・作成・3段階改修・新モジュール静的配信をすべて処理する', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'sg-test-'));
   const server = createStoryGraphServer({ dataDir, handlers: { demo: demoGenerate } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -17,13 +17,16 @@ test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジ�
     const listRes = await fetch(`${base}/api/projects`);
     assert.equal(listRes.status, 200);
     const list = await listRes.json();
-    assert.equal(list.projects.length, 6);
+    assert.equal(list.projects.length, 9);
     assert.ok(list.projects.some((p) => p.title === '七十二歳、詐欺師を落語に誘う' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '竜の税金は、笑い声で払え' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '完璧な記憶消去クリニックの七人目' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '午前四時のパン焼き窯' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === '軌道エレベーターの最終点検' && p.xrayCount >= 5));
     assert.ok(list.projects.some((p) => p.title === 'あかい長ぐつと水たまり' && p.xrayCount >= 4));
+    assert.ok(list.projects.some((p) => p.title === '五時十分の、片道きっぷ' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === '朱印ひとつの、完全なアリバイ' && p.xrayCount >= 5));
+    assert.ok(list.projects.some((p) => p.title === 'ドット港の、配達まちがい大騒動' && p.xrayCount >= 5));
 
     const createRes = await fetch(`${base}/api/projects`, {
       method: 'POST',
@@ -67,6 +70,9 @@ test('HTTPサーバーが多様な6作品・作成・3段階改修・新モジ�
       '/art/rakugo/scene-art.jpg',
       '/art/dragon/scene-art.jpg',
       '/art/clinic/scene-art.jpg',
+      '/art/station/scene-art.jpg',
+      '/art/proof/scene-art.jpg',
+      '/art/harbor/scene-art.jpg',
     ]) {
       const r = await fetch(base + path);
       assert.equal(r.status, 200, `静的配信失敗: ${path}`);

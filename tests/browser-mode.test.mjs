@@ -23,10 +23,13 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
   );
 
   const list = await browserApi.listProjects();
-  assert.equal(list.projects.length, 6);
+  assert.equal(list.projects.length, 9);
   assert.deepEqual(
     list.projects.map((p) => p.title),
     [
+      '五時十分の、片道きっぷ',
+      '朱印ひとつの、完全なアリバイ',
+      'ドット港の、配達まちがい大騒動',
       '七十二歳、詐欺師を落語に誘う',
       '竜の税金は、笑い声で払え',
       '完璧な記憶消去クリニックの七人目',

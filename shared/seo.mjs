@@ -14,6 +14,9 @@ export const SHOWCASE_SLUGS = {
   'showcase-orbital-check': 'elevator',
   'showcase-dawn-bakery': 'bakery',
   'showcase-red-boots': 'boots',
+  'showcase-sunset-station': 'station',
+  'showcase-vermilion-proof': 'proof',
+  'showcase-pixel-harbor': 'harbor',
 };
 
 // 検索・AI検索の巡回ボット（API 以外を許可）
@@ -46,7 +49,7 @@ export const SEO_FAQS = [
   },
   {
     q: '無料でアカウント登録なしでも使えますか？',
-    a: 'はい。アカウント登録やログインは不要で、6つの公式見本・ノード編集・書き出し・AI 生成まで無料で利用できます（AI 生成には1日あたりの利用上限があります）。',
+    a: 'はい。アカウント登録やログインは不要で、9つの公式見本・ノード編集・書き出し・AI 生成まで無料で利用できます（AI 生成には1日あたりの利用上限があります）。',
   },
   {
     q: '作成した物語やノードデータはどこに保存されますか？',
@@ -62,7 +65,7 @@ export const SEO_FAQS = [
   },
   {
     q: '公式見本にはどのような作品がありますか？',
-    a: '会話コメディ（落語ラジオドラマ）、異世界頭脳戦、ビターSF、SF職業ドラマ（脚本）、家族・職人ドラマ、切り絵の幼児絵本という6作品（5種の展開構造×6種の異種アートメディア）を収録しています。',
+    a: '会話コメディ（落語ラジオドラマ）、異世界頭脳戦、ビターSF、SF職業ドラマ（脚本）、家族・職人ドラマ、切り絵の幼児絵本、青春・現代ドラマ（一人称）、ミステリー・心理戦（モノクロ＋1色）、冒険コメディ・箱庭ミステリー（ドット絵）という9作品（5種の展開構造×9種の異種アートメディア）を収録しています。',
   },
 ];
 
@@ -191,7 +194,7 @@ export function buildLlmsTxt(showcases) {
     '- 3ボード往復連携: シナリオ ⇄ キャラクター ⇄ 世界観を双方向に往復させて矛盾のない設計図へ磨き上げる',
     '- 展開構造5モード: 抑圧解放・喜劇・頭脳戦・皮肉反転・素直な喜びの5タイプを切り替え可能',
     '- 構成チェック機能: 因果の背骨・視点と人称・動機の説得力・修辞法・規模別密度を自動確認',
-    '- アートディレクション: 画材・線・頭身などの指定で、6作品の画風を明確に分離',
+    '- アートディレクション: 画材・線・頭身などの6軸脱AI指定で、9作品の画風を明確に分離',
     '- プライバシー・料金: 無料・ログイン不要・端末内保存（オフライン動作）。API キー不要の「StoryGraph AI」と、お手持ちの API キー（Gemini / OpenAI / Claude）による接続に対応',
     '- ローカル MCP 対応: PC 上の AI アプリ（Claude Desktop / Claude Code / Cursor 等）からローカル画面とリアルタイム連携して執筆・構成チェックが可能（.mcpb / npx）',
     `- iOSアプリ: App Store ID ${APP_STORE_ID}（iOS 17.0+、iPhone / iPad 対応）`,
@@ -202,11 +205,11 @@ export function buildLlmsTxt(showcases) {
     `- [プライバシーポリシー](https://srapps.us/legal/privacy)`,
     `- [外部送信に関する公表](https://srapps.us/legal/external-transmission)`,
     '',
-    '## 公式見本（6作品・全30枚アート）',
+    `## 公式見本（${showcases.length}作品・全${showcases.length * 5}枚アート）`,
     ...workLines,
     '',
     '## 詳細資料',
-    `- [llms-full.txt](${SITE_ORIGIN}/llms-full.txt): 全6作品のX-Ray解説・構造データ・FAQ全文`,
+    `- [llms-full.txt](${SITE_ORIGIN}/llms-full.txt): 全${showcases.length}作品のX-Ray解説・構造データ・FAQ全文`,
     '',
   ].join('\n');
 }
@@ -301,7 +304,7 @@ export function buildHomeJsonLd(showcases) {
       },
       {
         '@type': 'ItemList',
-        name: 'StoryGraph 公式見本（6作品）',
+        name: `StoryGraph 公式見本（${showcases.length}作品）`,
         numberOfItems: showcases.length,
         itemListElement: showcases.map((p, idx) => {
           const m = getShowcaseMeta(p);
@@ -358,7 +361,7 @@ export function buildHomeCrawlableFallbackHtml(showcases) {
     `    <p style="margin:0;"><a href="/guide/">物語の構成・プロット設計ガイドを読む →</a></p>`,
     `  </section>`,
     `  <section>`,
-    `    <h2 style="margin:0 0 12px;font-size:20px;">完成見本（6作品）</h2>`,
+    `    <h2 style="margin:0 0 12px;font-size:20px;">完成見本（${showcases.length}作品）</h2>`,
     `    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">`,
     `      ${cards}`,
     `    </div>`,
@@ -554,7 +557,7 @@ export function buildGuideHtml(showcases) {
     <section class="sg-doc-card">
       <h2>1. 完成作品から逆算する5ステップ</h2>
       <ol style="margin:0;padding-left:20px;display:grid;gap:6px;">
-        <li><strong>作品を読む</strong>：まずは6つの公式見本から気になる1本を触る。</li>
+        <li><strong>作品を読む</strong>：まずは${showcases.length}つの公式見本から気になる1本を触る。</li>
         <li><strong>仕掛けをめくる（X-Ray）</strong>：導入フック・動機・葛藤・反転が本文のどこに効いているかを確認する。</li>
         <li><strong>ノードを開く</strong>：ハイライトに対応する入力ノード（あなたが決める枠）と出力ノード（AIがつくる枠）を見る。</li>
         <li><strong>差し替えて試す</strong>：プリセットやパラメータを変更し、因果やプロットへの影響を見る。</li>
@@ -586,7 +589,7 @@ export function buildGuideHtml(showcases) {
     </section>
 
     <section class="sg-doc-card">
-      <h2>5. 公式見本 6作品</h2>
+      <h2>5. 公式見本 ${showcases.length}作品</h2>
       <div class="sg-grid">
       ${worksHtml}
       </div>

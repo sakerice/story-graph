@@ -37,10 +37,10 @@ test('robots.txt が純ASCIIで検索・AI検索ボットを許可しAI学習ボ
   assert.ok(trainBlock.includes('Disallow: /'));
 });
 
-test('sitemap.xml が / と /guide/ と全6作品の計8URLを網羅している', () => {
+test('sitemap.xml が / と /guide/ と全9作品の計11URLを網羅している', () => {
   const xml = buildSitemapXml(showcases);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 8);
+  assert.equal(locs.length, 11);
   assert.ok(locs.includes(`${SITE_ORIGIN}/`));
   assert.ok(locs.includes(`${SITE_ORIGIN}/guide/`));
   for (const p of showcases) {
@@ -48,7 +48,7 @@ test('sitemap.xml が / と /guide/ と全6作品の計8URLを網羅している
   }
 });
 
-test('llms.txt / llms-full.txt が全6作品を網羅し退役見本を含まない', () => {
+test('llms.txt / llms-full.txt が全9作品を網羅し退役見本を含まない', () => {
   const shortTxt = buildLlmsTxt(showcases);
   const fullTxt = buildLlmsFullTxt(showcases);
   for (const p of showcases) {
@@ -68,12 +68,12 @@ test('buildHomeJsonLd が SoftwareApplication / ItemList / FAQPage を正しく�
   const types = ld['@graph'].map((n) => n['@type']);
   assert.deepEqual(types, ['SoftwareApplication', 'ItemList', 'FAQPage']);
   const list = ld['@graph'].find((n) => n['@type'] === 'ItemList');
-  assert.equal(list.itemListElement.length, 6);
+  assert.equal(list.itemListElement.length, 9);
   const faq = ld['@graph'].find((n) => n['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 6);
 });
 
-test('dist/ ビルド成果物（index・guide・works 6本・_headers）が単一h1・canonical・有効JSON-LDを満たす', async () => {
+test('dist/ ビルド成果物（index・guide・works 9本・_headers）が単一h1・canonical・有効JSON-LDを満たす', async () => {
   const htmlTargets = [
     'dist/index.html',
     'dist/guide/index.html',

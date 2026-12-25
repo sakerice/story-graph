@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| — | **未決項目なし** | 現在、未決のレビュー依頼・意思決定待ちはありません（iOS **`1.0 (4)`** App Store 審査待ち）。 | App Review からの連絡があれば対応します。 | — |
+| 1 | **`feat/add-3-new-art-showcases` のレビュー・`main` マージ＆Web 本番反映** | 最新6軸脱AIアート設計・4×3再設計で **3作品＋新規アート15枚** を追加し、公式見本を **6 → 9作品（全45枚・9異種アート・全5展開モード・全4視点モード）** へ拡充済み（`npm test` **51/51 PASS**・`dist/` 113ファイル・`mcpb` 15.88 MB・`build:ios` 成功、商標チェック `CLEAN`）。 | ローカルサーバーで実画面プレビューするか、このまま `main` マージ＆Web 本番反映（＋必要に応じ `mcp-v1.0.4` 公開）へ進めるか。 | ローカル確認後に `main` 反映 |
 
 ---
 
@@ -42,6 +42,19 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 06:52｜最新6軸脱AIアート＆4×3再設計で公式見本3作品・アート15枚を追加（`feat/add-3-new-art-showcases`）
+- **追加した公式見本（`SHOWCASE_VERSION = '2026-12-26-art-craft-9works-v7'`、未マージ・未デプロイ）**:
+  1. **`五時十分の、片道きっぷ`**（`shared/showcases/sunset-station.mjs` / `/art/station/` / **2,594字** / X-Ray 5件）：`jp-modern-anime`（現代アニメ・劇場フィルム調）・青春・現代ドラマ・`oppression-release`・**初の一人称 `first-person`（「僕」完全固定）**。
+  2. **`朱印ひとつの、完全なアリバイ`**（`shared/showcases/vermilion-proof.mjs` / `/art/proof/` / **2,165字** / X-Ray 5件）：`jp-ink-manga`（モノクロ＋朱赤1色マンガ調・単一連続室内パース）・ミステリー・心理戦・`ironic-twist`・`third-limited`。
+  3. **`ドット港の、配達まちがい大騒動`**（`shared/showcases/pixel-harbor.mjs` / `/art/harbor/` / **1,708字** / X-Ray 5件）：`retro-pixel-diorama`（ドット絵・厳密単一3/4見下ろし正投影）・児童読み物・冒険コメディ・`comedy-escalation`・`third-limited`。
+- **アート15枚（順次1枚ずつ生成・全15枚1発目視合格）**:
+  - `public/art/{station,proof,harbor}/{turnaround,expressions,costume,region-art,scene-art}.jpg`（すべて `1280×720` RGB JPEG 配置）。
+  - 元画像は `/Users/nariiwa/Projects/story-graph-archive/shots/2026-12-26_追加見本3作品_15枚/{station,proof,harbor}/` へ保管。
+- **配線・SEO・テスト更新**:
+  - `shared/showcases/index.mjs`・`shared/seo.mjs`（`SHOWCASE_SLUGS` 9件・`sitemap.xml` 11URL・FAQ / `llms.txt` / `/guide/` 動的件数化）・`scripts/build-static.mjs`・`mcp/tools.mjs`。
+  - `tests/{seo,server,browser-mode,story-patterns}.test.mjs` 更新（全9作品の `auditArtDirection` 検証を追加）。
+- **検証**: `npm run build`（113ファイル）・`npm run build:mcpb`（15.88 MB）・`npm test`（**51/51 PASS**）・`npm run build:ios` 成功、差分内商標チェック `TRADEMARK_CHECK_CLEAN`。
 
 ### 2026-12-26 05:55｜iOS `StoryGraph 1.0 (4)` App Store 審査提出完了
 - ユーザーにより App Store Connect 上で `StoryGraph 1.0 (4)`（Apple ID: `6851334432`）の審査提出が完了。

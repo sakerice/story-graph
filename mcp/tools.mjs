@@ -63,7 +63,7 @@ export const TOOL_DEFS = [
   },
   {
     name: 'list_projects',
-    description: 'ローカルに保存されている作品と公式見本6作品の一覧を返します。',
+    description: 'ローカルに保存されている作品と公式見本9作品の一覧を返します。',
     inputSchema: { type: 'object', properties: {} },
   },
   {

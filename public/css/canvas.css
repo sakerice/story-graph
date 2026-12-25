@@ -83,6 +83,7 @@
   background-size: 24px 24px;
   min-block-size: 400px;
   touch-action: none;
+  overscroll-behavior: none;
   cursor: grab;
 }
 .canvas-wrap.is-panning { cursor: grabbing; }

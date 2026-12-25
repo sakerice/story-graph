@@ -8,6 +8,7 @@ import { parseDiagnosisVerdicts, extractCardSummary } from '/shared/story-patter
 import { connectEdge, disconnectEdge, canConnectPorts } from '/shared/graph-engine.mjs';
 import { renderInspector } from './inspector.mjs';
 import { hapticSelection } from './native-bridge.mjs';
+import { MIN_SCALE, MAX_SCALE, applyZoomAt, applyWheelInteraction } from './canvas-input.mjs';
 
 const BOARD_ICON = { scenario: 'book', character: 'user', world: 'globe' };
 const RICH_OUTPUT_TYPES = new Set([
@@ -334,7 +335,11 @@ export function renderStudio(container, state, actions) {
       class: 'btn btn-sm',
       style: 'border:0;box-shadow:none;padding:0 6px;min-height:26px;',
       'aria-label': '縮小',
-      onClick: () => { view.scale = Math.max(0.35, view.scale - 0.12); applyTransform(); },
+      onClick: () => {
+        const rect = wrap.getBoundingClientRect();
+        applyZoomAt(view, view.scale - 0.14, rect.width / 2, rect.height / 2);
+        applyTransform();
+      },
     }, [iconSvg('minus', 13)]),
     scaleText,
     el('button', {
@@ -342,7 +347,11 @@ export function renderStudio(container, state, actions) {
       class: 'btn btn-sm',
       style: 'border:0;box-shadow:none;padding:0 6px;min-height:26px;',
       'aria-label': '拡大',
-      onClick: () => { view.scale = Math.min(1.5, view.scale + 0.12); applyTransform(); },
+      onClick: () => {
+        const rect = wrap.getBoundingClientRect();
+        applyZoomAt(view, view.scale + 0.14, rect.width / 2, rect.height / 2);
+        applyTransform();
+      },
     }, [iconSvg('plus', 13)]),
     el('button', {
       type: 'button',
@@ -728,12 +737,14 @@ export function renderStudio(container, state, actions) {
   };
 
   wrap.addEventListener('pointerdown', (ev) => {
+    const isMiddleButton = ev.button === 1;
     const bg = isBackgroundTarget(ev.target);
-    if (!bg && ev.pointerType === 'mouse') return;
-    if (bg && state.mobileInspectorOpen && actions.setMobileInspectorOpen) {
+    if (!isMiddleButton && !bg && ev.pointerType === 'mouse') return;
+    if (!isMiddleButton && bg && state.mobileInspectorOpen && actions.setMobileInspectorOpen) {
       actions.setMobileInspectorOpen(false);
     }
-    if (!bg) return;
+    if (!isMiddleButton && !bg) return;
+    if (isMiddleButton) ev.preventDefault();
 
     activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     try { wrap.setPointerCapture(ev.pointerId); } catch {}
@@ -762,7 +773,7 @@ export function renderStudio(container, state, actions) {
     if (activePointers.size >= 2 && pinchState) {
       const m = getPinchMetrics();
       const rect = wrap.getBoundingClientRect();
-      const nextScale = Math.min(1.6, Math.max(0.32, pinchState.startScale * (m.dist / pinchState.startDist)));
+      const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinchState.startScale * (m.dist / pinchState.startDist)));
       view.scale = nextScale;
       view.x = (m.cx - rect.left) - pinchState.anchorX * nextScale;
       view.y = (m.cy - rect.top) - pinchState.anchorY * nextScale;
@@ -789,11 +800,32 @@ export function renderStudio(container, state, actions) {
   wrap.addEventListener('pointerup', endPointer);
   wrap.addEventListener('pointercancel', endPointer);
 
+  // macOS Safari トラックパッドのピンチイン・アウト（二重ズーム防止付き）
+  let safariGesture = null;
+  wrap.addEventListener('gesturestart', (ev) => {
+    ev.preventDefault();
+    safariGesture = { startScale: view.scale };
+  }, { passive: false });
+  wrap.addEventListener('gesturechange', (ev) => {
+    if (!safariGesture) return;
+    ev.preventDefault();
+    const rect = wrap.getBoundingClientRect();
+    const cx = Number.isFinite(ev.clientX) ? ev.clientX - rect.left : rect.width / 2;
+    const cy = Number.isFinite(ev.clientY) ? ev.clientY - rect.top : rect.height / 2;
+    applyZoomAt(view, safariGesture.startScale * (Number(ev.scale) || 1), cx, cy);
+    applyTransform();
+  }, { passive: false });
+  const endSafariGesture = () => { safariGesture = null; };
+  wrap.addEventListener('gestureend', endSafariGesture);
+  wrap.addEventListener('gesturecancel', endSafariGesture);
+
+  // 通常スクロール＝パン / Shift+縦ホイール＝横パン / Ctrl・Cmd+ホイール & トラックパッドピンチ＝カーソル基準ズーム
   wrap.addEventListener('wheel', (ev) => {
     ev.preventDefault();
-    const delta = ev.deltaY < 0 ? 0.08 : -0.08;
-    view.scale = Math.min(1.6, Math.max(0.32, view.scale + delta));
-    applyTransform();
+    const mode = applyWheelInteraction(view, ev, wrap.getBoundingClientRect(), {
+      safariGestureActive: Boolean(safariGesture),
+    });
+    if (mode !== 'ignored') applyTransform();
   }, { passive: false });
 
   const sheetOpen = Boolean(state.mobileInspectorOpen);

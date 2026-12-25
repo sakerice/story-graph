@@ -12,8 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/art-style-4x3-redesign` のレビュー・`main` マージ＆Web 本番反映** | アートスタイル12種を **4カテゴリ × 各3種（計12種）** へ再設計（重複2枠を廃止し「現代アニメ・劇場フィルム調」「モノクロ＋1色差し色マンガ調」を新規追加＆新見本2枚を目視合格・`/guide/` カテゴリ別3列表示・インスペクター `<optgroup>`・`ART_STYLE_ASSET_VERSION = '2026-12-26-redesign-v3'`、`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。 | 新4×3構成・新見本2枚をご確認後、`main` マージ＆Web 本番反映（キャッシュバスト付き）＆`mcp-v1.0.3` 更新を行うか。 | 確認後に `main` 反映＆デプロイ |
-| 2 | **App Store Connect 仕上げ（連絡先入力・ビルド `1.0 (3)` 切替・審査メモ保存・提出）** | `1.0 (3)` の TestFlight アップロード成功（`** EXPORT SUCCEEDED **`、Apple 側処理待ち）。ASC のストア掲載文言（プロモ文・概要・キーワード・URL・著作権・名前・サブタイトル・プライバシーURL）は **すべてクリーン文言へ更新＆保存済み**。iPhone 6.3"（5枚）・iPad 13"（5枚）もアップロード済み。残りは①必須の **App Review 連絡先情報（名・姓・電話・メール）** 入力→英語審査メモ保存、②処理完了後のビルド **`1.0 (3)`** 選択、③任意でカスタムヘッダ画像（`header-3840x1646.png`）登録、④TestFlight 実機確認後の手動「審査用に追加」。 | 連絡先4項目をご入力（またはご共有）いただき、Apple のビルド処理完了後に `1.0 (3)` 選択＆審査メモ保存を実施。 | 連絡先入力後に最終反映 |
+| 1 | **App Store Connect 仕上げ（連絡先入力・審査メモ保存・提出）** | ビルド **`1.0 (3)`** を選択＆保存済み（`審査用に追加` 未押下）。iPhone 6.3"（5枚）・iPad 13"（5枚）・カスタムヘッダー（1枚）・検索結果（1枚）・ストア掲載文言はすべて反映済み、`サインインが必要です: OFF`、赤エラー 0 件。残りは①必須の **App Review 連絡先情報（姓・名・電話番号・メール）** 入力→旧 `"デモ即生成"` を除いた英語審査メモ保存、②手動での「審査用に追加」。 | 連絡先4項目をご入力（またはご共有）いただき、審査メモを最新文言へ更新・保存するか。 | 連絡先入力後に審査メモ更新 |
+| 2 | **iOS ビルド `1.0 (4)` を新規作成して提出するか** | Web 本番には最新 **4×3 アートスタイル再設計**＋**ヘッダー右側「構成ガイド」リンク**（`edac1e64-4747-43a8-b449-362b1bfece9c`）まで反映済み。ASC の `1.0 (3)` は `2aa3fec` 時点ビルド。 | このまま `1.0 (3)` で提出するか、最新4×3アート＋ヘッダー「構成ガイド」リンク入りの **`1.0 (4)`** を再ビルド・送信してから提出するか。 | 最新UIを含めるなら `1.0 (4)` 推奨 |
 
 ---
 
@@ -43,6 +43,25 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 05:37｜ヘッダー右側「構成ガイド」リンク本番反映＆App Store Connect ビルド `1.0 (3)` 切替・保存完了
+- **ヘッダー右側「構成ガイド」リンク（`ea1ea88`）**:
+  - `public/index.html` の `.topbar-right`（`AI接続` の左隣）へ `<a class="btn btn-sm guide-pill" href="/guide/" id="link-guide">` を追加。
+  - `public/css/app.css` の `.btn` に `text-decoration: none;` を付与し、`.guide-pill` スタイルを追加。
+  - `server/index.mjs` に `/guide`・`/guide/`・`/guide/index.html` ルート（`buildGuideHtml(createShowcaseProjects())`）を追加し、ローカル Node サーバーでも閲覧可能にした。
+  - `tests/seo.test.mjs` / `tests/server.test.mjs` に検証を追加し、`npm run build`（92ファイル）・`npm test`（**51/51 PASS**）・`npm run build:ios` 成功。
+- **Web 本番デプロイ**:
+  - `main`（`ea1ea88`）へ push し、Cloudflare Worker `story-graph` をデプロイ（Version ID: `edac1e64-4747-43a8-b449-362b1bfece9c`、2アセット更新）。
+  - 疎通確認：`https://story-graph.srapps.us/` に `id="link-guide"` 反映、`https://story-graph.srapps.us/guide/` `HTTP/2 200`。
+- **App Store Connect 最新状況（ホスト確認済み・`審査用に追加` 未押下）**:
+  - iOS `1.0` のビルドを `2` → **`3` (`1.0 (3)`)** へ切替＆保存完了（リロード永続化確認済み・証跡 `final_step_55.png`）。
+  - iPhone 6.1"/6.3" スクリーンショット `5/10`、iPad 13" `5/10`、カスタムヘッダー `1/1`、検索結果アセット `1/1`、赤エラー 0 件、`サインインが必要です: OFF`。
+  - 残ブロッカー：`App Reviewに関する情報 -> 連絡先情報` の必須4項目（`姓`・`名`・`電話番号`・`メール`）が空のため、英語審査メモの更新・保存は保留中（旧 `"デモ即生成"` 文言が残存）。
+
+### 2026-12-26 05:34｜`feat/art-style-4x3-redesign` の `main` マージ・Web 本番反映・`mcp-v1.0.3` 公開完了
+- **`main` 反映**: 4×3 アートスタイル再設計および `/guide/` 16:9 アスペクト修正（`height: auto;`）を `main`（`5062875`）へ反映・push。
+- **Web 本番デプロイ**: Cloudflare Worker `story-graph`（Version ID: `4fdebfd6-48fe-44b0-b14f-971fce0f290b`、18アセット更新）。`/guide/` の全12見本画像に `?v=2026-12-26-redesign-v3` 付与を確認。
+- **MCPB リリース**: GitHub Release `mcp-v1.0.3`（https://github.com/sakerice/story-graph/releases/tag/mcp-v1.0.3、13,720,217 bytes）公開。
 
 ### 2026-12-26 05:09｜`jp-ink-manga` の空間分断を修正し単一室内パースへ再生成（`feat/art-style-4x3-redesign`）
 - **原因・ルール強化**: 階段の折り返しが別場面のコマ割りのように見えていたため、`shared/patterns/catalog.mjs`・`shared/patterns/presets.mjs` の `jp-ink-manga` へ「1つの連続した空間パース／コマ割り風の画面分断・空間パースの断絶を禁止」を追加。

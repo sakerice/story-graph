@@ -12,9 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/art-styles-12-and-ref-image` のレビュー・`main` マージ・Web 本番＆MCPB 更新** | ① 4軸アートスタイル **12種**＋`/guide/` 全12種サンプル画像、② 参考画像添付（案1：標準接続時はロック）、③ **Mac / Win キャンバス操作改善**、④ **キャンバス入力（青）/出力（赤）アイキャッチバッジ刷新**を実装し、**`npm test` 50/50 PASS・`build`・`build:mcpb`・`build:ios` 成功**。 | 確認後に `main` マージ＆push・Web 再デプロイ・`.mcpb`（`mcp-v1.0.1`）更新を行うか。 | 確認後に `main` 反映＆Web 更新 |
-| 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
-| 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` 再アーカイブ＆TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・Web 最新版（`66d6f49` / Worker `cd84b76f-c67e-4360-86bb-5705db9253ee`）まで本番反映済み。旧 `1.0 (3)` Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）は `main` 更新前のため、Xcode 再認証後に最新 `main` で再アーカイブが必要（`xcodebuild -exportArchive` は `E8399GGFDM` セッション失効で停止）。 | Xcode → Settings → Accounts で再ログインし、最新 `main` で `1.0 (3)` を再アーカイブ＆TestFlight 送信（または再実行指示）。 | 再認証後に再アーカイブ＆送信 |
+| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
 ---
 
@@ -44,6 +43,12 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 23:48｜`main` マージ・Web 本番反映・`mcp-v1.0.1` リリース完了
+- **対象**: `feat/art-styles-12-and-ref-image`（① アートスタイル12種＋`/guide/` 見本画像、② 参考画像添付［案1：標準接続時はロック］、③ Mac / Win キャンバス操作改善、④ 入力［青］/出力［赤］アイキャッチバッジ刷新）＋ MCP バージョン `1.0.1` 更新（`scripts/build-mcpb.mjs` / `mcp/index.mjs`）。
+- **`main` 反映**: `git merge --ff-only` → `origin/main` push（`66d6f49`、`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。
+- **Web 本番デプロイ**: Cloudflare Worker `story-graph`（Version ID: `cd84b76f-c67e-4360-86bb-5705db9253ee`、静的アセット25件更新）。疎通確認：`/` `200`・`/guide/` `200`（`/art/styles/` 6件）・`/art/styles/jp-vivid-game-deform.jpg` `200`・`/css/canvas.css`（`canvas-group-eyecatch` 4件）・`/api/ai/status` `200`（`ok:true`, `primaryConfigured:true`, `fallbackConfigured:true`, `configured:true`）。
+- **MCPB リリース**: GitHub Release `mcp-v1.0.1`（https://github.com/sakerice/story-graph/releases/tag/mcp-v1.0.1）公開。`releases/latest/download/story-graph.mcpb` → `HTTP/2 200`（13,482,621 bytes / 12.86 MB）。
 
 ### 2026-12-25 23:46｜キャンバス入力（青）/出力（赤）アイキャッチバッジを枠内左上へ刷新（`feat/art-styles-12-and-ref-image`）
 - **背景**: 枠線の角に重なっていた黒い浮きピル（`.canvas-flow-arrow` `AIで生成 →`）を廃止し、「あなたが決める（入力）」と「AIがつくる（出力）」の対比が一目で伝わるアイキャッチ配置・配色へ改善。

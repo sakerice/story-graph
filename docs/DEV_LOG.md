@@ -12,9 +12,9 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **ローカル MCP＋ライブ同期 UI（`feat/local-mcp-live-ui`）のレビュー・`main` マージ・配布方針** | ゼロ依存 stdio MCP サーバー（13ツール・リソース2件・プロンプト2件）・SSE ライブ同期 UI（`/api/events`）・`.mcpb` 生成（`dist-mcpb/story-graph.mcpb` 10.41 MB）を実装し、**`npm test` 46/46 PASS・単独展開 `.mcpb` 起動確認済み**。 | ① 手元のクライアント（Claude Desktop / Claude Code / Antigravity 等）で試用するか、② `main` へマージ＆push するか、③ npm 公開（`story-graph-mcp`）や GitHub Releases（`.mcpb`）・`/guide/` 案内追記を行うか。 | 試用後に `main` マージ＆`.mcpb` / `npx` 配布 |
-| 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
-| 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
+| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 3 | **アートスタイル 12種拡充（`/guide/` サンプル画像付き）＆参考画像添付の制限方針** | ユーザー提案。ポップデフォルメ・クレヨン/色鉛筆絵本・水彩ガッシュ等6種追加＋サンプル画像表示＋参考画像添付の制限設計が未決。 | ラインナップと AI 画像読み取りの制限方針（BYOK/ローカルMCP限定 vs 無料枠上限付き）の確定。 | 方針確定後に別ブランチで着手 |
 
 ---
 
@@ -44,6 +44,11 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 23:18｜ローカル MCP を `main` マージ・GitHub Release（`mcp-v1.0.0`）配布・`/guide/` 案内追記
+- **公開内容**: `shared/seo.mjs`（`/guide/#mcp`・`llms.txt`）へ Claude Desktop 向け `.mcpb` ダウンロードリンクおよび `npx -y github:sakerice/story-graph` 導入案内を追記。
+- **配布**: GitHub Release `mcp-v1.0.0` へ `story-graph.mcpb`（10.41 MB）を添付公開（※npm レジストリは未ログインのため保留、`npm login` 後にいつでも公開可能）。
+- **本番反映**: `feat/local-mcp-live-ui` を `main` へ fast-forward マージ＆push、`https://story-graph.srapps.us/guide/` へ再デプロイ。
 
 ### 2026-12-25 23:12｜ローカル MCP サーバー＋SSE ライブ同期 UI＋`.mcpb` 生成を実装（`feat/local-mcp-live-ui`）
 - **目的**: ユーザー手元の MCP クライアント（Claude Desktop / Claude Code / Cursor / Antigravity 等）自身のモデル枠だけで StoryGraph を操作・執筆・監査・3ボード往復できるようにし、運営者の AI コストゼロでライブ画面同期体験を提供。

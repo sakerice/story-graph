@@ -193,6 +193,7 @@ export function buildLlmsTxt(showcases) {
     '- 構成チェック機能: 因果の背骨・視点と人称・動機の説得力・修辞法・規模別密度を自動確認',
     '- アートディレクション: 画材・線・頭身などの指定で、6作品の画風を明確に分離',
     '- プライバシー・料金: 無料・ログイン不要・端末内保存（オフライン動作）。API キー不要の「StoryGraph AI」と、お手持ちの API キー（Gemini / OpenAI / Claude）による接続に対応',
+    '- ローカル MCP 対応: PC 上の AI アプリ（Claude Desktop / Claude Code / Cursor 等）からローカル画面とリアルタイム連携して執筆・構成チェックが可能（.mcpb / npx）',
     `- iOSアプリ: App Store ID ${APP_STORE_ID}（iOS 17.0+、iPhone / iPad 対応）`,
     '',
     '## 主要ページ',
@@ -560,6 +561,23 @@ export function buildGuideHtml(showcases) {
       <h2>5. 公式見本 6作品</h2>
       <div class="sg-grid">
       ${worksHtml}
+      </div>
+    </section>
+
+    <section class="sg-doc-card" id="mcp">
+      <h2>6. PC の AI アプリから手元で動かす（MCP 対応）</h2>
+      <p style="margin-top:0;color:#4b5563;font-size:14px;">お使いの PC にある AI アプリ（Claude Desktop / Claude Code / Cursor など）から StoryGraph を直接操作できます。AI がノードを組み立て・執筆・構成チェックする様子をローカル画面でリアルタイムに確認でき、作品データはお使いの PC 内にのみ保存されます。</p>
+      <div style="display:grid;gap:12px;">
+        <div class="sg-xray-item" style="border-left-color:#e60012;">
+          <h3>Claude Desktop で使う（かんたん導入）</h3>
+          <p style="margin:4px 0 10px;font-size:13.5px;color:#374151;">下のパッケージをダウンロードしてダブルクリックするだけで登録できます。</p>
+          <a class="sg-doc-cta" href="https://github.com/sakerice/story-graph/releases/latest/download/story-graph.mcpb">story-graph.mcpb をダウンロード</a>
+        </div>
+        <div class="sg-xray-item" style="border-left-color:#374151;">
+          <h3>Claude Code などコマンドから使う</h3>
+          <p style="margin:4px 0 8px;font-size:13.5px;color:#374151;">Node.js 22 以上が入った環境で、次の1行を実行してください。</p>
+          <pre style="margin:0;padding:10px 12px;border-radius:10px;background:#111827;color:#f9fafb;font-size:12.5px;overflow-x:auto;"><code>claude mcp add story-graph -- npx -y github:sakerice/story-graph</code></pre>
+        </div>
       </div>
     </section>
 

@@ -3,12 +3,14 @@
 import { BrowserProjectStore } from './browser-store.mjs';
 import { createBrowserApi } from './browser-runner.mjs';
 import { SHOWCASE_VERSION } from '/shared/presets.mjs';
+import { ART_STYLE_ASSET_VERSION } from '/shared/story-patterns.mjs';
 
-export function artUrl(src, version = SHOWCASE_VERSION) {
+export function artUrl(src, version) {
   if (!src || typeof src !== 'string') return '';
   if (!src.startsWith('/art/')) return src;
+  const effectiveVersion = version ?? (src.startsWith('/art/styles/') ? ART_STYLE_ASSET_VERSION : SHOWCASE_VERSION);
   const sep = src.includes('?') ? '&' : '?';
-  return `${src}${sep}v=${encodeURIComponent(version)}`;
+  return `${src}${sep}v=${encodeURIComponent(effectiveVersion)}`;
 }
 
 let modePromise = null;

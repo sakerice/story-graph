@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { ART_STYLES } from '../shared/patterns/catalog.mjs';
+import { ART_STYLES, ART_STYLE_ASSET_VERSION } from '../shared/patterns/catalog.mjs';
 import { resolve } from 'node:path';
 import { createShowcaseProjects } from '../shared/showcases/index.mjs';
 import {
@@ -103,7 +103,7 @@ test('dist/ ビルド成果物（index・guide・works 6本・_headers）が単�
   assert.equal(ART_STYLES.length, 12);
   for (const st of ART_STYLES) {
     assert.ok(guideHtml.includes(st.label), `/guide/ に ${st.label} がありません`);
-    assert.ok(guideHtml.includes(`src="${st.sampleImage}"`), `/guide/ に ${st.sampleImage} の画像がありません`);
+    assert.ok(guideHtml.includes(`src="${st.sampleImage}?v=${ART_STYLE_ASSET_VERSION}"`), `/guide/ に ${st.sampleImage}?v=${ART_STYLE_ASSET_VERSION} の画像がありません`);
     assert.ok(existsSync(resolve(ROOT, 'dist', st.sampleImage.slice(1))), `dist${st.sampleImage} が存在しません`);
   }
 });

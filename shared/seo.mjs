@@ -1,5 +1,5 @@
 // StoryGraph SEO / AIO（検索エンジン・AI検索最適化）共通生成モジュール（ゼロ依存 ESM）
-import { SYNERGY_MODES, ART_STYLES } from './patterns/catalog.mjs';
+import { SYNERGY_MODES, ART_STYLES, ART_STYLE_ASSET_VERSION } from './patterns/catalog.mjs';
 
 export const SITE_ORIGIN = 'https://story-graph.srapps.us';
 export const APP_STORE_ID = '6851334432';
@@ -502,7 +502,7 @@ export function buildGuideHtml(showcases) {
   ).join('\n      ');
 
   const artHtml = ART_STYLES.map(
-    (a) => `<figure class="sg-style-card" style="margin:0;">${a.sampleImage ? `<img src="${escapeHtml(a.sampleImage)}" alt="${escapeHtml(a.label)}のサンプル" width="640" height="360" loading="lazy">` : ''}<figcaption class="sg-style-body"><h3>${escapeHtml(a.label)}</h3><p>${escapeHtml(a.desc)}</p></figcaption></figure>`,
+    (a) => `<figure class="sg-style-card" style="margin:0;">${a.sampleImage ? `<img src="${escapeHtml(a.sampleImage)}?v=${encodeURIComponent(ART_STYLE_ASSET_VERSION)}" alt="${escapeHtml(a.label)}のサンプル" width="640" height="360" loading="lazy">` : ''}<figcaption class="sg-style-body"><h3>${escapeHtml(a.label)}</h3><p>${escapeHtml(a.desc)}</p></figcaption></figure>`,
   ).join('\n      ');
 
   const worksHtml = showcases

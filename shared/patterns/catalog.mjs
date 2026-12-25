@@ -56,6 +56,8 @@ export const AI_SLOP_POISON_PATTERNS = [
   { pattern: /ボケ味の?強い?ランプ|幻想的なボケ光/, label: 'テンプレ的なボケ光演出指定' },
 ];
 
+export const ART_STYLE_ASSET_VERSION = '2026-12-26-anti-ai-v2';
+
 export const ART_STYLES = [
   {
     id: 'papercut-diorama',

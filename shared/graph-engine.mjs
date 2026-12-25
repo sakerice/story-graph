@@ -237,6 +237,10 @@ export function compileNodeExecution(project, boardKind, nodeId) {
     if (srcDef.medium === 'data') {
       Object.assign(seedData, src.params || {});
       contextSections.push(serializeSeedNode(src));
+      if (src.image && !images.some((x) => x.image === src.image)) {
+        images.push({ label: src.label, image: src.image, slot: 'reference' });
+        contextSections.push(`【添付参考画像：${src.label}】色合い・シルエット・雰囲気の参考として添付。`);
+      }
     } else if (srcDef.medium === 'pattern') {
       patterns.push({ category: srcDef.patternCategory, label: src.label, params: src.params || {} });
       const directive = compilePatternDirective(srcDef.patternCategory, src.params || {});
@@ -245,6 +249,10 @@ export function compileNodeExecution(project, boardKind, nodeId) {
         contextSections.unshift(directive);
       } else {
         contextSections.push(directive);
+      }
+      if (src.image && !images.some((x) => x.image === src.image)) {
+        images.push({ label: src.label, image: src.image, slot: 'reference' });
+        contextSections.push(`【添付参考画像：${src.label}】画風・色調・質感の参考として添付。`);
       }
     } else if (srcDef.medium === 'ref') {
       const edition = project.editions.find((e) => e.id === src.params?.editionId);

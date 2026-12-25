@@ -150,6 +150,21 @@ function buildByokImageNotice(providerLabel) {
   );
 }
 
+function parseDataUriImage(dataUrl) {
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  return m ? { mimeType: m[1], data: m[2] } : null;
+}
+
+function collectVisionImages(compiled, maxCount = 2) {
+  const out = [];
+  for (const img of compiled?.images || []) {
+    if (out.length >= maxCount) break;
+    const parsed = parseDataUriImage(img?.image);
+    if (parsed) out.push({ label: img.label || '参考画像', ...parsed, dataUrl: img.image });
+  }
+  return out;
+}
+
 export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch, keysOverride = null, options = {}) {
   const effectiveId = providerId || 'storygraph-ai';
   if (effectiveId === 'demo') {
@@ -185,16 +200,21 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
   }
 
   const keys = keysOverride || getByokKeys();
+  const visionImages = collectVisionImages(compiled, 2);
 
   if (effectiveId === 'gemini') {
     if (!keys.gemini) throw new Error('Gemini APIキーが設定されていません。「AI接続」から入力してください。');
     if (compiled.medium === 'image') return buildByokImageNotice('Gemini');
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
+    const parts = [
+      { text: compiled.prompt },
+      ...visionImages.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.data } })),
+    ];
     const res = await fetchImpl(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': keys.gemini },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: compiled.prompt }] }],
+        contents: [{ role: 'user', parts }],
       }),
     });
     if (!res.ok) {
@@ -210,6 +230,12 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
   if (effectiveId === 'openai') {
     if (!keys.openai) throw new Error('OpenAI APIキーが設定されていません。「AI接続」から入力してください。');
     if (compiled.medium === 'image') return buildByokImageNotice('OpenAI');
+    const userContent = visionImages.length
+      ? [
+          { type: 'text', text: compiled.prompt },
+          ...visionImages.map((img) => ({ type: 'image_url', image_url: { url: img.dataUrl, detail: 'low' } })),
+        ]
+      : compiled.prompt;
     const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -218,7 +244,7 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
       },
       body: JSON.stringify({
         model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: compiled.prompt }],
+        messages: [{ role: 'user', content: userContent }],
       }),
     });
     if (!res.ok) {
@@ -234,6 +260,15 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
   if (effectiveId === 'anthropic') {
     if (!keys.anthropic) throw new Error('Claude APIキーが設定されていません。「AI接続」から入力してください。');
     if (compiled.medium === 'image') return buildByokImageNotice('Claude');
+    const userContent = visionImages.length
+      ? [
+          ...visionImages.map((img) => ({
+            type: 'image',
+            source: { type: 'base64', media_type: img.mimeType, data: img.data },
+          })),
+          { type: 'text', text: compiled.prompt },
+        ]
+      : compiled.prompt;
     const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -245,7 +280,7 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
         max_tokens: 4096,
-        messages: [{ role: 'user', content: compiled.prompt }],
+        messages: [{ role: 'user', content: userContent }],
       }),
     });
     if (!res.ok) {

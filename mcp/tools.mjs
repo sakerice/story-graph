@@ -105,6 +105,7 @@ export const TOOL_DEFS = [
         params: { type: 'object', description: '更新するパラメータ（既存値にマージ）' },
         note: { type: 'string', description: '個別メモ' },
         label: { type: 'string', description: '表示ラベル' },
+        image: { type: 'string', description: '添付参考画像のデータ URI（空文字で解除）' },
       },
     },
   },
@@ -425,6 +426,10 @@ export function createMcpHandlers({ store, getStudioUrl, dataDir }) {
       }
       if (args.note !== undefined) node.note = String(args.note);
       if (args.label !== undefined && String(args.label).trim()) node.label = String(args.label).trim();
+      if (args.image !== undefined) {
+        if (String(args.image).trim()) node.image = String(args.image).trim();
+        else delete node.image;
+      }
       const staleCount = markDownstreamStale(board, node.id, false);
       const saved = await store.save(project, {
         source: 'mcp',
@@ -515,6 +520,11 @@ export function createMcpHandlers({ store, getStudioUrl, dataDir }) {
         medium: compiled.medium,
         imageSlot: compiled.imageSlot,
         referenceImageCount: compiled.images.length,
+        referenceImages: compiled.images.map((img) => ({
+          label: img.label || '',
+          slot: img.slot || '',
+          hasDataUri: String(img.image || '').startsWith('data:image/'),
+        })),
         prompt: compiled.prompt,
       };
     }

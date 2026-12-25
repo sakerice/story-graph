@@ -419,6 +419,10 @@ const actions = {
     openRichOutputModal(node, state.activeProject, actions);
   },
 
+  openAiSettings() {
+    document.getElementById('btn-provider')?.click();
+  },
+
   deleteNode(boardKind, nodeId) {
     const board = state.activeProject.boards[boardKind];
     board.nodes = board.nodes.filter((n) => n.id !== nodeId);

@@ -12,9 +12,9 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
-| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
-| 3 | **アートスタイル 12種拡充（`/guide/` サンプル画像付き）＆参考画像添付の制限方針** | ユーザー提案。ポップデフォルメ・クレヨン/色鉛筆絵本・水彩ガッシュ等6種追加＋サンプル画像表示＋参考画像添付の制限設計が未決。 | ラインナップと AI 画像読み取りの制限方針（BYOK/ローカルMCP限定 vs 無料枠上限付き）の確定。 | 方針確定後に別ブランチで着手 |
+| 1 | **`feat/art-styles-12-and-ref-image` のレビュー・`main` マージ・Web 本番＆MCPB 更新** | 4軸アートスタイルを 6→**12種** へ倍増（国産ポップ・デフォルメ／クレヨン＆色鉛筆絵本／透明水彩＆ガッシュ／ちびキャラアニメセル／高精細ドット絵箱庭／クレイ人形劇を追加）、`/guide/` 全12種サンプル画像掲載、入力・画風ノードへの参考画像添付（案1：標準接続時は添付 UI をロックして期待ズレゼロ、ご自身の API キー接続＆ローカル MCP のみで AI 画像読み取り対応）を実装し、**`npm test` 46/46 PASS・`build`・`build:mcpb`・`build:ios` 成功**。 | 確認後に `main` マージ＆push・Web 再デプロイ・必要なら `.mcpb`（`mcp-v1.0.1`）更新を行うか。 | 確認後に `main` 反映＆Web 更新 |
+| 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
+| 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
 ---
 
@@ -44,6 +44,12 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 23:29｜アートスタイル 12種拡充・`/guide/` サンプル画像掲載・参考画像添付（案1）を実装（`feat/art-styles-12-and-ref-image`）
+- **アートスタイル 6→12種**: 既存6種へ `sampleImage` を付与し、新規6種（`jp-vivid-game-deform`・`crayon-pencil-picturebook`・`watercolor-gouache-storybook`・`chibi-cel-comedy`・`retro-pixel-diorama`・`clay-stopmotion-miniature`）の 16:9 サンプル画像を `image-generator` で生成・全6枚を目視確認のうえ `public/art/styles/` へ配置（元画像は `story-graph-archive/shots/2026-12-25_アートスタイル見本_6種/` へ保管）。`PATTERN_PRESETS.{charArtDir,worldArtDir}` も各12件へ拡張。
+- **`/guide/` & インスペクター見本表示**: `shared/seo.mjs` のセクション4を2カラム画像付きグリッド（`.sg-style-grid`）へ刷新し、`public/js/inspector.mjs` でも選択中の画風サンプルを表示。
+- **参考画像添付（案1：期待ズレゼロ制限）**: `scenario-seed` / `char-seed` / `world-seed` / `char-pattern-artdir` / `world-pattern-artdir` に `allowImageAttachment: true` を追加。標準接続（`storygraph-ai`）時は添付 UI をロックして「ご自身の API キー接続または PC のローカル MCP で利用できます」と明示（送信もゼロ）。ご自身の API キー接続（Gemini / OpenAI `detail: 'low'` / Anthropic、最大2枚）とローカル MCP（`update_node_params` の `image`・`compile_next_prompt` の `referenceImages`）で Vision 読み取りに対応。
+- **検証**: `npm run build`（89ファイル）・`npm run build:mcpb`（12.86 MB）・`npm test`（**46/46 PASS**）・`npm run build:ios` 成功。新規変更箇所の第三者商標語混入ゼロを確認済み（`public/css/tokens.css` 既存コメント2行を除く）。
 
 ### 2026-12-25 23:18｜ローカル MCP を `main` マージ・GitHub Release（`mcp-v1.0.0`）配布・`/guide/` 案内追記
 - **公開内容**: `shared/seo.mjs`（`/guide/#mcp`・`llms.txt`）へ Claude Desktop 向け `.mcpb` ダウンロードリンクおよび `npx -y github:sakerice/story-graph` 導入案内を追記。

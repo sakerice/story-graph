@@ -1,7 +1,7 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-25（`feat/local-mcp-live-ui`: ローカル MCP サーバー＋SSE ライブ同期 UI＋`.mcpb` バンドル生成を追加）
+> 最終更新: 2026-12-25（`feat/art-styles-12-and-ref-image`: 4軸アートスタイル12種＋`/guide/` サンプル画像・案1ロック付き参考画像添付＆BYOK/MCP Vision対応）
 > ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**ローカル MCP＋ライブ同期スタジオ版（`mcp/`）**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の4形態で動作する。
 
 ---

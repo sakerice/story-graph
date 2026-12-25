@@ -243,7 +243,7 @@ export function buildLlmsFullTxt(showcases) {
     '## 展開構造 5モード（SYNERGY_MODES）',
     ...SYNERGY_MODES.map((m) => `- **${m.label}**（\`${m.id}\`）: ${m.desc}`),
     '',
-    '## 4軸アートスタイル 6種（ART_STYLES）',
+    '## 4軸アートスタイル ' + ART_STYLES.length + '種（ART_STYLES）',
     ...ART_STYLES.map((a) => `- **${a.label}**（\`${a.id}\`）: ${a.desc}`),
     '',
     '---',
@@ -416,6 +416,12 @@ ${safeJsonLd(jsonLd)}
     .sg-xray-item { padding: 14px 16px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-left: 4px solid #e60012; }
     .sg-xray-quote { font-size: 13px; color: #374151; margin: 4px 0 6px; font-weight: 600; }
     .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .sg-style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .sg-style-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+    .sg-style-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #e5e7eb; }
+    .sg-style-card .sg-style-body { padding: 12px 14px; }
+    .sg-style-card h3 { margin: 0 0 4px; font-size: 15px; }
+    .sg-style-card p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.55; }
     .sg-work-link { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; }
     .sg-work-link img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
     .sg-work-link div { padding: 12px 14px; }
@@ -496,7 +502,7 @@ export function buildGuideHtml(showcases) {
   ).join('\n      ');
 
   const artHtml = ART_STYLES.map(
-    (a) => `<div class="sg-xray-item" style="border-left-color:#374151;"><h3>${escapeHtml(a.label)}</h3><p style="margin:4px 0 0;font-size:13.5px;color:#4b5563;">${escapeHtml(a.desc)}</p></div>`,
+    (a) => `<figure class="sg-style-card" style="margin:0;">${a.sampleImage ? `<img src="${escapeHtml(a.sampleImage)}" alt="${escapeHtml(a.label)}のサンプル" width="640" height="360" loading="lazy">` : ''}<figcaption class="sg-style-body"><h3>${escapeHtml(a.label)}</h3><p>${escapeHtml(a.desc)}</p></figcaption></figure>`,
   ).join('\n      ');
 
   const worksHtml = showcases
@@ -550,9 +556,9 @@ export function buildGuideHtml(showcases) {
     </section>
 
     <section class="sg-doc-card">
-      <h2>4. 作品ごとに統一されたアートスタイル（6種）</h2>
+      <h2>4. 作品ごとに統一されたアートスタイル（${ART_STYLES.length}種）</h2>
       <p style="margin-top:0;color:#4b5563;font-size:14px;">画材・線・頭身などの指定を組み合わせて、1作品内の5枚（場面・地域・多面図・表情・小道具）の画風を統一します。</p>
-      <div style="display:grid;gap:10px;">
+      <div class="sg-style-grid">
       ${artHtml}
       </div>
     </section>

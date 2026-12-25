@@ -285,9 +285,10 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
 
 test('POV_MODES・4軸ART_STYLES・parseVoiceLedger・厳格監査（媒体混在/空洞句/人称ブレ/2段目Why3点）が機能する', () => {
   assert.equal(POV_MODES.length, 4);
-  assert.equal(ART_STYLES.length, 6);
+  assert.equal(ART_STYLES.length, 12);
   for (const st of ART_STYLES) {
     assert.ok(st.renderMedium && st.linePolicy && st.proportionStyle && st.negativeGuard, `${st.id} の4軸指定が不足`);
+    assert.ok(st.sampleImage && st.sampleImage.startsWith('/art/'), `${st.id} の sampleImage が不足`);
   }
 
   const ledgerText = '| 人物 | 一人称 | 二人称・呼称 | 口調・語尾 | 切替条件 |\n| --- | --- | --- | --- | --- |\n| ソラ | 僕 | お父さん | 丁寧 | 固定 |\n| ヴァルグ | 俺 | 小娘 | 古竜口調 | 固定 |';
@@ -323,7 +324,7 @@ test('POV_MODES・4軸ART_STYLES・parseVoiceLedger・厳格監査（媒体混�
 });
 
 test('造形・世界観・画風デザインパターン5種カタログとプリセットコンパイルが機能する', () => {
-  assert.equal(ART_STYLES.length, 6);
+  assert.equal(ART_STYLES.length, 12);
   assert.equal(CHAR_ARCHETYPE_PATTERNS.length, 5);
   assert.equal(SHAPE_LANGUAGES.length, 4);
   assert.equal(WORLD_DESIGN_PATTERNS.length, 5);

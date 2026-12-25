@@ -104,6 +104,61 @@ test('BYOK runBrowserProvider の Gemini / OpenAI / Anthropic 契約と未設定
     { anthropic: 'an-test' },
   );
   assert.equal(an.value, 'an-browser-ok');
+
+  // Vision 参考画像（最大2枚）: BYOK では送信され、標準接続 storygraph-ai には送信しない
+  const sampleImg = 'data:image/jpeg;base64,QUJD';
+  const imgs = [
+    { label: 'ref1', image: sampleImg },
+    { label: 'ref2', image: 'data:image/png;base64,REVG' },
+    { label: 'ref3', image: 'data:image/jpeg;base64,R0hJ' },
+  ];
+  await runBrowserProvider(
+    'gemini',
+    { medium: 'text', prompt: 'with img', images: imgs },
+    async (_url, init) => {
+      const payload = JSON.parse(init.body);
+      const inlineParts = payload.contents[0].parts.filter((p) => p.inlineData);
+      assert.equal(inlineParts.length, 2);
+      assert.equal(inlineParts[0].inlineData.mimeType, 'image/jpeg');
+      return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'gm-vision-ok' }] } }] }) };
+    },
+    { gemini: 'gm-test' },
+  );
+  await runBrowserProvider(
+    'openai',
+    { medium: 'text', prompt: 'with img', images: imgs },
+    async (_url, init) => {
+      const payload = JSON.parse(init.body);
+      const imgParts = payload.messages[0].content.filter((p) => p.type === 'image_url');
+      assert.equal(imgParts.length, 2);
+      assert.equal(imgParts[0].image_url.detail, 'low');
+      return { ok: true, json: async () => ({ choices: [{ message: { content: 'oa-vision-ok' } }] }) };
+    },
+    { openai: 'sk-test' },
+  );
+  await runBrowserProvider(
+    'anthropic',
+    { medium: 'text', prompt: 'with img', images: imgs },
+    async (_url, init) => {
+      const payload = JSON.parse(init.body);
+      const imgParts = payload.messages[0].content.filter((p) => p.type === 'image');
+      assert.equal(imgParts.length, 2);
+      assert.equal(imgParts[0].source.media_type, 'image/jpeg');
+      return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'an-vision-ok' }] }) };
+    },
+    { anthropic: 'an-test' },
+  );
+  await runBrowserProvider(
+    'storygraph-ai',
+    { medium: 'text', prompt: 'no img', nodeType: 'scenario-draft', images: imgs },
+    async (_url, init) => {
+      const payload = JSON.parse(init.body);
+      assert.equal('images' in payload, false);
+      return { ok: true, json: async () => ({ ok: true, value: 'free-text-ok', origin: 'StoryGraph AI' }) };
+    },
+    {},
+    { apiBase: 'https://story-graph.srapps.us' },
+  );
 });
 
 test('BrowserProjectStore が古い未編集見本を自動同期し、退役見本を自動削除し、編集済み見本とマイ作品は保持する', async () => {

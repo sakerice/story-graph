@@ -3,7 +3,7 @@
 import { el, renderMarkdownSimple, artUrl } from './api.mjs';
 import { iconSvg, nodeIconName, stripLeadingEmoji } from './icons.mjs';
 import { NODE_TYPES } from '/shared/node-registry.mjs';
-import { parseDiagnosisVerdicts } from '/shared/story-patterns.mjs';
+import { parseDiagnosisVerdicts, ART_STYLES } from '/shared/story-patterns.mjs';
 import { compileNodeExecution, markDownstreamStale, disconnectEdge } from '/shared/graph-engine.mjs';
 import { openLightbox, openPromptPreviewModal } from './dialogs.mjs';
 
@@ -193,6 +193,35 @@ export function renderInspector(container, state, actions) {
     } else {
       // 入力／仕掛け／取込：読み取り専用のキー・バリュー表示（<input>/<textarea>なし！）
       const kvSec = el('section', { class: 'insp-section' }, [el('h3', { text: '設定されている内容' })]);
+      const activeStyle = (node.type === 'char-pattern-artdir' || node.type === 'world-pattern-artdir')
+        ? ART_STYLES.find((a) => a.id === node.params?.artMovement)
+        : null;
+      if (activeStyle?.sampleImage) {
+        kvSec.append(
+          el('figure', { style: 'margin:0 0 10px;display:grid;gap:4px;' }, [
+            el('img', {
+              class: 'output-image-preview',
+              src: artUrl(activeStyle.sampleImage),
+              alt: `${activeStyle.label}のサンプル`,
+              onClick: () => openLightbox(artUrl(activeStyle.sampleImage), activeStyle.label, activeStyle.desc),
+            }),
+            el('figcaption', { text: `画風サンプル：${activeStyle.label}`, style: 'font-size:11.5px;color:var(--sg-muted);' }),
+          ]),
+        );
+      }
+      if (def.allowImageAttachment && node.image) {
+        kvSec.append(
+          el('figure', { style: 'margin:0 0 10px;display:grid;gap:4px;' }, [
+            el('img', {
+              class: 'output-image-preview',
+              src: artUrl(node.image),
+              alt: `${node.label}の参考画像`,
+              onClick: () => openLightbox(artUrl(node.image), `${node.label}｜参考画像`, ''),
+            }),
+            el('figcaption', { text: '添付された参考画像', style: 'font-size:11.5px;color:var(--sg-muted);' }),
+          ]),
+        );
+      }
       const kvList = el('dl', { class: 'kv-preview-list' });
       for (const field of def.fields || []) {
         const display = formatFieldDisplayValue(field, node.params?.[field.key], project);
@@ -524,6 +553,167 @@ export function renderInspector(container, state, actions) {
   }
   form.append(formFieldsHost);
   body.append(form);
+
+  // 画風サンプルプレビュー（編集モード）
+  const editActiveStyle = (!isGenerator && (node.type === 'char-pattern-artdir' || node.type === 'world-pattern-artdir'))
+    ? ART_STYLES.find((a) => a.id === node.params?.artMovement)
+    : null;
+  if (editActiveStyle?.sampleImage) {
+    body.append(
+      el('section', { class: 'insp-section' }, [
+        el('h3', { text: '選択中の画風サンプル' }),
+        el('img', {
+          class: 'output-image-preview',
+          src: artUrl(editActiveStyle.sampleImage),
+          alt: `${editActiveStyle.label}のサンプル`,
+          onClick: () => openLightbox(artUrl(editActiveStyle.sampleImage), editActiveStyle.label, editActiveStyle.desc),
+        }),
+        el('small', { text: editActiveStyle.desc, style: 'font-size:11.5px;color:var(--sg-muted);line-height:1.5;' }),
+      ]),
+    );
+  }
+
+  // 参考画像の添付（案1：標準接続時は添付 UI をロックして期待ズレを防ぐ）
+  if (!isGenerator && def.allowImageAttachment) {
+    const canUseVisionInput = (state.providerStatus?.mode === 'server')
+      || Boolean(state.provider && state.provider !== 'storygraph-ai');
+    const refSec = el('section', { class: 'insp-section' }, [el('h3', { text: '参考画像の添付（AI 読み取り用）' })]);
+
+    const applyRefImage = (file) => {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        actions.toast('画像ファイルを選択してください', true);
+        return;
+      }
+      const finish = (dataUrl) => {
+        node.image = dataUrl;
+        markDownstreamStale(board, node.id, false);
+        actions.markDirty();
+        actions.toast(`「${node.label}」に参考画像を添付しました`);
+        actions.rerender();
+      };
+      const reader = new FileReader();
+      reader.onerror = () => actions.toast('画像を読み込めませんでした', true);
+      reader.onload = () => {
+        const rawUrl = String(reader.result || '');
+        const img = new Image();
+        img.onerror = () => finish(rawUrl);
+        img.onload = () => {
+          const maxDim = 1024;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return finish(rawUrl);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          finish(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = rawUrl;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    if (canUseVisionInput) {
+      const refInput = el('input', { type: 'file', accept: 'image/*', style: 'display:none;' });
+      refInput.addEventListener('change', () => {
+        const f = refInput.files?.[0];
+        if (f) applyRefImage(f);
+        refInput.value = '';
+      });
+      const dropZone = el('div', { class: 'image-drop-zone' });
+      if (node.image) {
+        dropZone.append(
+          el('img', {
+            class: 'output-image-preview',
+            src: artUrl(node.image),
+            alt: `${node.label}の参考画像`,
+            onClick: () => openLightbox(artUrl(node.image), `${node.label}｜参考画像`, ''),
+          }),
+        );
+      } else {
+        dropZone.append(el('p', { class: 'image-drop-hint', text: '色調や雰囲気を伝えたい参考画像をドロップ' }));
+      }
+      dropZone.append(
+        refInput,
+        el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;inline-size:100%;' }, [
+          el('button', {
+            type: 'button',
+            class: 'btn btn-sm',
+            style: 'flex:1;',
+            onClick: () => refInput.click(),
+          }, [iconSvg('upload', 13), node.image ? '参考画像を差し替える' : '参考画像を選ぶ']),
+          node.image
+            ? el('button', {
+                type: 'button',
+                class: 'btn btn-sm',
+                text: '外す',
+                onClick: () => {
+                  delete node.image;
+                  markDownstreamStale(board, node.id, false);
+                  actions.markDirty();
+                  actions.toast('参考画像を外しました');
+                  actions.rerender();
+                },
+              })
+            : null,
+        ]),
+      );
+      dropZone.addEventListener('dragover', (ev) => { ev.preventDefault(); dropZone.classList.add('is-dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('is-dragover'));
+      dropZone.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        dropZone.classList.remove('is-dragover');
+        const f = ev.dataTransfer?.files?.[0];
+        if (f) applyRefImage(f);
+      });
+      refSec.append(dropZone);
+    } else {
+      const lockBox = el('div', {
+        style: 'background:var(--sg-surface-soft);border:1px dashed var(--sg-line-strong);border-radius:12px;padding:12px;display:grid;gap:8px;',
+      }, [
+        el('p', {
+          style: 'margin:0;font-size:12.5px;color:var(--sg-muted);line-height:1.55;',
+          text: '参考画像の AI 読み取りは、ご自身の API キー接続または PC のローカル MCP で利用できます。',
+        }),
+      ]);
+      if (node.image) {
+        lockBox.append(
+          el('img', {
+            class: 'output-image-preview',
+            src: artUrl(node.image),
+            alt: `${node.label}の参考画像`,
+            onClick: () => openLightbox(artUrl(node.image), `${node.label}｜参考画像`, ''),
+          }),
+          el('p', {
+            style: 'margin:0;font-size:11.5px;color:var(--sg-orange-text);font-weight:700;',
+            text: '現在の標準接続では、この参考画像は AI へ送信されません。',
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn btn-sm',
+            text: '参考画像を外す',
+            onClick: () => {
+              delete node.image;
+              markDownstreamStale(board, node.id, false);
+              actions.markDirty();
+              actions.toast('参考画像を外しました');
+              actions.rerender();
+            },
+          }),
+        );
+      }
+      lockBox.append(
+        el('button', {
+          type: 'button',
+          class: 'btn btn-sm',
+          style: 'inline-size:100%;',
+          onClick: () => actions.openAiSettings?.(),
+        }, [iconSvg('lock', 13), 'AI 設定を開く']),
+      );
+      refSec.append(lockBox);
+    }
+    body.append(refSec);
+  }
 
   const connSec = renderConnectionsSection(board, node, actions);
   if (connSec) body.append(connSec);

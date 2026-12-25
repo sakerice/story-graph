@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { ART_STYLES } from '../shared/patterns/catalog.mjs';
 import { resolve } from 'node:path';
 import { createShowcaseProjects } from '../shared/showcases/index.mjs';
 import {
@@ -95,4 +97,13 @@ test('dist/ ビルド成果物（index・guide・works 6本・_headers）が単�
   assert.ok(headers.includes('/shared/*'));
   assert.ok(headers.includes('/js/*'));
   assert.ok(headers.includes('X-Robots-Tag: noindex'));
+
+  // /guide/ に全12アートスタイルの名称・サンプル画像が掲載され、実ファイルも dist/ に存在すること
+  const guideHtml = await readFile(resolve(ROOT, 'dist/guide/index.html'), 'utf8');
+  assert.equal(ART_STYLES.length, 12);
+  for (const st of ART_STYLES) {
+    assert.ok(guideHtml.includes(st.label), `/guide/ に ${st.label} がありません`);
+    assert.ok(guideHtml.includes(`src="${st.sampleImage}"`), `/guide/ に ${st.sampleImage} の画像がありません`);
+    assert.ok(existsSync(resolve(ROOT, 'dist', st.sampleImage.slice(1))), `dist${st.sampleImage} が存在しません`);
+  }
 });

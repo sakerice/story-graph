@@ -542,6 +542,8 @@ export function renderStudio(container, state, actions) {
       // 確認モード：極限まで引き算（1行サマリー／画像／合格ピルのみ）
       if (isImageOut && node.image) {
         nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: node.label }));
+      } else if (def.allowImageAttachment && node.image) {
+        nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: `${node.label} 参考画像` }));
       } else if (def.medium === 'text' && node.output?.trim()) {
         const diag = parseDiagnosisVerdicts(node.type, node.output);
         if (diag.pills.length) {
@@ -601,6 +603,8 @@ export function renderStudio(container, state, actions) {
 
       if (def.medium === 'image' && node.image) {
         nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: node.label }));
+      } else if (def.allowImageAttachment && node.image) {
+        nodeBody.append(el('img', { class: 'sg-node-thumb', src: artUrl(node.image), alt: `${node.label} 参考画像` }));
       } else if (def.medium === 'text' && node.output?.trim()) {
         nodeBody.append(el('div', { class: 'sg-node-snippet is-one-line', text: extractCardSummary(node.type, node.output) }));
       }

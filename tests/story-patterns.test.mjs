@@ -291,7 +291,14 @@ test('POV_MODES・6軸脱AI ART_STYLES・parseVoiceLedger・厳格監査（媒�
   assert.equal(POV_MODES.length, 4);
   assert.equal(ART_STYLES.length, 12);
   assert.equal(ART_CRAFT_PROFILES.length, 5);
-  assert.ok(ANTI_AI_ART_UNIVERSAL_RULES.length >= 5);
+  assert.ok(ANTI_AI_ART_UNIVERSAL_RULES.length >= 6);
+  const pixelStyle = ART_STYLES.find((s) => s.id === 'retro-pixel-diorama');
+  assert.ok(pixelStyle.craftFinish.includes('投影パース') || pixelStyle.craftFinish.includes('正投影'), 'ドット絵の単一投影パース指定が不足');
+  const cinemaStyle = ART_STYLES.find((s) => s.id === 'cinema-35mm-matte');
+  assert.ok(cinemaStyle.craftFinish.includes('生活感') && cinemaStyle.renderMedium.includes('f/2.0'), '実写35mmの被写界深度・生活感プロップ指定が不足');
+  assert.ok(cinemaStyle.lightingAntiGlaze.includes('低コントラスト') && cinemaStyle.lightingAntiGlaze.includes('同レベル'), '実写35mmの露出統合指定が不足');
+  const vividStyle = ART_STYLES.find((s) => s.id === 'jp-vivid-game-deform');
+  assert.ok(vividStyle.craftFinish.includes('遠景') && vividStyle.craftFinish.includes('色面レイヤー'), 'ポップ調の遠景レイヤー構成指定が不足');
   const craftIds = new Set(ART_CRAFT_PROFILES.map((c) => c.id));
   for (const st of ART_STYLES) {
     assert.ok(

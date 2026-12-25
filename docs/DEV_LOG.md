@@ -12,9 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/anti-ai-art-craft-system` のレビュー・`main` マージ＆本番反映** | 6軸脱AIアートディレクション（`ART_CRAFT_PROFILES` 5種・`ANTI_AI_ART_UNIVERSAL_RULES` 全画像ノード自動注入・`auditArtDirection` 過剰演出バズワード監査・プリセット24件クリーン化）と、AI感が強かった見本アート **8種** の刷新・目視確認・アーカイブ保管を完了（`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。 | `/guide/` 用新見本8枚・仕組みのレビュー後、`main` マージ＆Web 本番反映・`mcp-v1.0.2` 公開を行うか。 | 確認後に `main` 反映＆デプロイ |
-| 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` 再アーカイブ＆TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・Web 最新版（`66d6f49` / Worker `cd84b76f-c67e-4360-86bb-5705db9253ee`）まで本番反映済み。旧 `1.0 (3)` Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）は `main` 更新前のため、Xcode 再認証後に最新 `main` で再アーカイブが必要（`xcodebuild -exportArchive` は `E8399GGFDM` セッション失効で停止）。 | Xcode → Settings → Accounts で再ログインし、最新 `main` で `1.0 (3)` を再アーカイブ＆TestFlight 送信（または再実行指示）。 | 再認証後に再アーカイブ＆送信 |
-| 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*` / Version `19b71a36-536c-468f-9519-b2960216d694`）・シークレット3件・`srapps-billing`（`6121f84`）・最新 `main`（`998e8d8`）反映済み **`StoryGraph-1.0-b3.xcarchive` 再アーカイブ完了**。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし、そのまま TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
+| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
 ---
 
@@ -44,6 +43,12 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 04:30｜脱AI6軸アート設計＆見本8種刷新の `main` マージ・本番反映・`mcp-v1.0.2`・iOS `1.0 (3)` 再アーカイブ完了
+- **`main` 反映**: MCP バージョンを `1.0.2` へ更新し、`feat/anti-ai-art-craft-system` を `main` へ fast-forward マージ・push（`998e8d8`、`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。
+- **Web 本番デプロイ**: Cloudflare Worker `story-graph`（Version ID: `19b71a36-536c-468f-9519-b2960216d694`、静的アセット26件更新）。疎通確認：`/` `200`・`/guide/` `200`（刷新8種すべて配信確認）・`cinema-35mm-matte.jpg` `200`・`bande-dessinee-arch.jpg` `200`・`retro-pixel-diorama.jpg` `200`・`/api/ai/status` `200`（`ok:true`, `primaryConfigured:true`, `fallbackConfigured:true`, `configured:true`）。
+- **MCPB リリース**: GitHub Release `mcp-v1.0.2`（https://github.com/sakerice/story-graph/releases/tag/mcp-v1.0.2）公開。`releases/latest/download/story-graph.mcpb` → `HTTP/2 200`（13,419,631 bytes / 12.80 MB）。
+- **iOS `1.0 (3)` 再アーカイブ**: 最新 `main` を含めた `StoryGraph-1.0-b3.xcarchive` を再生成（`** ARCHIVE SUCCEEDED **`）。Xcode Accounts 再ログイン後に即 `-exportArchive`（TestFlight 送信）が可能。
 
 ### 2026-12-26 03:56｜脱AIルール3点強化＆見本アート3種（ドット絵・ポップ調・実写35mm）再刷新（`feat/anti-ai-art-craft-system`）
 - **指摘の根本原因と仕組み側の恒久修正**:

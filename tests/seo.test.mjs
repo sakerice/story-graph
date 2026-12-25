@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { ART_STYLES, ART_STYLE_ASSET_VERSION } from '../shared/patterns/catalog.mjs';
+import { ART_STYLE_CATEGORIES, ART_STYLES, ART_STYLE_ASSET_VERSION } from '../shared/patterns/catalog.mjs';
 import { resolve } from 'node:path';
 import { createShowcaseProjects } from '../shared/showcases/index.mjs';
 import {
@@ -100,6 +100,10 @@ test('dist/ ビルド成果物（index・guide・works 6本・_headers）が単�
 
   // /guide/ に全12アートスタイルの名称・サンプル画像が掲載され、実ファイルも dist/ に存在すること
   const guideHtml = await readFile(resolve(ROOT, 'dist/guide/index.html'), 'utf8');
+  assert.equal(ART_STYLE_CATEGORIES.length, 4);
+  for (const cat of ART_STYLE_CATEGORIES) {
+    assert.ok(guideHtml.includes(cat.label), `/guide/ にカテゴリ ${cat.label} がありません`);
+  }
   assert.equal(ART_STYLES.length, 12);
   for (const st of ART_STYLES) {
     assert.ok(guideHtml.includes(st.label), `/guide/ に ${st.label} がありません`);

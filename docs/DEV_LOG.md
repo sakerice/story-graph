@@ -12,7 +12,8 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **App Store Connect 仕上げ（連絡先入力・ビルド `1.0 (3)` 切替・審査メモ保存・提出）** | `1.0 (3)` の TestFlight アップロード成功（`** EXPORT SUCCEEDED **`、Apple 側処理待ち）。ASC のストア掲載文言（プロモ文・概要・キーワード・URL・著作権・名前・サブタイトル・プライバシーURL）は **すべてクリーン文言へ更新＆保存済み**。iPhone 6.3"（5枚）・iPad 13"（5枚）もアップロード済み。残りは①必須の **App Review 連絡先情報（名・姓・電話・メール）** 入力→英語審査メモ保存、②処理完了後のビルド **`1.0 (3)`** 選択、③任意でカスタムヘッダ画像（`header-3840x1646.png`）登録、④TestFlight 実機確認後の手動「審査用に追加」。 | 連絡先4項目をご入力（またはご共有）いただき、Apple のビルド処理完了後に `1.0 (3)` 選択＆審査メモ保存を実施。 | 連絡先入力後に最終反映 |
+| 1 | **`feat/art-style-4x3-redesign` のレビュー・`main` マージ＆Web 本番反映** | アートスタイル12種を **4カテゴリ × 各3種（計12種）** へ再設計（重複2枠を廃止し「現代アニメ・劇場フィルム調」「モノクロ＋1色差し色マンガ調」を新規追加＆新見本2枚を目視合格・`/guide/` カテゴリ別3列表示・インスペクター `<optgroup>`・`ART_STYLE_ASSET_VERSION = '2026-12-26-redesign-v3'`、`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。 | 新4×3構成・新見本2枚をご確認後、`main` マージ＆Web 本番反映（キャッシュバスト付き）＆`mcp-v1.0.3` 更新を行うか。 | 確認後に `main` 反映＆デプロイ |
+| 2 | **App Store Connect 仕上げ（連絡先入力・ビルド `1.0 (3)` 切替・審査メモ保存・提出）** | `1.0 (3)` の TestFlight アップロード成功（`** EXPORT SUCCEEDED **`、Apple 側処理待ち）。ASC のストア掲載文言（プロモ文・概要・キーワード・URL・著作権・名前・サブタイトル・プライバシーURL）は **すべてクリーン文言へ更新＆保存済み**。iPhone 6.3"（5枚）・iPad 13"（5枚）もアップロード済み。残りは①必須の **App Review 連絡先情報（名・姓・電話・メール）** 入力→英語審査メモ保存、②処理完了後のビルド **`1.0 (3)`** 選択、③任意でカスタムヘッダ画像（`header-3840x1646.png`）登録、④TestFlight 実機確認後の手動「審査用に追加」。 | 連絡先4項目をご入力（またはご共有）いただき、Apple のビルド処理完了後に `1.0 (3)` 選択＆審査メモ保存を実施。 | 連絡先入力後に最終反映 |
 
 ---
 
@@ -42,6 +43,21 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 04:57｜アートスタイルを「4カテゴリ × 各3種 ＝ 12種」へ再設計（`feat/art-style-4x3-redesign`）
+- **背景**: 従来の12種は「前半6種＋後半6種」を足した順に並べただけで分類がなく、水彩・立体系が重複し、王道の現代アニメやモノクロ漫画が抜けていた。
+- **再設計内容（全12種・各カテゴリ3種）**:
+  1. **アニメ・ゲーム・マンガ**：`jp-modern-anime`（新規）／`jp-vivid-game-deform`／`jp-ink-manga`（新規）
+  2. **絵本・童話・手描き**：`crayon-pencil-picturebook`／`analog-watercolor-sketch`／`papercut-diorama`
+  3. **装丁・版画・海外コミック**：`bande-dessinee-arch`／`risograph-ukiyoe`／`swiss-noir-minimal`
+  4. **映画・ミニチュア・箱庭**：`cinema-35mm-matte`／`clay-stopmotion-miniature`／`retro-pixel-diorama`
+- **主な修正**:
+  - `shared/patterns/catalog.mjs`・`shared/story-patterns.mjs`：`ART_STYLE_CATEGORIES` 新設、全スタイルへ `category` / `bestFor` 付与、`ART_STYLE_ASSET_VERSION = '2026-12-26-redesign-v3'`。
+  - `shared/patterns/presets.mjs`：重複2枠（`watercolor-gouache-storybook` / `chibi-cel-comedy`）を新規2枠へ置換し、全24プリセットを4×3順へ整理。
+  - `shared/seo.mjs`：`/guide/` をカテゴリ見出し＋「合う物語」バッジ付き3列グリッドへ刷新（`llms-full.txt` も4カテゴリ別へ整理）。
+  - `public/js/inspector.mjs`：画風プルダウンを `<optgroup>` カテゴリ別表示へ対応し、プレビューキャプションに `合う物語` を表示。
+  - 新見本2枚（`jp-modern-anime.jpg`・`jp-ink-manga.jpg`）を順次生成・目視合格のうえ配置（元画像は `story-graph-archive/shots/2026-12-26_4x3再設計_新スタイル2種/` 保管）、旧未使用JPEG 2枚を削除。
+- **検証**: `tests/story-patterns.test.mjs` / `tests/seo.test.mjs` 更新、`npm run build`（92ファイル）・`npm run build:mcpb`（13.12 MB）・`npm test`（**50/50 PASS**）・`npm run build:ios` 成功、差分内商標チェック `CLEAN`。
 
 ### 2026-12-26 04:35｜`StoryGraph 1.0 (3)` TestFlight 送信成功＆App Store Connect 掲載文言を全反映
 - **TestFlight アップロード**: `xcodebuild -exportArchive` で最新 `main`（`2aa3fec`）の `StoryGraph 1.0 (3)` を App Store Connect へ送信完了（`** EXPORT SUCCEEDED **`、Apple 側の処理待ち。GoogleMobileAds / UserMessagingPlatform dSYM 警告は外部バイナリ由来の既知通知）。

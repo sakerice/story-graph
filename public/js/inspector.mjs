@@ -3,7 +3,7 @@
 import { el, renderMarkdownSimple, artUrl } from './api.mjs';
 import { iconSvg, nodeIconName, stripLeadingEmoji } from './icons.mjs';
 import { NODE_TYPES } from '/shared/node-registry.mjs';
-import { parseDiagnosisVerdicts, ART_STYLES } from '/shared/story-patterns.mjs';
+import { parseDiagnosisVerdicts, ART_STYLE_CATEGORIES, ART_STYLES } from '/shared/story-patterns.mjs';
 import { compileNodeExecution, markDownstreamStale, disconnectEdge } from '/shared/graph-engine.mjs';
 import { openLightbox, openPromptPreviewModal } from './dialogs.mjs';
 
@@ -205,7 +205,7 @@ export function renderInspector(container, state, actions) {
               alt: `${activeStyle.label}のサンプル`,
               onClick: () => openLightbox(artUrl(activeStyle.sampleImage), activeStyle.label, activeStyle.desc),
             }),
-            el('figcaption', { text: `画風サンプル：${activeStyle.label}`, style: 'font-size:11.5px;color:var(--sg-muted);' }),
+            el('figcaption', { text: `画風サンプル：${activeStyle.label}${activeStyle.bestFor ? `（合う物語：${activeStyle.bestFor}）` : ''}`, style: 'font-size:11.5px;color:var(--sg-muted);' }),
           ]),
         );
       }
@@ -486,13 +486,28 @@ export function renderInspector(container, state, actions) {
     } else if (field.kind === 'select') {
       const sel = el('select');
       let activeDesc = '';
-      for (const optItem of field.options || []) {
-        const oVal = typeof optItem === 'string' ? optItem : optItem.id;
-        const oLabel = typeof optItem === 'string' ? optItem : optItem.label;
-        const oDesc = typeof optItem === 'object' ? optItem.desc || '' : '';
-        const opt = el('option', { value: oVal, text: oLabel });
-        if (val === oVal) { opt.selected = true; activeDesc = oDesc; }
-        sel.append(opt);
+      const hasCategories = (field.options || []).some((o) => typeof o === 'object' && o?.category);
+      if (hasCategories) {
+        for (const cat of ART_STYLE_CATEGORIES) {
+          const items = (field.options || []).filter((o) => typeof o === 'object' && o.category === cat.id);
+          if (!items.length) continue;
+          const og = el('optgroup', { label: cat.label });
+          for (const optItem of items) {
+            const opt = el('option', { value: optItem.id, text: optItem.label });
+            if (val === optItem.id) { opt.selected = true; activeDesc = optItem.desc || ''; }
+            og.append(opt);
+          }
+          sel.append(og);
+        }
+      } else {
+        for (const optItem of field.options || []) {
+          const oVal = typeof optItem === 'string' ? optItem : optItem.id;
+          const oLabel = typeof optItem === 'string' ? optItem : optItem.label;
+          const oDesc = typeof optItem === 'object' ? optItem.desc || '' : '';
+          const opt = el('option', { value: oVal, text: oLabel });
+          if (val === oVal) { opt.selected = true; activeDesc = oDesc; }
+          sel.append(opt);
+        }
       }
       sel.addEventListener('change', () => { touchParam(field.key, sel.value); actions.rerender(); });
       group.append(sel);

@@ -1,5 +1,5 @@
 // StoryGraph SEO / AIO（検索エンジン・AI検索最適化）共通生成モジュール（ゼロ依存 ESM）
-import { SYNERGY_MODES, ART_STYLES, ART_STYLE_ASSET_VERSION } from './patterns/catalog.mjs';
+import { SYNERGY_MODES, ART_STYLE_CATEGORIES, ART_STYLES, ART_STYLE_ASSET_VERSION } from './patterns/catalog.mjs';
 
 export const SITE_ORIGIN = 'https://story-graph.srapps.us';
 export const APP_STORE_ID = '6851334432';
@@ -243,8 +243,14 @@ export function buildLlmsFullTxt(showcases) {
     '## 展開構造 5モード（SYNERGY_MODES）',
     ...SYNERGY_MODES.map((m) => `- **${m.label}**（\`${m.id}\`）: ${m.desc}`),
     '',
-    '## 6軸アートスタイル ' + ART_STYLES.length + '種（ART_STYLES）',
-    ...ART_STYLES.map((a) => `- **${a.label}**（\`${a.id}\`）: ${a.desc}`),
+    '## 6軸アートスタイル ' + ART_STYLES.length + '種（4カテゴリ × 各3種）',
+    ...ART_STYLE_CATEGORIES.flatMap((cat) => [
+      `### ${cat.label} — ${cat.tagline}`,
+      ...ART_STYLES.filter((a) => a.category === cat.id).map(
+        (a) => `- **${a.label}**（\`${a.id}\` / 合う物語: ${a.bestFor}）: ${a.desc}`,
+      ),
+      '',
+    ]),
     '',
     '---',
     '',
@@ -416,12 +422,20 @@ ${safeJsonLd(jsonLd)}
     .sg-xray-item { padding: 14px 16px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-left: 4px solid #e60012; }
     .sg-xray-quote { font-size: 13px; color: #374151; margin: 4px 0 6px; font-weight: 600; }
     .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-    .sg-style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .sg-style-cat { margin-top: 22px; }
+    .sg-style-cat:first-of-type { margin-top: 12px; }
+    .sg-style-cat-head { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .sg-style-cat-head h3 { margin: 0; font-size: 16px; color: #111827; }
+    .sg-style-cat-head p { margin: 0; font-size: 12.5px; color: #6b7280; }
+    .sg-style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .sg-style-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
     .sg-style-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #e5e7eb; }
     .sg-style-card .sg-style-body { padding: 12px 14px; }
-    .sg-style-card h3 { margin: 0 0 4px; font-size: 15px; }
-    .sg-style-card p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.55; }
+    .sg-style-fit { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1d4ed8; }
+    .sg-style-card h4 { margin: 0 0 4px; font-size: 14.5px; line-height: 1.35; }
+    .sg-style-card p { margin: 0; font-size: 12.5px; color: #4b5563; line-height: 1.55; }
+    @media (max-width: 780px) { .sg-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .sg-style-grid { grid-template-columns: 1fr; } }
     .sg-work-link { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; }
     .sg-work-link img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
     .sg-work-link div { padding: 12px 14px; }
@@ -501,9 +515,19 @@ export function buildGuideHtml(showcases) {
     (m) => `<div class="sg-xray-item"><h3>${escapeHtml(m.label)}</h3><p style="margin:4px 0 0;font-size:14px;color:#374151;">${escapeHtml(m.desc)}</p></div>`,
   ).join('\n      ');
 
-  const artHtml = ART_STYLES.map(
-    (a) => `<figure class="sg-style-card" style="margin:0;">${a.sampleImage ? `<img src="${escapeHtml(a.sampleImage)}?v=${encodeURIComponent(ART_STYLE_ASSET_VERSION)}" alt="${escapeHtml(a.label)}のサンプル" width="640" height="360" loading="lazy">` : ''}<figcaption class="sg-style-body"><h3>${escapeHtml(a.label)}</h3><p>${escapeHtml(a.desc)}</p></figcaption></figure>`,
-  ).join('\n      ');
+  const artHtml = ART_STYLE_CATEGORIES.map((cat) => {
+    const cards = ART_STYLES.filter((a) => a.category === cat.id)
+      .map(
+        (a) => `<figure class="sg-style-card" style="margin:0;">${a.sampleImage ? `<img src="${escapeHtml(a.sampleImage)}?v=${encodeURIComponent(ART_STYLE_ASSET_VERSION)}" alt="${escapeHtml(a.label)}のサンプル" width="640" height="360" loading="lazy">` : ''}<figcaption class="sg-style-body">${a.bestFor ? `<span class="sg-style-fit">合う物語：${escapeHtml(a.bestFor)}</span>` : ''}<h4>${escapeHtml(a.label)}</h4><p>${escapeHtml(a.desc)}</p></figcaption></figure>`,
+      )
+      .join('\n        ');
+    return `<div class="sg-style-cat">
+        <div class="sg-style-cat-head"><h3>${escapeHtml(cat.label)}</h3><p>${escapeHtml(cat.tagline)}</p></div>
+        <div class="sg-style-grid">
+        ${cards}
+        </div>
+      </div>`;
+  }).join('\n      ');
 
   const worksHtml = showcases
     .map((p) => {
@@ -556,11 +580,9 @@ export function buildGuideHtml(showcases) {
     </section>
 
     <section class="sg-doc-card">
-      <h2>4. 作品ごとに統一されたアートスタイル（${ART_STYLES.length}種）</h2>
-      <p style="margin-top:0;color:#4b5563;font-size:14px;">画材・主線・頭身・余白の引き算・単一自然光・手仕事の質感の6軸ディレクションを自動適用し、均一な光沢や過剰な描き込みを抑えつつ、1作品内の5枚（場面・地域・多面図・表情・小道具）の画風を統一します。</p>
-      <div class="sg-style-grid">
+      <h2>4. 作品ごとに統一されたアートスタイル（${ART_STYLE_CATEGORIES.length}カテゴリ × 各3種 ＝ 計${ART_STYLES.length}種）</h2>
+      <p style="margin-top:0;color:#4b5563;font-size:14px;">物語のトーンに合わせて4つの方向性から選べるよう整理しています。いずれのスタイルも6軸ディレクション（画材・主線・頭身・余白と遠景・単一自然光・収束防止）を自動適用し、1作品内の5枚（場面・地域・多面図・表情・小道具）を統一します。</p>
       ${artHtml}
-      </div>
     </section>
 
     <section class="sg-doc-card">

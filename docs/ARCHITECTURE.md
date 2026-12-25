@@ -1,7 +1,7 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-26（`feat/anti-ai-art-craft-system`: 6軸脱AIアートディレクション・`ART_CRAFT_PROFILES` 5種・全画像ノードへの共通脱AIルール自動注入・`auditArtDirection` 監査・見本アート8種刷新）
+> 最終更新: 2026-12-26（`feat/art-style-4x3-redesign`: `ART_STYLE_CATEGORIES` 4カテゴリ×各3種＝12種再設計・`jp-modern-anime`/`jp-ink-manga` 追加・`/guide/` カテゴリ別3列・`<optgroup>` 対応・`ART_STYLE_ASSET_VERSION` キャッシュバスト）
 > ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**ローカル MCP＋ライブ同期スタジオ版（`mcp/`）**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の4形態で動作する。
 
 ---

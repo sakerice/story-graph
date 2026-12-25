@@ -22,6 +22,7 @@ import {
   SYNERGY_MODES,
   POV_MODES,
   RHETORIC_DEVICES,
+  ART_STYLE_CATEGORIES,
   ART_STYLES,
   ART_CRAFT_PROFILES,
   ANTI_AI_ART_UNIVERSAL_RULES,
@@ -289,7 +290,12 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
 
 test('POV_MODES・6軸脱AI ART_STYLES・parseVoiceLedger・厳格監査（媒体混在/空洞句/人称ブレ/2段目Why3点）が機能する', () => {
   assert.equal(POV_MODES.length, 4);
+  assert.equal(ART_STYLE_CATEGORIES.length, 4);
   assert.equal(ART_STYLES.length, 12);
+  for (const cat of ART_STYLE_CATEGORIES) {
+    assert.equal(ART_STYLES.filter((s) => s.category === cat.id).length, 3, `${cat.id} は3種である必要があります`);
+  }
+  const styleCatIds = new Set(ART_STYLE_CATEGORIES.map((c) => c.id));
   assert.equal(ART_CRAFT_PROFILES.length, 5);
   assert.ok(ANTI_AI_ART_UNIVERSAL_RULES.length >= 6);
   const pixelStyle = ART_STYLES.find((s) => s.id === 'retro-pixel-diorama');
@@ -306,6 +312,7 @@ test('POV_MODES・6軸脱AI ART_STYLES・parseVoiceLedger・厳格監査（媒�
       `${st.id} の6軸指定が不足`,
     );
     assert.ok(craftIds.has(st.defaultCraftProfile), `${st.id} の defaultCraftProfile が不正`);
+    assert.ok(styleCatIds.has(st.category) && st.bestFor, `${st.id} の category / bestFor が不足`);
     assert.ok(st.sampleImage && st.sampleImage.startsWith('/art/'), `${st.id} の sampleImage が不足`);
     const positiveCheck = auditArtDirection(
       [st.desc, st.renderMedium, st.linePolicy, st.proportionStyle, st.craftFinish, st.lightingAntiGlaze].join('\n'),
@@ -346,7 +353,12 @@ test('POV_MODES・6軸脱AI ART_STYLES・parseVoiceLedger・厳格監査（媒�
 });
 
 test('造形・世界観・画風デザインパターン5種カタログとプリセットコンパイルが機能する', () => {
+  assert.equal(ART_STYLE_CATEGORIES.length, 4);
   assert.equal(ART_STYLES.length, 12);
+  for (const cat of ART_STYLE_CATEGORIES) {
+    assert.equal(ART_STYLES.filter((s) => s.category === cat.id).length, 3, `${cat.id} は3種である必要があります`);
+  }
+  const styleCatIds = new Set(ART_STYLE_CATEGORIES.map((c) => c.id));
   assert.equal(CHAR_ARCHETYPE_PATTERNS.length, 5);
   assert.equal(SHAPE_LANGUAGES.length, 4);
   assert.equal(WORLD_DESIGN_PATTERNS.length, 5);

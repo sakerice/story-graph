@@ -69,7 +69,7 @@ async function main() {
 
   const mcp = new McpStdioServer({
     name: 'story-graph',
-    version: '1.0.2',
+    version: '1.0.3',
     instructions: MCP_INSTRUCTIONS,
     tools: TOOL_DEFS,
     resources: RESOURCE_DEFS,

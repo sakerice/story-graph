@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信＆`GEMINI_API_KEY` 登録** | 本番 Worker（`story-graph.srapps.us/*`）・`ANTHROPIC_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON`・`srapps-billing`（`b66b2ab`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。また `GEMINI_API_KEY` は未登録のため Gemini 自動フォールバックのみ待機中。 | ① Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）、② `npx wrangler secret put GEMINI_API_KEY` の登録。 | 再認証後に `1.0 (3)` 送信＆`GEMINI_API_KEY` 追加 |
+| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`b66b2ab`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）まで完了。`GET /api/ai/status` で `primaryConfigured: true`・`fallbackConfigured: true`・`image.available: true` を確認済み。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
 | 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモは Worker 対応版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
 ---
@@ -44,10 +44,15 @@
 
 ## 📝 開発ログ（新しいものが上）
 
+### 2026-12-25 15:35｜`GEMINI_API_KEY` 登録完了（`house-planner` `web-cad` 共用）＆Gemini 自動フォールバック有効化
+- `gcloud` CLI 経由でハウスプランナー（`gen-lang-client-0893989342` / `web-cad`・`billingEnabled: true` 有料枠）の `Gemini API Key`（`generativelanguage.googleapis.com` 限定）を取得し、値を一切表示せず `story-graph` Worker の `GEMINI_API_KEY` へ直接登録。
+- `wrangler secret list` で3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON`）を確認済み。
+- 本番疎通：`GET https://story-graph.srapps.us/api/ai/status` → `HTTP 200` `{"ok":true,"mode":"worker","text":{"available":true,"primaryConfigured":true,"fallbackConfigured":true},"image":{"available":true,"configured":true,"remaining":2,"limit":2}}`。
+
 ### 2026-12-25 15:32｜Cloudflare Worker 本番切替・`srapps-billing` 公開反映・iOS `1.0 (3)` Archive 完了
 - **Cloudflare Worker 本番稼働（ゼロダウンタイム Worker Route 切替）**:
   - `story-graph` Worker（Version `d992d437-6654-485d-aeab-944dffcd0b85`）へ `routes = [{ pattern = "story-graph.srapps.us/*", zone_name = "srapps.us" }]` をトップレベル設定してデプロイ（MCP 権限制限＋wrangler DNS 権限なしのため、既存 Pages proxied CNAME を維持して切替）。
-  - `ANTHROPIC_API_KEY`・`GOOGLE_SERVICE_ACCOUNT_JSON` を `wrangler secret put` で登録済み（`GEMINI_API_KEY` はローカル未保存のため後続追加待ち）。
+  - `ANTHROPIC_API_KEY`・`GOOGLE_SERVICE_ACCOUNT_JSON` を `wrangler secret put` で登録済み（その後 15:35 に `GEMINI_API_KEY` も登録完了）。
   - 疎通確認：`GET /api/ai/status`（`200`, `text.available: true`, `image.available: true`）・`GET /`（`200`）・`GET /app-ads.txt`（一致）・`GET /llms.txt`（`StoryGraph AI` 反映）・CORS プリフライト（`capacitor://localhost` → `204`）・不正オリジン（`403`）。
 - **法的文書公開**: `srapps-billing`（`b66b2ab`）を `origin/main` へ push し、`https://srapps.us/legal/privacy`・`https://srapps.us/legal/external-transmission` の公開反映（`改定日：2026年12月25日`）を確認。
 - **iOS `1.0 (3)`**: `npm run build:ios` + `xcodebuild archive` 成功（`scratch/StoryGraph-1.0-b3.xcarchive` 保持、一時 `dd-b3` 削除）。`exportArchive` のみ Xcode Apple ID セッション失効（`E8399GGFDM` 認証エラー）により停止。

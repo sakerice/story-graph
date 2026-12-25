@@ -73,11 +73,10 @@ AdMob 管理画面（`pub-4528937548485493`）にて **StoryGraph（iOS）専用
 - `DEVELOPMENT_TEAM = E8399GGFDM;` 設定済み（Automatic Signing）。
 - **`StoryGraph 1.0 (1)`** / **`StoryGraph 1.0 (2)`** は旧 `demo` 内蔵版として TestFlight へ送信済み。
 - **`StoryGraph 1.0 (3)`**（`CURRENT_PROJECT_VERSION = 3`）：`npm run build:ios` ＆ `xcodebuild archive` 成功済み（`StoryGraph-1.0-b3.xcarchive` 保持）。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`App Store Connect access for “E8399GGFDM” is required`）のため停止中。
-- **本番 Worker 切替済み**：`story-graph.srapps.us/*`（Version `d992d437`）、`ANTHROPIC_API_KEY`・`GOOGLE_SERVICE_ACCOUNT_JSON` 登録・疎通確認済み（`GEMINI_API_KEY` は後続追加待ち）。
+- **本番 Worker 切替済み**：`story-graph.srapps.us/*`（Version `d992d437`）、シークレット3件（`ANTHROPIC_API_KEY`・`GEMINI_API_KEY`［`web-cad` / `gen-lang-client-0893989342` 有料枠と共用］・`GOOGLE_SERVICE_ACCOUNT_JSON`）登録済み。`GET /api/ai/status` で `primaryConfigured: true`・`fallbackConfigured: true`・`image.available: true` を確認済み。
 - **残作業**：
   1. Xcode → Settings → Accounts で再ログインし、`StoryGraph-1.0-b3.xcarchive` を TestFlight へアップロード → App Store Connect で `1.0 (3)` ビルド選択
-  2. `GEMINI_API_KEY` の追加（`cd /Users/nariiwa/Projects/story-graph && npx wrangler secret put GEMINI_API_KEY`）で Gemini 自動フォールバックを有効化
-  3. スクリーンショット（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` `1320×2868` 5枚・`iPad_13/` `2064×2752` 5枚、予備 `iPhone_6.3/` `1206×2622` 5枚・透過なし RGB PNG）およびヘッダ・検索結果画像（`ヘッダと検索結果/` 配下 `header-3840x1646.png` `3840×1646`・`search-3840x2560.png` `3840×2560`・透過なし RGB PNG）のアップロード
-  4. App Review 連絡先情報の入力＆保存（※組み込み webview ブラウザ未接続のため自動入力は未実施）
-  5. TestFlight 実機確認（ATT 表示、StoryGraph AI 初回同意・生成・上限メッセージ、バナー／全画面広告、ピンチズーム、ボトムシート、共有シート）
-  6. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」
+  2. スクリーンショット（`~/Projects/story-graph-archive/shots/2026-12-24_ストアスクリーンショット_1.0/` 配下 `iPhone_6.9/` `1320×2868` 5枚・`iPad_13/` `2064×2752` 5枚、予備 `iPhone_6.3/` `1206×2622` 5枚・透過なし RGB PNG）およびヘッダ・検索結果画像（`ヘッダと検索結果/` 配下 `header-3840x1646.png` `3840×1646`・`search-3840x2560.png` `3840×2560`・透過なし RGB PNG）のアップロード
+  3. App Review 連絡先情報の入力＆保存（※組み込み webview ブラウザ未接続のため自動入力は未実施）
+  4. TestFlight 実機確認（ATT 表示、StoryGraph AI 初回同意・生成・上限メッセージ、バナー／全画面広告、ピンチズーム、ボトムシート、共有シート）
+  5. 確認後に「審査用に追加」→ 公開後に AdMob 管理画面で「アプリストアにリンク」

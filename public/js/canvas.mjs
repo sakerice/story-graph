@@ -26,7 +26,6 @@ function computeViewLayout(boardKind, nodes) {
   const pos = new Map();
   const subLabels = [];
   let groups = [];
-  let arrowPos = { x: 580, y: 350 };
 
   if (boardKind === 'scenario') {
     const baseInputs = nodes.filter((n) => {
@@ -42,34 +41,33 @@ function computeViewLayout(boardKind, nodes) {
       !['scenario-contest', 'story-spine', 'story-blueprint', 'blueprint-critic'].includes(n.type),
     );
 
-    baseInputs.forEach((n, i) => pos.set(n.id, { x: 36, y: 76 + i * 134 }));
-    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 76 + i * 78 }));
-    plans.forEach((n, i) => pos.set(n.id, { x: 668, y: 76 + i * 144 }));
-    finals.forEach((n, i) => pos.set(n.id, { x: 942, y: 150 + i * 214 }));
+    baseInputs.forEach((n, i) => pos.set(n.id, { x: 36, y: 80 + i * 134 }));
+    patterns.forEach((n, i) => pos.set(n.id, { x: 306, y: 80 + i * 78 }));
+    plans.forEach((n, i) => pos.set(n.id, { x: 668, y: 80 + i * 144 }));
+    finals.forEach((n, i) => pos.set(n.id, { x: 942, y: 154 + i * 214 }));
 
     const leftH = Math.max(
-      76 + Math.max(1, baseInputs.length) * 134,
-      76 + Math.max(1, patterns.length) * 78,
-      620,
+      80 + Math.max(1, baseInputs.length) * 134,
+      80 + Math.max(1, patterns.length) * 78,
+      624,
     ) + 28;
     const rightH = Math.max(
-      76 + Math.max(1, plans.length) * 144,
-      150 + Math.max(1, finals.length) * 214,
-      620,
+      80 + Math.max(1, plans.length) * 144,
+      154 + Math.max(1, finals.length) * 214,
+      624,
     ) + 28;
     const h = Math.max(leftH, rightH);
 
     groups = [
-      { x: 16, y: 0, w: 558, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '材料と面白さの仕掛け' },
-      { x: 648, y: 0, w: 562, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '設計図と最終成果物' },
+      { x: 16, y: 0, w: 558, h, cls: 'is-input-group', badge: 'あなたが入力', badgeIcon: 'pen', title: 'あなたが決める（入力）', sub: '材料と面白さの仕掛け' },
+      { x: 648, y: 0, w: 562, h, cls: 'is-output-group', badge: 'AIで生成', badgeIcon: 'spark', title: 'AIがつくる（出力）', sub: '設計図と最終成果物' },
     ];
     subLabels.push(
-      { x: 36, y: 50, text: '基本の材料' },
-      { x: 306, y: 50, text: '面白さの仕掛け' },
-      { x: 668, y: 50, text: '途中の設計図' },
-      { x: 942, y: 50, text: '最終成果物' },
+      { x: 36, y: 52, text: '基本の材料' },
+      { x: 306, y: 52, text: '面白さの仕掛け' },
+      { x: 668, y: 52, text: '途中の設計図' },
+      { x: 942, y: 52, text: '最終成果物' },
     );
-    arrowPos = { x: 583, y: 12 };
   } else {
     const inputs = nodes.filter((n) => {
       const cat = NODE_TYPES[n.type]?.category;
@@ -92,8 +90,8 @@ function computeViewLayout(boardKind, nodes) {
         540,
       ) + 28;
       groups = [
-        { x: 16, y: 0, w: 558, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '原案・照会と造形/画風' },
-        { x: 648, y: 0, w: 562, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '資料と設定画' },
+        { x: 16, y: 0, w: 558, h, cls: 'is-input-group', badge: 'あなたが入力', badgeIcon: 'pen', title: 'あなたが決める（入力）', sub: '原案・照会と造形/画風' },
+        { x: 648, y: 0, w: 562, h, cls: 'is-output-group', badge: 'AIで生成', badgeIcon: 'spark', title: 'AIがつくる（出力）', sub: '資料と設定画' },
       ];
       subLabels.push(
         { x: 36, y: 52, text: '原案・照会' },
@@ -101,10 +99,9 @@ function computeViewLayout(boardKind, nodes) {
         { x: 668, y: 52, text: '資料テキスト' },
         { x: 942, y: 52, text: '設定画・アート' },
       );
-      arrowPos = { x: 583, y: 12 };
     } else {
-      textOuts.forEach((n, i) => pos.set(n.id, { x: 400, y: 84 + i * 150 }));
-      imgOuts.forEach((n, i) => pos.set(n.id, { x: 684, y: 84 + i * 204 }));
+      textOuts.forEach((n, i) => pos.set(n.id, { x: 420, y: 84 + i * 150 }));
+      imgOuts.forEach((n, i) => pos.set(n.id, { x: 704, y: 84 + i * 204 }));
       const h = Math.max(
         84 + inputs.length * 150,
         84 + textOuts.length * 150,
@@ -112,18 +109,17 @@ function computeViewLayout(boardKind, nodes) {
         540,
       ) + 28;
       groups = [
-        { x: 16, y: 0, w: 288, h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '原案・照会' },
-        { x: 380, y: 0, w: 572, h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '資料と設定画' },
+        { x: 16, y: 0, w: 308, h, cls: 'is-input-group', badge: 'あなたが入力', badgeIcon: 'pen', title: 'あなたが決める（入力）', sub: '原案・照会' },
+        { x: 400, y: 0, w: 572, h, cls: 'is-output-group', badge: 'AIで生成', badgeIcon: 'spark', title: 'AIがつくる（出力）', sub: '資料と設定画' },
       ];
       subLabels.push(
-        { x: 400, y: 52, text: '資料テキスト' },
-        { x: 684, y: 52, text: '設定画・アート' },
+        { x: 420, y: 52, text: '資料テキスト' },
+        { x: 704, y: 52, text: '設定画・アート' },
       );
-      arrowPos = { x: 313, y: 12 };
     }
   }
 
-  return { pos, groups, subLabels, arrowPos };
+  return { pos, groups, subLabels };
 }
 
 /**
@@ -136,15 +132,16 @@ function computeEditGroups(boardKind, nodes) {
   const maxInX = inputNodes.length ? Math.max(...inputNodes.map((n) => n.x + 248)) : 600;
   const minOutX = outputNodes.length ? Math.min(...outputNodes.map((n) => n.x)) : 680;
   const maxOutX = outputNodes.length ? Math.max(...outputNodes.map((n) => n.x + 248)) : 1260;
+  const minY = nodes.length ? Math.min(...nodes.map((n) => n.y)) : 40;
+  const topY = Math.min(-24, minY - 64);
   const maxY = nodes.length ? Math.max(...nodes.map((n) => n.y + 240)) : 700;
-  const h = Math.max(maxY, boardKind === 'scenario' ? 1560 : 680);
+  const h = Math.max(maxY - topY, (boardKind === 'scenario' ? 1560 : 680) - topY);
 
   return {
     groups: [
-      { x: minInX - 20, y: -18, w: Math.max(288, maxInX - minInX + 40), h, cls: 'is-input-group', title: 'あなたが決める（入力）', sub: '編集・プリセット・取込' },
-      { x: minOutX - 20, y: -18, w: Math.max(288, maxOutX - minOutX + 40), h, cls: 'is-output-group', title: 'AIがつくる（出力）', sub: '実行で自動生成' },
+      { x: minInX - 20, y: topY, w: Math.max(308, maxInX - minInX + 40), h, cls: 'is-input-group', badge: 'あなたが入力', badgeIcon: 'pen', title: 'あなたが決める（入力）', sub: '編集・プリセット・取込' },
+      { x: minOutX - 20, y: topY, w: Math.max(308, maxOutX - minOutX + 40), h, cls: 'is-output-group', badge: 'AIで生成', badgeIcon: 'spark', title: 'AIがつくる（出力）', sub: '実行で自動生成' },
     ],
-    arrowPos: { x: Math.round(((maxInX + 20) + (minOutX - 20)) / 2) - 34, y: -4 },
   };
 }
 
@@ -274,7 +271,6 @@ export function renderStudio(container, state, actions) {
   const viewLayout = isViewMode ? computeViewLayout(boardKind, board.nodes) : null;
   const editLayout = !isViewMode ? computeEditGroups(boardKind, board.nodes) : null;
   const groups = viewLayout ? viewLayout.groups : editLayout.groups;
-  const arrowPos = viewLayout ? viewLayout.arrowPos : editLayout.arrowPos;
 
   const getNodeXY = (node) => {
     if (viewLayout && viewLayout.pos.has(node.id)) return viewLayout.pos.get(node.id);
@@ -288,8 +284,12 @@ export function renderStudio(container, state, actions) {
         style: `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;`,
       }, [
         el('div', { class: 'canvas-group-head' }, [
+          el('span', { class: 'canvas-group-eyecatch' }, [
+            iconSvg(g.badgeIcon, 12),
+            g.badge,
+          ]),
           el('strong', { text: g.title }),
-          el('span', { text: g.sub }),
+          el('span', { class: 'canvas-group-sub', text: g.sub }),
         ]),
       ]),
     );
@@ -299,9 +299,6 @@ export function renderStudio(container, state, actions) {
       plane.append(el('div', { class: 'canvas-sub-label', style: `left:${s.x}px;top:${s.y}px;`, text: s.text }));
     }
   }
-  plane.append(
-    el('div', { class: 'canvas-flow-arrow', style: `left:${arrowPos.x}px;top:${arrowPos.y}px;`, text: 'AIで生成 →' }),
-  );
 
   plane.append(wiresSvg, nodesLayer);
   wrap.append(plane);

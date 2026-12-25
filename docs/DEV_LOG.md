@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/art-styles-12-and-ref-image` のレビュー・`main` マージ・Web 本番＆MCPB 更新** | ① 4軸アートスタイル **12種**＋`/guide/` 全12種サンプル画像、② 参考画像添付（案1：標準接続時はロック）、③ **Mac / Win キャンバス操作改善**（縦横パン・`Shift+ホイール` 横移動・トラックパッドピンチ／`Ctrl/Cmd+ホイール` カーソル基準ズーム・Safari `gesture*`・中ボタンドラッグ・`overscroll-behavior: none`）を実装し、**`npm test` 50/50 PASS・`build`・`build:mcpb`・`build:ios` 成功**。 | 確認後に `main` マージ＆push・Web 再デプロイ・`.mcpb`（`mcp-v1.0.1`）更新を行うか。 | 確認後に `main` 反映＆Web 更新 |
+| 1 | **`feat/art-styles-12-and-ref-image` のレビュー・`main` マージ・Web 本番＆MCPB 更新** | ① 4軸アートスタイル **12種**＋`/guide/` 全12種サンプル画像、② 参考画像添付（案1：標準接続時はロック）、③ **Mac / Win キャンバス操作改善**、④ **キャンバス入力（青）/出力（赤）アイキャッチバッジ刷新**を実装し、**`npm test` 50/50 PASS・`build`・`build:mcpb`・`build:ios` 成功**。 | 確認後に `main` マージ＆push・Web 再デプロイ・`.mcpb`（`mcp-v1.0.1`）更新を行うか。 | 確認後に `main` 反映＆Web 更新 |
 | 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・iOS `1.0 (3)` Release Archive（`scratch/StoryGraph-1.0-b3.xcarchive`、クリーン文言反映済み）まで完了。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
 | 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
@@ -44,6 +44,13 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-25 23:46｜キャンバス入力（青）/出力（赤）アイキャッチバッジを枠内左上へ刷新（`feat/art-styles-12-and-ref-image`）
+- **背景**: 枠線の角に重なっていた黒い浮きピル（`.canvas-flow-arrow` `AIで生成 →`）を廃止し、「あなたが決める（入力）」と「AIがつくる（出力）」の対比が一目で伝わるアイキャッチ配置・配色へ改善。
+- **主な修正**:
+  - `public/js/canvas.mjs`：`arrowPos` と `.canvas-flow-arrow` を削除。閲覧モード（全3ボード）・編集モードの双方で、各グループ枠の左上ヘッダ（`.canvas-group-head`）先頭に `.canvas-group-eyecatch` ピルバッジ（入力：`あなたが入力`＋`pen` アイコン／出力：`AIで生成`＋`spark` アイコン）を配置。シナリオ閲覧の縦余白（`y: 52` / `80`）・パターン無しボードの左枠幅（`308px`）・編集モードの上余白（`topY = Math.min(-24, minY - 64)`）を調整して重なりを解消。
+  - `public/css/canvas.css`：`.canvas-flow-arrow` を削除し、入力側を **青**（ピル `#0284C7`・見出し `#075985`・背景青系）、出力側を **赤**（ピル `#E60012`・見出し `#B91C1C`・背景薄赤系）で対比。サブテキストを `.canvas-group-sub` へ分離してバッジへのスタイル干渉を回避。
+- **検証**: 旧参照（`canvas-flow-arrow` / `arrowPos`）ゼロを確認、`npm run build`（90ファイル）・`npm run build:mcpb`（12.86 MB）・`npm test`（**50/50 PASS**）・`npm run build:ios` 成功。
 
 ### 2026-12-25 23:32｜ノードキャンバスの Mac / Win ネイティブ操作対応（`feat/art-styles-12-and-ref-image`）
 - **背景**: 通常スクロールが拡大縮小に割り当てられており、縦移動や Mac トラックパッドの2本指スワイプ・ピンチの期待値とズレていた。

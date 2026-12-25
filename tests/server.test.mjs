@@ -126,3 +126,20 @@ test('ProjectStore が古い未編集見本JSONを自動同期し、編集済み
     await rm(dataDir, { recursive: true, force: true });
   }
 });
+
+test('ローカルサーバーが /guide/ を HTML で配信する', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'sg-guide-'));
+  const server = createStoryGraphServer({ dataDir });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const res = await fetch(`${base}/guide/`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /^text\/html/);
+    const html = await res.text();
+    assert.ok(html.includes('構成ガイド'));
+  } finally {
+    await new Promise((r) => server.close(r));
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});

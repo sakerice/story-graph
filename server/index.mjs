@@ -10,6 +10,8 @@ import { executeSingleNode, executeBoardNodes } from './runner.mjs';
 import { getProvidersStatus } from './providers/index.mjs';
 import { createStarterProject, createBlankProject } from '../shared/presets.mjs';
 import { createEdition, sendScenarioToSpecialists, returnSpecialistToScenario, getRoundTripStatus, applyDiagnosisRevision } from '../shared/roundtrip.mjs';
+import { createShowcaseProjects } from '../shared/showcases/index.mjs';
+import { buildGuideHtml } from '../shared/seo.mjs';
 
 const ROOT_DIR = fileURLToPath(new URL('../', import.meta.url));
 const PUBLIC_DIR = resolve(ROOT_DIR, 'public');
@@ -246,6 +248,17 @@ export function createStoryGraphServer(options = {}) {
       // ===== 静的ファイル配信（/shared と /public） =====
       if (method !== 'GET' && method !== 'HEAD') {
         return sendJson(res, 405, { error: '許可されていないメソッドです。' });
+      }
+
+      if (path === '/guide' || path === '/guide/' || path === '/guide/index.html') {
+        const html = buildGuideHtml(createShowcaseProjects());
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'no-cache',
+        });
+        res.end(method === 'HEAD' ? undefined : html);
+        return;
       }
 
       let baseDir = PUBLIC_DIR;

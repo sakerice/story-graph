@@ -98,6 +98,13 @@ test('dist/ ビルド成果物（index・guide・works 6本・_headers）が単�
   assert.ok(headers.includes('/js/*'));
   assert.ok(headers.includes('X-Robots-Tag: noindex'));
 
+  // ヘッダー右側（.topbar-right）に構成ガイドへのリンクがあること
+  const indexHtml = await readFile(resolve(ROOT, 'dist/index.html'), 'utf8');
+  const topbarRightMatch = /<div class="topbar-right">([\s\S]*?)<\/div>/.exec(indexHtml);
+  assert.ok(topbarRightMatch, 'dist/index.html に .topbar-right がありません');
+  assert.ok(topbarRightMatch[1].includes('id="link-guide"'), '.topbar-right に id="link-guide" がありません');
+  assert.ok(topbarRightMatch[1].includes('href="/guide/"'), '.topbar-right に href="/guide/" がありません');
+
   // /guide/ に全12アートスタイルの名称・サンプル画像が掲載され、実ファイルも dist/ に存在すること
   const guideHtml = await readFile(resolve(ROOT, 'dist/guide/index.html'), 'utf8');
   assert.equal(ART_STYLE_CATEGORIES.length, 4);

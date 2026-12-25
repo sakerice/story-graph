@@ -61,6 +61,9 @@ async function req(url, options = {}) {
 }
 
 export const api = {
+  async getMode() {
+    return ensureMode();
+  },
   async status() {
     const mode = await ensureMode();
     if (mode === 'static') return getBrowserApi().status();

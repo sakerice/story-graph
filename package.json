@@ -4,10 +4,15 @@
   "private": true,
   "type": "module",
   "description": "ComfyUI型のノード連携によるストーリー・キャラクター・世界観の統合創作システム",
+  "bin": {
+    "story-graph-mcp": "./mcp/index.mjs"
+  },
   "scripts": {
     "start": "node server/index.mjs",
     "dev": "node --watch server/index.mjs",
+    "mcp": "node mcp/index.mjs",
     "build": "node scripts/build-static.mjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs",
     "build:ios": "npm run build && npx cap sync ios",
     "open:ios": "npx cap open ios",
     "test": "node --test tests/*.test.mjs"

@@ -38,6 +38,64 @@ const state = {
 
 let saveTimer = null;
 let toastTimer = null;
+let liveSyncTimer = null;
+let liveEventSource = null;
+
+async function applyLiveSyncEvent(payload) {
+  if (!payload || typeof payload !== 'object') return;
+  if (saveTimer) return;
+  try {
+    const list = await api.listProjects();
+    state.summaries = list.projects;
+
+    if (payload.type === 'project_removed' && payload.projectId === state.activeProject?.id) {
+      const nextId = list.projects[0]?.id;
+      if (nextId) {
+        const res = await api.getProject(nextId);
+        state.activeProject = res.project;
+      } else {
+        state.activeProject = null;
+      }
+      rerender();
+      return;
+    }
+
+    const shouldFocus = payload.focus === true && payload.projectId;
+    const isActive = payload.projectId && payload.projectId === state.activeProject?.id;
+    if (shouldFocus || isActive) {
+      const res = await api.getProject(payload.projectId);
+      state.activeProject = res.project;
+      if (payload.boardKind && state.activeProject.boards?.[payload.boardKind]) {
+        state.activeBoard = payload.boardKind;
+      }
+      if (payload.nodeId) {
+        state.selectedNodeId = payload.nodeId;
+      }
+      if (shouldFocus) {
+        state.view = payload.view || 'studio';
+        state.studioMode = 'edit';
+        state.autoFitPending = true;
+      }
+      if (payload.source === 'mcp') {
+        toast(payload.label ? `AI が「${payload.label}」を更新しました` : 'AI が作品を更新しました');
+      }
+      rerender();
+    } else if (payload.source === 'mcp') {
+      rerender();
+    }
+  } catch {}
+}
+
+function startLiveSync() {
+  if (liveEventSource || typeof EventSource === 'undefined') return;
+  liveEventSource = new EventSource('/api/events');
+  liveEventSource.addEventListener('change', (ev) => {
+    let payload = null;
+    try { payload = JSON.parse(ev.data || '{}'); } catch { return; }
+    clearTimeout(liveSyncTimer);
+    liveSyncTimer = setTimeout(() => { void applyLiveSyncEvent(payload); }, 120);
+  });
+}
 
 function toast(message, isError = false) {
   const t = document.getElementById('toast');
@@ -95,6 +153,7 @@ function markDirty() {
   if (!state.activeProject) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
+    saveTimer = null;
     try {
       await api.saveProject(state.activeProject);
       const list = await api.listProjects();
@@ -560,6 +619,9 @@ async function boot() {
       state.autoFitPending = true;
     }
     rerender();
+    if ((await api.getMode()) === 'server') {
+      startLiveSync();
+    }
     void startAds();
   } catch (err) {
     toast('初期化に失敗しました: ' + err.message, true);

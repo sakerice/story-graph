@@ -9,7 +9,20 @@ export class ProjectStore {
   constructor(dataDir) {
     this.dataDir = dataDir;
     this.cache = new Map();
+    this.listeners = new Set();
     this.initialized = false;
+  }
+
+  subscribe(fn) {
+    if (typeof fn !== 'function') return () => {};
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  }
+
+  emit(event) {
+    for (const fn of [...this.listeners]) {
+      try { fn(event); } catch {}
+    }
   }
 
   async init() {
@@ -86,21 +99,30 @@ export class ProjectStore {
     return p ? structuredClone(p) : null;
   }
 
-  async save(project) {
+  async save(project, meta = {}) {
     await this.init();
     if (!project?.id || !SAFE_ID.test(project.id)) throw new Error('不正なプロジェクトIDです。');
     project.updatedAt = new Date().toISOString();
     if (project.showcase) project.userModified = true;
     this.cache.set(project.id, structuredClone(project));
     await this.persist(project);
+    this.emit({
+      type: 'project_saved',
+      projectId: project.id,
+      updatedAt: project.updatedAt,
+      ...meta,
+    });
     return structuredClone(project);
   }
 
-  async remove(id) {
+  async remove(id, meta = {}) {
     await this.init();
     if (!SAFE_ID.test(id)) return false;
     const existed = this.cache.delete(id);
     await unlink(join(this.dataDir, `${id}.json`)).catch(() => {});
+    if (existed) {
+      this.emit({ type: 'project_removed', projectId: id, ...meta });
+    }
     return existed;
   }
 }

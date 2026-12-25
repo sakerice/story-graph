@@ -1,5 +1,6 @@
 .storygraph-data/
 dist/
+dist-mcpb/
 node_modules/
 .DS_Store
 *.log

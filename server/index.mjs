@@ -50,9 +50,33 @@ function sendJson(res, status, data) {
 export function createStoryGraphServer(options = {}) {
   const dataDir = options.dataDir || process.env.STORYGRAPH_DATA_DIR || resolve(ROOT_DIR, '.storygraph-data');
   const env = options.env || process.env;
-  const store = new ProjectStore(dataDir);
+  const store = options.store || new ProjectStore(dataDir);
+  const sseClients = new Set();
 
-  return http.createServer(async (req, res) => {
+  const broadcastEvent = (event) => {
+    const payload = `event: change\ndata: ${JSON.stringify(event)}\n\n`;
+    for (const res of [...sseClients]) {
+      try {
+        res.write(payload);
+      } catch {
+        sseClients.delete(res);
+      }
+    }
+  };
+
+  const unsubscribe = store.subscribe(broadcastEvent);
+  const heartbeat = setInterval(() => {
+    for (const res of [...sseClients]) {
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        sseClients.delete(res);
+      }
+    }
+  }, 25000);
+  heartbeat.unref?.();
+
+  const server = http.createServer(async (req, res) => {
     try {
       const origin = new URL('http://' + (req.headers.host || '127.0.0.1:4320'));
       const url = new URL(req.url || '/', origin);
@@ -60,6 +84,18 @@ export function createStoryGraphServer(options = {}) {
       const method = req.method || 'GET';
 
       // ===== API ルート =====
+      if (path === '/api/events' && method === 'GET') {
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+        });
+        res.write('event: ready\ndata: {"ok":true}\n\n');
+        sseClients.add(res);
+        req.on('close', () => { sseClients.delete(res); });
+        return;
+      }
+
       if (path === '/api/status' && method === 'GET') {
         const status = await getProvidersStatus(env, options.probes);
         return sendJson(res, 200, { ok: true, ...status });
@@ -236,6 +272,18 @@ export function createStoryGraphServer(options = {}) {
       sendJson(res, status, { error: err.message || 'エラーが発生しました。' });
     }
   });
+
+  server.broadcastEvent = broadcastEvent;
+  server.on('close', () => {
+    clearInterval(heartbeat);
+    unsubscribe();
+    for (const res of [...sseClients]) {
+      try { res.end(); } catch {}
+    }
+    sseClients.clear();
+  });
+
+  return server;
 }
 
 // 直接実行時のみサーバー起動

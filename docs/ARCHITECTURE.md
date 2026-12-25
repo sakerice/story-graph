@@ -1,8 +1,8 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-25（`feat/worker-ai-claude-gemini`: Cloudflare Worker + Durable Object `AiQuota` 導入・`demo` 廃止・iOS `1.0 (3)` 準備完了）
-> ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の3形態で動作する。
+> 最終更新: 2026-12-25（`feat/local-mcp-live-ui`: ローカル MCP サーバー＋SSE ライブ同期 UI＋`.mcpb` バンドル生成を追加）
+> ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**ローカル MCP＋ライブ同期スタジオ版（`mcp/`）**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の4形態で動作する。
 
 ---
 
@@ -127,7 +127,9 @@ flowchart TD
 | `worker.mjs` / `worker/*.mjs` | Cloudflare Workers + Durable Object `AiQuota` 予算制御（Anthropic 月\$15 → Gemini 月\$15 自動切替、Vertex 画像 月\$5 / 1人1日2枚・全体20枚、絶対 fail-closed、CORS 許可リスト） |
 | `wrangler.toml` | Cloudflare Workers（Static Assets + `run_worker_first = ["/api/*"]` + `AI_QUOTA` SQLite DO + Observability Traces） |
 | `scripts/build-static.mjs` | Cloudflare Workers Assets 向け `dist/` 静的ビルド（現在 83ファイル、SEO/AIO 静的ページ含む） |
-| `tests/` | `node --test` ユニット＆統合テスト（現在 44テスト、`worker-ai.test.mjs` 含む） |
+| `mcp/` | ゼロ依存 stdio JSON-RPC 2.0 MCP サーバー（`protocol.mjs` / `tools.mjs` 13ツール / `index.mjs`）。外部 AI API を一切呼ばず、ユーザー手元のモデルで執筆・監査・3ボード往復を実行し、共有 `ProjectStore` と SSE（`/api/events`）でローカル画面へ即時反映 |
+| `scripts/build-mcpb.mjs` | Claude Desktop 向け `.mcpb`（`manifest_version: "0.3"`、`dist-mcpb/story-graph.mcpb`）スタンドアロン生成 |
+| `tests/` | `node --test` ユニット＆統合テスト（現在 46テスト、`worker-ai.test.mjs` / `mcp.test.mjs` 含む） |
 | `docs/` | リポジトリ正本ドキュメント（`DEV_LOG.md` / `ARCHITECTURE.md` / `IOS_RELEASE_CHECKLIST.md`） |
 
 ---

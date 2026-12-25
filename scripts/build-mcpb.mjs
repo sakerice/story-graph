@@ -24,7 +24,7 @@ async function main() {
     resolve(STAGE_DIR, 'package.json'),
     JSON.stringify({
       name: 'story-graph-mcp',
-      version: '1.0.0',
+      version: '1.0.1',
       type: 'module',
       description: 'StoryGraph ローカル MCP サーバー＋ライブ同期スタジオ',
       engines: { node: '>=22' },
@@ -36,7 +36,7 @@ async function main() {
     manifest_version: '0.3',
     name: 'story-graph',
     display_name: 'StoryGraph',
-    version: '1.0.0',
+    version: '1.0.1',
     description: 'シナリオ・キャラクター・世界観の3ボードをノードで設計し、手元の AI で執筆・構成チェック・往復連携まで行えるローカル創作スタジオです。',
     author: {
       name: 'SRApps Lab',

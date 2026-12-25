@@ -57,13 +57,13 @@ export function randomHoldId() {
 
 export function dayLimitMessage(now = Date.now()) {
   const jstHour = new Date(now + 9 * 60 * 60 * 1000).getUTCHours();
-  return `本日ぶんの StoryGraph AI 無料枠は受付を終えました。${jstHour < 9 ? '朝9時' : '明日の朝9時'}から再開します。ご自身の API キーを「AI接続」に設定すると引き続き生成できます。`;
+  return `本日の AI 生成の上限に達しました。${jstHour < 9 ? '朝9時' : '明日の朝9時'}以降に再度お試しください。`;
 }
 
-export const MONTH_LIMIT_MESSAGE = '今月ぶんの StoryGraph AI 無料枠は受付を終えました。来月1日から再開します。ご自身の API キーを「AI接続」に設定すると引き続き生成できます。';
-export const IMAGE_DAY_LIMIT_MESSAGE = '本日ぶんの AI 画像生成枠（1人1日2枚・全体20枚）は上限に達しました。朝9時以降に再開します。「画像プロンプトをコピー」で外部生成画像の差し替えも可能です。';
-export const IMAGE_MONTH_LIMIT_MESSAGE = '今月ぶんの AI 画像生成枠は上限に達しました。来月1日から再開します。「画像プロンプトをコピー」で外部生成画像の差し替えも可能です。';
-export const BUSY_MESSAGE = 'いま AI が混み合っています。少し待ってから、もう一度お試しください。';
+export const MONTH_LIMIT_MESSAGE = '今月の AI 生成の上限に達しました。来月1日以降に再度お試しください。';
+export const IMAGE_DAY_LIMIT_MESSAGE = '本日の AI 画像生成の上限に達しました。朝9時以降に再度お試しください。';
+export const IMAGE_MONTH_LIMIT_MESSAGE = '今月の AI 画像生成の上限に達しました。来月1日以降に再度お試しください。';
+export const BUSY_MESSAGE = '現在アクセスが集中しています。少し時間を置いてから再度お試しください。';
 
 export async function askQuota(env, poolName, path, params) {
   if (!env || !env.AI_QUOTA) return null;

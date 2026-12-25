@@ -44,6 +44,11 @@
 
 ## 📝 開発ログ（新しいものが上）
 
+### 2026-12-25 21:16｜ユーザー向け画面・SEO・法的文書・ストア原稿から内部実装記述を一掃
+- **背景**: 一般提供ソフトウェアとして不適切な「Claude → Gemini 自動切替」「Vertex AI」「gemini-nano-banana-2.1」「ルールベース擬似生成廃止」「IndexedDB / localStorage」「BYOK」「収束禁止指定」等の内部申し送り・技術詳細を全面削除し、一般利用者向けの簡潔な文言へ統一。
+- **主な修正**: `public/js/{dialogs,browser-runner,main}.mjs`・`worker/{routes-ai,ai-budget,vertex-image,anthropic,gemini}.mjs`・`server/providers/index.mjs`・`shared/seo.mjs`・`docs/APP_STORE_LISTING.md`・`tests/browser-mode.test.mjs`・`srapps-billing/legal/ads/{privacy,external-transmission}.md`（`6121f84`）。
+- **検証・反映**: `npm run build`・`npm test`（**44/44 PASS**）・`npm run build:ios`・Worker 再デプロイ（Version `d9295582-5895-4ef2-af79-beb7919be2fa`）・`srapps-billing` push（`6121f84`）・iOS `1.0 (3)` アーカイブ（`StoryGraph-1.0-b3.xcarchive`）上書き再作成完了。
+
 ### 2026-12-25 15:35｜`GEMINI_API_KEY` 登録完了（`house-planner` `web-cad` 共用）＆Gemini 自動フォールバック有効化
 - `gcloud` CLI 経由でハウスプランナー（`gen-lang-client-0893989342` / `web-cad`・`billingEnabled: true` 有料枠）の `Gemini API Key`（`generativelanguage.googleapis.com` 限定）を取得し、値を一切表示せず `story-graph` Worker の `GEMINI_API_KEY` へ直接登録。
 - `wrangler secret list` で3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON`）を確認済み。

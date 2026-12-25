@@ -39,12 +39,12 @@ StoryGraph は、完成作品から逆算して物語の構造をほどき、ノ
 ■ 創作に集中できる iPhone / iPad ネイティブ体験
 ・ノードキャンバスは 1本指パン・2本指ピンチズームに対応。スマホ幅ではインスペクターがボトムシートとして快適に開閉します。
 ・触覚フィードバック（Haptics）や iOS 標準の共有シートで、書いたプロットや本文をすぐに書き出し・共有できます。
-・アカウント登録は不要。作成した作品やノードはすべて端末内（IndexedDB）に保存され、機内モードのオフライン環境でも閲覧・編集・保存が可能です。
+・アカウント登録は不要。作成した作品やノードはすべて端末内に保存され、オフライン環境でも閲覧・編集・保存が可能です。
 
 ■ 無料・登録不要ですぐ使える
-・標準の「StoryGraph AI（無料枠）」により、APIキーを用意しなくてもノード設計・連携体験・構成確認・書き出しまで全機能を無料でそのままお試しいただけます（Claude → Gemini 自動切替・日次/月次上限到達時は自動停止）。
-・初回 AI 生成時に外部送信（Cloudflare 経由で Anthropic / Google 有料API・AI学習不使用）の同意ダイアログを表示します。
-・上級者向け（任意）として、ご自身の Gemini / OpenAI / Claude API キーを端末内に保存して直接呼び出す「カスタムAI接続」にも対応しています（キーや入力内容は運営者のサーバーへ送信されません）。
+・標準の「StoryGraph AI」により、API キーを用意しなくてもノード設計・連携体験・構成確認・書き出しまで無料でそのまま利用できます（1日あたりの利用上限あり・追加課金なし）。
+・初回 AI 生成時に外部 AI サービスへのデータ送信の確認画面を表示します。送信内容が AI の学習に使われることはありません。
+・お持ちの Gemini / OpenAI / Claude の API キーを端末内に保存して直接接続することも可能です（キーや入力内容は運営者のサーバーへ送信されません）。
 
 ※無料提供のため広告（Google AdMob）が表示されますが、ノード編集画面やモーダル表示中は広告を非表示にし、創作の邪魔にならないよう配慮しています。
 ```
@@ -77,13 +77,13 @@ StoryGraph は、完成作品から逆算して物語の構造をほどき、ノ
 StoryGraph is a free, offline-capable node-based storytelling and plot-design studio.
 
 1. No Account / No Login Required
-All sample showcases and user creations are stored locally on the device (IndexedDB). No user account or server login is required.
+All sample showcases and user creations are stored locally on the device. No user account or server login is required.
 
 2. All Features Work Without Any API Key
-The app includes 6 complete showcase projects (including X-Ray breakdowns, character sheets, and world concept art) and a built-in free-tier AI studio ("StoryGraph AI", routed via Cloudflare Worker with hard per-user/daily/monthly quota caps, automatically switching from Anthropic Claude to Google Gemini; image nodes use Vertex AI gemini-nano-banana-2.1 capped at 2 images/user/day). On first AI generation, the app shows a clear consent dialog before sending prompts. No login, payment, or user API key is required, and offline editing/viewing works in Airplane Mode.
+The app includes 6 complete showcase projects (including X-Ray breakdowns, character sheets, and world concept art) and a built-in AI studio ("StoryGraph AI") with daily usage limits and zero user charges. On first AI generation, the app shows a consent dialog before sending prompts to external AI providers (data is not used for AI training). No login, payment, or user API key is required, and offline editing/viewing works in Airplane Mode.
 
-3. Optional BYOK (Guideline 3.1.1 Note)
-Inside the "AI接続" dialog, there is an optional advanced setting ("カスタムAI接続（上級者向け・任意）") allowing users who already own an API key (Gemini / OpenAI / Anthropic) to connect directly from their device. There are no external payment links, no subscriptions, and no features locked behind an API key.
+3. Optional User-Provided API Keys (Guideline 3.1.1 Note)
+Inside the "AI 設定" dialog, users who already own an API key (Gemini / OpenAI / Anthropic) may optionally connect directly from their device. There are no external payment links, no subscriptions, and no features locked behind an API key.
 
 4. Ads & ATT
 The app displays Google AdMob banner ads on browsing/roundtrip screens only (hidden while editing nodes or when modals/bottom sheets are open) and rate-limited interstitial ads after milestone actions (suppressed on day 1). Maximum ad content rating is set to G. App Tracking Transparency is requested once at launch; declining does not restrict any app functionality.

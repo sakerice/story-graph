@@ -46,15 +46,15 @@ export const SEO_FAQS = [
   },
   {
     q: '無料でアカウント登録なしでも使えますか？',
-    a: 'はい。アカウント登録やログインは不要で、6つの公式見本・全編集・書き出しと、「StoryGraph AI（無料枠・日次/月次上限あり）」をそのまま利用できます。',
+    a: 'はい。アカウント登録やログインは不要で、6つの公式見本・ノード編集・書き出し・AI 生成まで無料で利用できます（AI 生成には1日あたりの利用上限があります）。',
   },
   {
     q: '作成した物語やノードデータはどこに保存されますか？',
-    a: 'すべて利用者の端末内（ブラウザの IndexedDB）に保存されます。AI生成を実行したときのみ、入力プロンプトを Cloudflare 経由で Anthropic（Claude）または Google（Gemini / Vertex AI）へ送信します（各社有料API契約に基づきAI学習には使用されません）。',
+    a: '作成した物語や設定は、すべてお使いの端末内に保存されます。AI 生成を実行したときのみ、入力したプロンプトを提携 AI サービスへ送信します（送信内容が AI の学習に使われることはありません）。',
   },
   {
     q: 'AI API キーがなくても使えますか？',
-    a: 'はい。標準の「StoryGraph AI（無料枠・Claude → Gemini 自動切替・上限到達時は自動停止）」により、API キーなしでも利用できます。上級者向け（任意）として、ご自身の Gemini / OpenAI / Claude API キーを端末内に保存して直接呼び出す「カスタムAI接続（BYOK）」にも対応しています。',
+    a: 'はい。標準の「StoryGraph AI」により、API キーを用意しなくてもすぐにお使いいただけます。お持ちの Gemini / OpenAI / Claude の API キーを設定して利用することも可能です。',
   },
   {
     q: '「因果の背骨」や「2段目のWhy」とは何ですか？',
@@ -189,10 +189,10 @@ export function buildLlmsTxt(showcases) {
     '## 特徴と仕組み',
     '- 逆算学習: 完成作品を X-Ray 解説付きで読み、該当ノードを開いて構成パラメータを体感できる',
     '- 3ボード往復連携: シナリオ ⇄ キャラクター ⇄ 世界観を双方向に往復させて矛盾のない設計図へ磨き上げる',
-    '- 展開構造5モード: oppression-release / comedy-escalation / heist-outwit / ironic-twist / simple-joy',
-    '- 品質監査エンジン: 因果の背骨・POV/人称ロック・2段目のWhy（代替案棄却）・修辞法・規模別密度を自動検証',
-    '- 4軸アートディレクション: 表現メディア×主線×頭身×収束禁止指定で、6作品の画風を明確に分離',
-    '- プライバシー・料金: 無料・ログイン不要・端末内 IndexedDB 保存（オフライン動作）。APIキー不要の「StoryGraph AI（無料枠・Claude → Gemini 自動切替）」と、任意のBYOK（Gemini / OpenAI / Claude）に対応',
+    '- 展開構造5モード: 抑圧解放・喜劇・頭脳戦・皮肉反転・素直な喜びの5タイプを切り替え可能',
+    '- 構成チェック機能: 因果の背骨・視点と人称・動機の説得力・修辞法・規模別密度を自動確認',
+    '- アートディレクション: 画材・線・頭身などの指定で、6作品の画風を明確に分離',
+    '- プライバシー・料金: 無料・ログイン不要・端末内保存（オフライン動作）。API キー不要の「StoryGraph AI」と、お手持ちの API キー（Gemini / OpenAI / Claude）による接続に対応',
     `- iOSアプリ: App Store ID ${APP_STORE_ID}（iOS 17.0+、iPhone / iPad 対応）`,
     '',
     '## 主要ページ',
@@ -286,10 +286,10 @@ export function buildHomeJsonLd(showcases) {
         featureList: [
           '完成作品から逆算して学ぶ X-Ray 解説',
           'シナリオ・キャラクター・世界観の3ボードノード編集',
-          '因果の背骨・POV/人称ロック・2段目のWhy厳格監査',
+          '因果の背骨・視点と人称・構成チェック機能',
           '展開構造5モード（抑圧解放・喜劇・頭脳戦・皮肉反転・素直な喜び）',
-          'アカウント登録不要・端末内 IndexedDB オフライン保存',
-          'APIキー不要の StoryGraph AI（無料枠・Claude → Gemini 自動切替）と任意のBYOK対応',
+          'アカウント登録不要・端末内オフライン保存',
+          'API キー不要の StoryGraph AI と外部 API キー接続対応',
         ],
       },
       {
@@ -491,7 +491,7 @@ export function buildGuideHtml(showcases) {
   };
 
   const modesHtml = SYNERGY_MODES.map(
-    (m) => `<div class="sg-xray-item"><h3>${escapeHtml(m.label)}（<code>${escapeHtml(m.id)}</code>）</h3><p style="margin:4px 0 0;font-size:14px;color:#374151;">${escapeHtml(m.desc)}</p></div>`,
+    (m) => `<div class="sg-xray-item"><h3>${escapeHtml(m.label)}</h3><p style="margin:4px 0 0;font-size:14px;color:#374151;">${escapeHtml(m.desc)}</p></div>`,
   ).join('\n      ');
 
   const artHtml = ART_STYLES.map(
@@ -542,15 +542,15 @@ export function buildGuideHtml(showcases) {
     <section class="sg-doc-card">
       <h2>3. 納得感を生む3つの設計チェック</h2>
       <ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;">
-        <li><strong>因果の背骨（story-spine）</strong>：時系列・人物の既知/未知・物理制約を執筆前に固定し、ご都合展開を防ぎます。</li>
+        <li><strong>因果の背骨</strong>：時系列・人物の既知/未知・物理制約を執筆前に固定し、ご都合展開を防ぎます。</li>
         <li><strong>2段目の Why（代替案の棄却）</strong>：「なぜその行動を選ぶのか」だけでなく「なぜ他の楽な手段ではダメなのか」まで根拠を通します。</li>
         <li><strong>POV・人称ロック</strong>：一人称・二人称・呼称・口調を一覧表で固定し、本文中の「俺⇔僕」ブレや媒体混在を検出します。</li>
       </ul>
     </section>
 
     <section class="sg-doc-card">
-      <h2>4. 4軸アートディレクション（6異種メディア）</h2>
-      <p style="margin-top:0;color:#4b5563;font-size:14px;">表現メディア・主線ポリシー・頭身造形・収束禁止指定の4軸で画風を定義し、1作品内の5枚（場面・地域・多面図・表情・小道具）を統一します。</p>
+      <h2>4. 作品ごとに統一されたアートスタイル（6種）</h2>
+      <p style="margin-top:0;color:#4b5563;font-size:14px;">画材・線・頭身などの指定を組み合わせて、1作品内の5枚（場面・地域・多面図・表情・小道具）の画風を統一します。</p>
       <div style="display:grid;gap:10px;">
       ${artHtml}
       </div>

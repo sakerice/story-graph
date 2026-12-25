@@ -47,7 +47,7 @@ export async function generateVertexImage({
   fetchImpl = fetch,
 }) {
   if (!config?.usable) {
-    return { ok: false, unbilled: true, status: 503, message: '画像生成がまだ有効化されていません。' };
+    return { ok: false, unbilled: true, status: 503, message: '現在、AI 画像生成を利用できません。' };
   }
 
   const auth = await getAccessToken(config.credentials, { fetchImpl });
@@ -77,18 +77,18 @@ export async function generateVertexImage({
     });
     raw = await response.text();
   } catch {
-    return { ok: false, network: true, status: 502, message: 'Vertex AI 画像生成窓口へ接続できませんでした。' };
+    return { ok: false, network: true, status: 502, message: 'AI 画像生成サービスへ接続できませんでした。' };
   }
 
   if (!response.ok) {
-    return { ok: false, unbilled: true, status: response.status, message: `Vertex AI 画像生成エラー (HTTP ${response.status})` };
+    return { ok: false, unbilled: true, status: response.status, message: '画像の生成に失敗しました。しばらくしてから再度お試しください。' };
   }
 
   let data;
   try {
     data = JSON.parse(raw);
   } catch {
-    return { ok: false, status: 502, message: 'Vertex AI の応答を解析できませんでした。' };
+    return { ok: false, status: 502, message: 'AI の応答を処理できませんでした。' };
   }
 
   const u = data?.usageMetadata || null;

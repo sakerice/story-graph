@@ -54,7 +54,7 @@ export async function generateAnthropic({
   fetchImpl = fetch,
 }) {
   if (!apiKey) {
-    return { ok: false, authFailed: true, unbilled: true, status: 503, message: 'Anthropic APIキーが未設定です。' };
+    return { ok: false, authFailed: true, unbilled: true, status: 503, message: '現在 AI 生成を利用できません。' };
   }
   const body = JSON.stringify({
     model,
@@ -77,7 +77,7 @@ export async function generateAnthropic({
     });
     raw = await response.text();
   } catch {
-    return { ok: false, network: true, status: 502, message: 'Anthropic API へ接続できませんでした。' };
+    return { ok: false, network: true, status: 502, message: 'AI サービスへ接続できませんでした。' };
   }
 
   if (!response.ok) {
@@ -88,7 +88,7 @@ export async function generateAnthropic({
   try {
     data = JSON.parse(raw);
   } catch {
-    return { ok: false, status: 502, message: 'Anthropic の応答を解析できませんでした。' };
+    return { ok: false, status: 502, message: 'AI の応答を処理できませんでした。' };
   }
 
   const u = data?.usage || null;

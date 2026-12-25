@@ -97,7 +97,7 @@ export async function getProvidersStatus(env = process.env, probes = { probeClau
 export async function runWithProvider(providerId, compiled, env = process.env, handlers = {}) {
   if (providerId === 'demo') {
     if (typeof handlers.demo === 'function') return handlers.demo(compiled);
-    throw new Error('デモ生成（ルールベース擬似生成）は品質基準を満たさないため廃止されました。Claude CLI / Gemini CLI または StoryGraph AI をご利用ください。');
+    throw new Error('この生成方式は利用できません。');
   }
   if (!providerId || providerId === 'claude-cli') {
     return (handlers['claude-cli'] || claudeCliGenerate)(compiled);

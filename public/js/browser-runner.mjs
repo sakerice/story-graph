@@ -85,11 +85,9 @@ export function clearByokKeys(storage = typeof localStorage !== 'undefined' ? lo
 export function getBrowserProviderStatus(keysOverride = null, remoteStatus = null) {
   const keys = keysOverride || getByokKeys();
   const textOk = remoteStatus?.text?.available !== false;
-  const imgNote = remoteStatus?.image?.configured
-    ? (remoteStatus.image.remaining !== null && remoteStatus.image.remaining !== undefined
-      ? `・本日の画像残り ${remoteStatus.image.remaining}/${remoteStatus.image.limit}枚`
-      : `・画像は1人1日${remoteStatus.image.limit ?? 2}枚`)
-    : '・画像は外部生成差し替え対応';
+  const imgNote = remoteStatus?.image?.configured && remoteStatus.image.remaining !== null && remoteStatus.image.remaining !== undefined
+    ? `（本日の画像生成 残り${remoteStatus.image.remaining}枚）`
+    : '';
 
   return {
     ok: true,
@@ -101,13 +99,13 @@ export function getBrowserProviderStatus(keysOverride = null, remoteStatus = nul
     providers: [
       {
         id: 'storygraph-ai',
-        label: 'StoryGraph AI（無料枠・自動切替）',
+        label: 'StoryGraph AI（標準）',
         kind: 'free',
         icon: 'sparkles',
         available: textOk,
         note: textOk
-          ? `Claude → Gemini の順で無料枠を自動切替（上限到達時は停止・課金ゼロ）${imgNote}`
-          : '本日の無料枠は受付終了中です。朝9時以降に再開、または下の BYOK を利用できます。',
+          ? `API キー不要ですぐに使えます${imgNote}`
+          : '現在ご利用上限に達しています。時間を置いて再度お試しください。',
       },
       {
         id: 'gemini',
@@ -117,8 +115,8 @@ export function getBrowserProviderStatus(keysOverride = null, remoteStatus = nul
         available: Boolean(keys.gemini),
         hasKey: Boolean(keys.gemini),
         note: keys.gemini
-          ? 'キー保存済み（このブラウザから Google API へ直接送信）'
-          : '下のキー設定欄から Gemini API キーを登録すると利用できます',
+          ? 'キー保存済み（端末から直接接続）'
+          : '下の欄に API キーを入力すると利用できます',
       },
       {
         id: 'openai',
@@ -128,8 +126,8 @@ export function getBrowserProviderStatus(keysOverride = null, remoteStatus = nul
         available: Boolean(keys.openai),
         hasKey: Boolean(keys.openai),
         note: keys.openai
-          ? 'キー保存済み（このブラウザから OpenAI API へ直接送信）'
-          : '下のキー設定欄から OpenAI API キーを登録すると利用できます',
+          ? 'キー保存済み（端末から直接接続）'
+          : '下の欄に API キーを入力すると利用できます',
       },
       {
         id: 'anthropic',
@@ -139,8 +137,8 @@ export function getBrowserProviderStatus(keysOverride = null, remoteStatus = nul
         available: Boolean(keys.anthropic),
         hasKey: Boolean(keys.anthropic),
         note: keys.anthropic
-          ? 'キー保存済み（このブラウザから Anthropic API へ直接送信）'
-          : '下のキー設定欄から Claude API キーを登録すると利用できます',
+          ? 'キー保存済み（端末から直接接続）'
+          : '下の欄に API キーを入力すると利用できます',
       },
     ],
   };
@@ -148,14 +146,14 @@ export function getBrowserProviderStatus(keysOverride = null, remoteStatus = nul
 
 function buildByokImageNotice(providerLabel) {
   throw new Error(
-    `BYOK の ${providerLabel} はテキスト生成のみ対応しています。画像は「StoryGraph AI（無料枠）」または「画像プロンプトをコピー」→ 差し替えをご利用ください。`,
+    `${providerLabel} の API キー接続はテキスト生成のみ対応しています。設定画は「StoryGraph AI」で生成するか、「画像プロンプトをコピー」から画像を差し替えてください。`,
   );
 }
 
 export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch, keysOverride = null, options = {}) {
   const effectiveId = providerId || 'storygraph-ai';
   if (effectiveId === 'demo') {
-    throw new Error('デモ生成（ルールベース擬似生成）は品質基準を満たさないため廃止されました。「StoryGraph AI」またはご自身の API キーをご利用ください。');
+    throw new Error('この生成方式は現在利用できません。「StoryGraph AI」をご利用ください。');
   }
 
   if (options.aiExecutor) {
@@ -206,7 +204,7 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
     const data = await res.json();
     const text = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p?.thought).map((p) => p.text || '').join('').trim();
     if (!text) throw new Error('Gemini APIから空の応答が返りました。');
-    return { value: text, origin: 'Gemini API（BYOK）' };
+    return { value: text, origin: 'Gemini API' };
   }
 
   if (effectiveId === 'openai') {
@@ -230,7 +228,7 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
     const data = await res.json();
     const text = data.choices?.[0]?.message?.content?.trim();
     if (!text) throw new Error('OpenAI APIから空の応答が返りました。');
-    return { value: text, origin: 'OpenAI API（BYOK）' };
+    return { value: text, origin: 'OpenAI API' };
   }
 
   if (effectiveId === 'anthropic') {
@@ -257,10 +255,10 @@ export async function runBrowserProvider(providerId, compiled, fetchImpl = fetch
     const data = await res.json();
     const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
     if (!text) throw new Error('Claude APIから空の応答が返りました。');
-    return { value: text, origin: 'Claude API（BYOK）' };
+    return { value: text, origin: 'Claude API' };
   }
 
-  throw new Error(`未知のAIプロバイダです: ${effectiveId}`);
+  throw new Error('指定された AI 接続先が見つかりません。');
 }
 
 async function execSingle(project, boardKind, nodeId, providerId, fetchImpl, keysOverride, runOpts = {}) {

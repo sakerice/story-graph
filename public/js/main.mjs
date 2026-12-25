@@ -501,11 +501,13 @@ async function boot() {
       openProviderModal(state.providerStatus, state.provider, (id) => {
         state.provider = id;
         updateProviderButton();
-        toast(`生成エンジンを「${id}」に切り替えました`);
+        const label = ({ 'storygraph-ai': 'StoryGraph AI', gemini: 'Gemini API', openai: 'OpenAI API', anthropic: 'Claude API' })[id] || id;
+        toast(`接続先を「${label}」に切り替えました`);
       }, {
         onSaveByokKey: async (providerId, key) => {
           setByokKey(providerId, key);
-          toast(`${providerId} APIキーをこのブラウザに保存しました`);
+          const label = ({ gemini: 'Gemini', openai: 'OpenAI', anthropic: 'Claude' })[providerId] || providerId;
+          toast(`${label} の API キーをこの端末に保存しました`);
           await reopen();
         },
         onClearByokKeys: async () => {

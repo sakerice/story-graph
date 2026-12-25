@@ -160,7 +160,7 @@ async function handleImageGenerate(request, env, prompt, imageSlot, deps) {
   if (!vCfg.usable) {
     return json({
       error: 'image_unavailable',
-      message: '現在、サーバー側の AI 画像生成は利用できません。「画像プロンプトをコピー」で外部画像生成ツールをご利用ください。',
+      message: '現在、AI 画像生成は利用できません。「画像プロンプトをコピー」から外部ツールで作成した画像を差し替えてご利用ください。',
     }, 503);
   }
 
@@ -203,7 +203,7 @@ async function handleImageGenerate(request, env, prompt, imageSlot, deps) {
     value: 'AI 画像生成で設定画を作成しました。',
     image: result.image,
     provider: 'google-image',
-    origin: 'StoryGraph AI（Vertex 画像）',
+    origin: 'StoryGraph AI',
     remaining: reserved.remaining,
   });
 }
@@ -246,7 +246,7 @@ async function handleTextGenerate(request, env, prompt, nodeType, deps) {
           ok: true,
           value: out.text,
           provider: 'anthropic',
-          origin: 'StoryGraph AI（Claude）',
+          origin: 'StoryGraph AI',
           remaining: aRes.remaining,
         });
       }
@@ -304,7 +304,7 @@ async function handleTextGenerate(request, env, prompt, nodeType, deps) {
         ok: true,
         value: out.text,
         provider: 'gemini',
-        origin: 'StoryGraph AI（Gemini）',
+        origin: 'StoryGraph AI',
         fallbackFrom: aCfg.configured ? 'anthropic' : null,
         remaining: gRes.remaining,
       });
@@ -322,6 +322,6 @@ async function handleTextGenerate(request, env, prompt, nodeType, deps) {
   if (lastRefusalKind) return refusalForText(lastRefusalKind);
   return json({
     error: 'no_provider_configured',
-    message: 'StoryGraph AI のサーバー設定がまだ完了していません。「AI接続」からご自身の API キーを入力して利用できます。',
+    message: '現在 AI 生成を利用できません。しばらくしてから再度お試しください。',
   }, 503);
 }

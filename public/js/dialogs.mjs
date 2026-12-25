@@ -62,15 +62,15 @@ export function openAiConsentModal({ onAccept, onDecline } = {}) {
   const wrap = el('div', { style: 'display:grid;gap:14px;' }, [
     el('p', {
       style: 'margin:0;color:var(--sg-ink);font-size:13.5px;line-height:1.65;font-weight:600;',
-      text: 'StoryGraph AI で生成を行う前に、外部の AI サービスへのデータ送信について確認してください。',
+      text: 'StoryGraph AI で生成を行うと、入力した内容が外部の AI サービスへ送信されます。',
     }),
     el('div', {
       style: 'background:var(--sg-surface-soft);border:1px solid var(--sg-line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:12.5px;color:var(--sg-muted);line-height:1.6;',
     }, [
-      el('div', {}, [el('strong', { text: '送る内容：', style: 'color:var(--sg-ink);' }), '入力した企画・ノード設定・生成プロンプト（作品データ全体や端末の個人情報は送りません）']),
-      el('div', {}, [el('strong', { text: '送信先：', style: 'color:var(--sg-ink);' }), 'Cloudflare, Inc. の中継サーバー（story-graph.srapps.us）を経由し、Anthropic, PBC（Claude）または Google LLC（Gemini API / Vertex AI）へ送信します']),
-      el('div', {}, [el('strong', { text: '用途・学習への利用：', style: 'color:var(--sg-ink);' }), '物語・キャラクター・世界観の生成にのみ使用します。各社の有料 API 契約に基づき、送信内容が AI モデルの学習に使われることはありません']),
-      el('div', {}, [el('strong', { text: '無料枠の上限：', style: 'color:var(--sg-ink);' }), 'テキストは Claude → Gemini の順で無料枠を自動切替し、画像は1人1日2枚まで。上限を超えた場合は自動で停止します（課金は発生しません）']),
+      el('div', {}, [el('strong', { text: '送る内容：', style: 'color:var(--sg-ink);' }), '入力した企画・ノード設定・生成プロンプト（作品ファイル全体は送信しません）']),
+      el('div', {}, [el('strong', { text: '送信先：', style: 'color:var(--sg-ink);' }), '当方サーバー経由で提携 AI サービス（Anthropic / Google）へ送信します']),
+      el('div', {}, [el('strong', { text: '学習への利用：', style: 'color:var(--sg-ink);' }), '物語・キャラクター・世界観の生成にのみ使用し、送信内容が AI の学習に使われることはありません']),
+      el('div', {}, [el('strong', { text: 'ご利用上限：', style: 'color:var(--sg-ink);' }), '無料でご利用いただけるよう、1日あたりの生成回数・画像生成枚数に上限があります（追加課金は発生しません）']),
     ]),
     el('div', {
       style: 'display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--sg-muted);',
@@ -109,8 +109,8 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
     el('p', {
       style: 'margin:0;color:var(--sg-muted);font-size:13px;line-height:1.6;',
       text: isStatic
-        ? '作品データはこのブラウザ（IndexedDB）に保存されます。標準の「StoryGraph AI（無料枠）」は Anthropic（Claude）→ Google（Gemini）の順で無料クレジット枠を自動切替し、上限超過時は自動停止します（画像は1人1日2枚まで）。'
-        : 'ローカル開発モードです。利用可能な CLI（普段のサブスク枠）または環境変数で解放された API を利用できます。',
+        ? '作品データはこの端末内に保存されます。標準の「StoryGraph AI」でそのまま生成できます。'
+        : 'ローカル環境で実行中です。利用する AI を選択できます。',
     }),
   );
 
@@ -146,9 +146,9 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
       style: 'border-top:1px solid var(--sg-line);padding-top:14px;display:grid;gap:10px;',
     }, [
       el('div', {}, [
-        el('h3', { text: 'カスタムAI接続（上級者向け・任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
+        el('h3', { text: 'ご自身の API キーで接続（任意）', style: 'margin:0 0 4px;font-size:14px;font-weight:800;' }),
         el('p', {
-          text: '無料枠の上限到達時やご自身のモデルで続けたい場合のみ、APIキーをこの端末内（localStorage）に保存して直接呼び出せます。',
+          text: 'お持ちの API キーをこの端末に保存して、各 AI サービスへ直接接続することもできます。',
           style: 'margin:0;font-size:12px;color:var(--sg-muted);',
         }),
       ]),
@@ -188,7 +188,7 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
       keySection.append(
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;' }, [
           el('small', {
-            text: 'ヒント：無料チャットを使う場合は、各ノードの「プロンプトを確認」からコピーし、回答をそのまま貼り付けられます。',
+            text: '各ノードの「プロンプトを確認」から文章をコピーし、お好みのチャット AI の回答を貼り付けることもできます。',
             style: 'color:var(--sg-muted);font-size:11.5px;',
           }),
           el('button', {
@@ -215,7 +215,7 @@ export function openProviderModal(status, currentId, onSelect, byokHandlers = {}
     ]),
   );
 
-  openModal('AIプロバイダ設定', wrap, true);
+  openModal('AI 設定', wrap, true);
 }
 
 export function openNewProjectModal({ onCreateStarter, onCreateBlank, onImportJson }) {
@@ -419,7 +419,7 @@ export function openPromptPreviewModal(title, promptText, onApplyManual) {
     style: 'width:100%;padding:10px;border:1px solid var(--sg-line-strong);border-radius:10px;',
   });
   const wrap = el('div', { style: 'display:grid;gap:12px;' }, [
-    el('p', { text: 'このノードに渡されるコンパイル済みプロンプト：', style: 'margin:0;font-size:12.5px;color:var(--sg-muted);' }),
+    el('p', { text: 'このノードで AI に渡されるプロンプト：', style: 'margin:0;font-size:12.5px;color:var(--sg-muted);' }),
     el('pre', {
       text: promptText,
       style: 'margin:0;padding:12px;border-radius:10px;background:var(--sg-surface-soft);border:1px solid var(--sg-line);white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;',

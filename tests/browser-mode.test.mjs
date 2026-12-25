@@ -19,7 +19,7 @@ test('静的ブラウザモード（IndexedDB代替メモリ）がサーバー�
   // demo プロバイダは本番 API から廃止済みでエラーになること
   await assert.rejects(
     () => runBrowserProvider('demo', { medium: 'text', prompt: 'hi' }, fetch, {}),
-    /廃止/,
+    /利用できません/,
   );
 
   const list = await browserApi.listProjects();

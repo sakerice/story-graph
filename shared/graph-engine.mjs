@@ -2,7 +2,7 @@
 // 接続検証・型互換・循環拒否・トポロジカル順・stale伝播・プロンプト/参照画像コンパイル
 
 import { NODE_TYPES, BOARDS } from './node-registry.mjs';
-import { compilePatternDirective } from './story-patterns.mjs';
+import { compilePatternDirective, ANTI_AI_ART_UNIVERSAL_RULES } from './story-patterns.mjs';
 
 export function getPortDef(node, side, portName) {
   const def = NODE_TYPES[node.type];
@@ -303,6 +303,12 @@ export function compileNodeExecution(project, boardKind, nodeId) {
     ownLines.length ? '## ノード設定\n' + ownLines.join('\n') : '',
     contextSections.length ? '## 接続された上流資料・パターン\n' + contextSections.join('\n\n') : '',
   ];
+  if (def.medium === 'image') {
+    promptParts.push(
+      '## 質感・余白・光の共通ディレクション（自動適用）\n' +
+        ANTI_AI_ART_UNIVERSAL_RULES.map((r) => `- ${r}`).join('\n'),
+    );
+  }
   if (node.output?.trim() && def.medium === 'text') {
     promptParts.push('## 前回の出力（改稿・更新時は良い部分を活かしつつ今回の変更を反映）\n' + node.output.trim().slice(0, 2600));
   }

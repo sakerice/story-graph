@@ -1,6 +1,6 @@
 // 作品非依存の汎用診断・構造検査・判定パーサー
 // 特定作品の固有名詞・禁止語チェックは一切持たず、因果・動機・バランス・表現を構造で検査する
-import { CURVE_SHAPES, getStoryScaleTier } from './catalog.mjs';
+import { CURVE_SHAPES, getStoryScaleTier, AI_SLOP_POISON_PATTERNS } from './catalog.mjs';
 
 function labelOf(list, id) {
   return list.find((x) => x.id === id)?.label || id || '未設定';
@@ -895,4 +895,39 @@ export function extractCardSummary(nodeType, text = '') {
     .map((l) => l.replace(/^[#>*\s]+/, '').replace(/\*{1,2}/g, '').trim())
     .filter((l) => l && !l.startsWith('|'));
   return lines[0] || raw.replace(/[#*]/g, '').trim();
+}
+
+/**
+ * 画風・作画指示文に含まれる「AI生成っぽさ」を誘発する過剰演出・光沢バズワードを検出する
+ * 否定文脈（例：「レンズフレアを禁止」「〜なし」「〜回避」）の行・節は誤検知しない
+ */
+export function auditArtDirection(text = '') {
+  const warnings = [];
+  const raw = String(text || '').trim();
+  if (!raw) return { ok: true, warnings };
+
+  const positiveChunks = raw
+    .split(/[\n。；;]/)
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) return false;
+      if (/^[-*・\s]*(収束防止の禁止指定|禁止指定|除外|NEGATIVE)/i.test(line)) return false;
+      if (/(禁止|不使用|入れない|避ける|なし|使わない|を排す|を排除)\s*$/.test(line)) return false;
+      return true;
+    })
+    .map((line) =>
+      line
+        .replace(/[（(][^）)]*(禁止|不使用|なし|回避|入れない|使わない|を排す|を排し)[^）)]*[）)]/g, '')
+        .replace(/[^、。]*?(を排し|を排す|を排除し|を排除|を避け|を入れず|を入れない|を使わず|を使わない)[、]?/g, ''),
+    );
+
+  const positiveText = positiveChunks.join('\n');
+  for (const rule of AI_SLOP_POISON_PATTERNS) {
+    const match = positiveText.match(rule.pattern);
+    if (match) {
+      warnings.push(`【脱AIチェック】「${match[0]}」（${rule.label}）が含まれています。マット質感・余白・単一自然光・非対称構図の具体的な指示へ言い換えてください。`);
+    }
+  }
+
+  return { ok: warnings.length === 0, warnings };
 }

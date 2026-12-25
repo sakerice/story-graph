@@ -3,6 +3,7 @@ import {
   SYNERGY_MODES,
   POV_MODES,
   ART_STYLES,
+  ART_CRAFT_PROFILES,
   CHAR_ARCHETYPE_PATTERNS,
   SHAPE_LANGUAGES,
   WORLD_DESIGN_PATTERNS,
@@ -669,10 +670,11 @@ export const NODE_TYPES = {
     presets: PATTERN_PRESETS.charArtDir,
     fields: [
       { key: 'artMovement', label: '画風ムーブメント（アート様式）', kind: 'select', options: ART_STYLES },
+      { key: 'craftProfile', label: '手仕事・質感バランス（脱AI仕上げ）', kind: 'select', options: ART_CRAFT_PROFILES },
       { key: 'colorRatio', label: '60-30-10配色ルール', kind: 'text' },
       { key: 'textureAndLine', label: '描線・素材質感', kind: 'textarea', rows: 2 },
       { key: 'compositionNote', label: '構図・デフォルメ方針', kind: 'textarea', rows: 2 },
-      { key: 'negativeGuard', label: '収束防止の禁止指定（アニメ調回避等）', kind: 'textarea', rows: 2 },
+      { key: 'negativeGuard', label: '収束防止の禁止指定（光沢・アニメ調回避等）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ ...PATTERN_PRESETS.charArtDir[0].params }),
   },
@@ -723,7 +725,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ artStyle: ART_STYLES[0].label, extraNote: '' }),
-    instruction: '接続された4軸画風ディレクション（表現メディア・主線ポリシー・頭身造形・収束防止の禁止指定）とシェイプランゲージ・60-30-10配色を最優先で反映し、同一人物の正面・側面・背面を等身長で横一列に並べた全身多面図設定シートを作成してください。同一作品内の全5枚で4軸画風とキャラ外見アンカーを完全統一し、文字は一切入れません。',
+    instruction: '接続された6軸画風ディレクション（表現メディア・主線・頭身・手仕事質感と余白・自然な光・収束防止）とシェイプランゲージ・60-30-10配色を最優先で反映し、同一人物の正面・側面・背面を等身長で横一列に並べた全身多面図設定シートを作成してください。プラスチック光沢・発光粒子・過剰な対称装飾を避け、同一作品内の全5枚で6軸画風とキャラ外見アンカーを完全統一し、文字は一切入れません。',
   },
 
   'char-expressions': {
@@ -749,7 +751,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ emotions: '①平常・観察 / ②気づき・驚き / ③迷いと決断 / ④安堵の微笑み', extraNote: '' }),
-    instruction: '多面図と同一人物・同一4軸画風（表現メディア・主線ポリシー・頭身造形・収束防止の禁止指定）で、指定された4つの状況別表情を胸上構図で等間隔に並べた表情シートを作成してください。同一作品内の全5枚で画風・髪型・外見アンカーを完全統一し、文字は一切入れません。',
+    instruction: '多面図と同一人物・同一6軸画風（表現メディア・主線・頭身・手仕事質感と余白・自然な光・収束防止）で、指定された4つの状況別表情を胸上構図で等間隔に並べた表情シートを作成してください。プラスチック光沢や星が光る瞳を避け、同一作品内の全5枚で画風・髪型・外見アンカーを完全統一し、文字は一切入れません。',
   },
 
   'char-costume': {
@@ -775,7 +777,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ season: '基本装束', extraNote: '' }),
-    instruction: '多面図と同一4軸画風（表現メディア・主線ポリシー・頭身造形・収束防止の禁止指定）で、キャラクターの職業と世界の気候に即した衣装の正面・背面、素材感、留め具、携行品のアップを示す衣装設定画を作成してください。文字やラベルは一切入れません。',
+    instruction: '多面図と同一6軸画風（表現メディア・主線・頭身・手仕事質感と余白・自然な光・収束防止）で、キャラクターの職業と世界の気候に即した衣装の正面・背面、マットな素材感、留め具、携行品のアップを示す衣装設定画を作成してください。プラスチック光沢・発光装飾・文字やラベルは一切入れません。',
   },
 
   // ===== 世界観特化ノード =====
@@ -845,10 +847,11 @@ export const NODE_TYPES = {
     presets: PATTERN_PRESETS.worldArtDir,
     fields: [
       { key: 'artMovement', label: '画風ムーブメント（アート様式）', kind: 'select', options: ART_STYLES },
+      { key: 'craftProfile', label: '手仕事・質感バランス（脱AI仕上げ）', kind: 'select', options: ART_CRAFT_PROFILES },
       { key: 'lightingScript', label: '光のカラースクリプト', kind: 'select', options: LIGHTING_SCRIPTS },
       { key: 'archRule', label: '建築・空間フォルム規則', kind: 'textarea', rows: 2 },
       { key: 'envPalette', label: '環境60-30-10配色ルール', kind: 'text' },
-      { key: 'negativeGuard', label: '収束防止の禁止指定（アニメ調回避等）', kind: 'textarea', rows: 2 },
+      { key: 'negativeGuard', label: '収束防止の禁止指定（光沢・アニメ調回避等）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ ...PATTERN_PRESETS.worldArtDir[0].params }),
   },
@@ -957,7 +960,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ weatherTime: '朝の澄んだ光', extraNote: '' }),
-    instruction: '接続された4軸画風（表現メディア・主線ポリシー・頭身造形・収束防止の禁止指定）・光のカラースクリプト・建築フォルム規則・60-30-10配色を最優先で反映し、指定地域の地形・建築・主要な生業・動線が一望できる横長の斜め俯瞰コンセプトアートを作成してください。同一作品内5枚すべてで画風を完全統一し、文字やラベルは一切入れません。',
+    instruction: '接続された6軸画風（表現メディア・主線・頭身・手仕事質感と余白・自然な光・収束防止）・光のカラースクリプト・建築フォルム規則・60-30-10配色を最優先で反映し、指定地域の地形・建築・主要な生業・動線が一望できる横長の斜め俯瞰コンセプトアートを作成してください。余白と省略を効かせ、過剰な発光・レンズフレア・対称構図を避けて同一作品内5枚すべてで画風を完全統一し、文字やラベルは一切入れません。',
   },
 
   'world-scene-art': {
@@ -983,7 +986,7 @@ export const NODE_TYPES = {
       { key: 'extraNote', label: '作画メモ（任意）', kind: 'textarea', rows: 2 },
     ],
     defaultParams: () => ({ shotMood: '決断の引き構図', extraNote: '' }),
-    instruction: '地域画と同一の4軸画風（表現メディア・主線ポリシー・頭身造形・収束防止の禁止指定）・キャラ外見アンカーを引き継ぎ、物語で主要人物が重要な判断・発見を迎える瞬間を一枚のキービジュアルとして描いてください。文字やラベルは一切入れません。',
+    instruction: '地域画と同一の6軸画風（表現メディア・主線・頭身・手仕事質感と余白・自然な光・収束防止）・キャラ外見アンカーを引き継ぎ、物語で主要人物が重要な判断・発見を迎える瞬間を非対称で自然な構図のキービジュアルとして描いてください。プラスチック光沢・浮遊する光の粒・文字やラベルは一切入れません。',
   },
 };
 

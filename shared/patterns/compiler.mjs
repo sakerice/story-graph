@@ -2,6 +2,7 @@
 import {
   SYNERGY_MODES,
   ART_STYLES,
+  ART_CRAFT_PROFILES,
   CHAR_ARCHETYPE_PATTERNS,
   SHAPE_LANGUAGES,
   WORLD_DESIGN_PATTERNS,
@@ -189,16 +190,21 @@ export function compilePatternDirective(category, params = {}) {
   if (category === 'charArtDir') {
     const styleObj = ART_STYLES.find((x) => x.id === params.artMovement) || ART_STYLES[0];
     const style = styleObj.label;
+    const craftId = params.craftProfile || styleObj.defaultCraftProfile || 'editorial-restraint';
+    const craftObj = ART_CRAFT_PROFILES.find((x) => x.id === craftId) || ART_CRAFT_PROFILES[0];
     return [
-      `【キャラ画風・4軸ディレクション｜${style}】`,
+      `【キャラ画風・6軸脱AIディレクション｜${style}】`,
       `- 表現メディア: ${styleObj.renderMedium || styleObj.desc}`,
       `- 主線ポリシー: ${styleObj.linePolicy || ''}`,
       `- 頭身・顔造形: ${styleObj.proportionStyle || ''}`,
+      `- 手仕事・質感と引き算: ${styleObj.craftFinish || ''}`,
+      `- 光と過剰演出の抑止: ${styleObj.lightingAntiGlaze || ''}`,
+      `- 手仕事仕上げプロファイル: ${craftObj.label}（${craftObj.desc}）`,
       params.colorRatio ? `- 60-30-10配色設計: ${params.colorRatio}` : '',
       params.textureAndLine ? `- 描線・質感ルール: ${params.textureAndLine}` : '',
       params.compositionNote ? `- 構図・カメラ意図: ${params.compositionNote}` : '',
-      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・文字・透かしを禁止'}`,
-      '- 厳守: 同一作品内の全5枚（場面・地域・多面図・表情・衣装）でこの4軸画風とキャラ外見アンカーを完全統一すること。',
+      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・光沢・文字・透かしを禁止'}`,
+      '- 厳守: 同一作品内の全5枚（場面・地域・多面図・表情・衣装）でこの6軸画風とキャラ外見アンカーを完全統一すること。',
     ].filter(Boolean).join('\n');
   }
 
@@ -216,17 +222,22 @@ export function compilePatternDirective(category, params = {}) {
   if (category === 'worldArtDir') {
     const styleObj = ART_STYLES.find((x) => x.id === params.artMovement) || ART_STYLES[0];
     const style = styleObj.label;
+    const craftId = params.craftProfile || styleObj.defaultCraftProfile || 'editorial-restraint';
+    const craftObj = ART_CRAFT_PROFILES.find((x) => x.id === craftId) || ART_CRAFT_PROFILES[0];
     const light = labelOf(LIGHTING_SCRIPTS, params.lightingScript);
     return [
-      `【世界画風・光カラースクリプト｜${style} × ${light}】`,
+      `【世界画風・6軸脱AI＆光カラースクリプト｜${style} × ${light}】`,
       `- 表現メディア: ${styleObj.renderMedium || styleObj.desc}`,
       `- 主線ポリシー: ${styleObj.linePolicy || ''}`,
       `- 頭身・顔造形: ${styleObj.proportionStyle || ''}`,
+      `- 手仕事・質感と引き算: ${styleObj.craftFinish || ''}`,
+      `- 光と過剰演出の抑止: ${styleObj.lightingAntiGlaze || ''}`,
+      `- 手仕事仕上げプロファイル: ${craftObj.label}（${craftObj.desc}）`,
       `- 光のカラースクリプト: ${light}（${descOf(LIGHTING_SCRIPTS, params.lightingScript)}）`,
       params.archRule ? `- 建築・空間フォルム規則: ${params.archRule}` : '',
       params.envPalette ? `- 環境60-30-10配色: ${params.envPalette}` : '',
-      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・文字・看板文字・透かしを禁止'}`,
-      '- 厳守: 同一作品内の全5枚で4軸画風と光設計を完全統一し、文字・看板文字・透かしは一切入れない。',
+      `- 収束防止の禁止指定: ${params.negativeGuard || styleObj.negativeGuard || '均一アニメ調・光沢・文字・看板文字・透かしを禁止'}`,
+      '- 厳守: 同一作品内の全5枚で6軸画風と光設計を完全統一し、文字・看板文字・透かしは一切入れない。',
     ].filter(Boolean).join('\n');
   }
 

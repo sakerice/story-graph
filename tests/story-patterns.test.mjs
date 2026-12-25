@@ -17,11 +17,14 @@ import {
   auditProseCraft,
   auditProseSemantics,
   auditPortfolioDiversity,
+  auditArtDirection,
   parseDiagnosisVerdicts,
   SYNERGY_MODES,
   POV_MODES,
   RHETORIC_DEVICES,
   ART_STYLES,
+  ART_CRAFT_PROFILES,
+  ANTI_AI_ART_UNIVERSAL_RULES,
   CHAR_ARCHETYPE_PATTERNS,
   SHAPE_LANGUAGES,
   WORLD_DESIGN_PATTERNS,
@@ -29,6 +32,7 @@ import {
   parseVoiceLedger,
 } from '../shared/story-patterns.mjs';
 import { createShowcaseProjects, SHOWCASE_VERSION } from '../shared/presets.mjs';
+import { compileNodeExecution } from '../shared/graph-engine.mjs';
 
 const PUBLIC_DIR = resolve(process.cwd(), 'public');
 
@@ -283,12 +287,23 @@ test('SYNERGY_MODES 5種・モード別監査・auditPortfolioDiversity が多�
   assert.ok(badArtDiv.warnings.some((w) => w.includes('画風の偏重')));
 });
 
-test('POV_MODES・4軸ART_STYLES・parseVoiceLedger・厳格監査（媒体混在/空洞句/人称ブレ/2段目Why3点）が機能する', () => {
+test('POV_MODES・6軸脱AI ART_STYLES・parseVoiceLedger・厳格監査（媒体混在/空洞句/人称ブレ/2段目Why3点）が機能する', () => {
   assert.equal(POV_MODES.length, 4);
   assert.equal(ART_STYLES.length, 12);
+  assert.equal(ART_CRAFT_PROFILES.length, 5);
+  assert.ok(ANTI_AI_ART_UNIVERSAL_RULES.length >= 5);
+  const craftIds = new Set(ART_CRAFT_PROFILES.map((c) => c.id));
   for (const st of ART_STYLES) {
-    assert.ok(st.renderMedium && st.linePolicy && st.proportionStyle && st.negativeGuard, `${st.id} の4軸指定が不足`);
+    assert.ok(
+      st.renderMedium && st.linePolicy && st.proportionStyle && st.craftFinish && st.lightingAntiGlaze && st.negativeGuard,
+      `${st.id} の6軸指定が不足`,
+    );
+    assert.ok(craftIds.has(st.defaultCraftProfile), `${st.id} の defaultCraftProfile が不正`);
     assert.ok(st.sampleImage && st.sampleImage.startsWith('/art/'), `${st.id} の sampleImage が不足`);
+    const positiveCheck = auditArtDirection(
+      [st.desc, st.renderMedium, st.linePolicy, st.proportionStyle, st.craftFinish, st.lightingAntiGlaze].join('\n'),
+    );
+    assert.equal(positiveCheck.ok, true, `${st.id} にAIっぽさ誘発語が混入: ${positiveCheck.warnings.join(', ')}`);
   }
 
   const ledgerText = '| 人物 | 一人称 | 二人称・呼称 | 口調・語尾 | 切替条件 |\n| --- | --- | --- | --- | --- |\n| ソラ | 僕 | お父さん | 丁寧 | 固定 |\n| ヴァルグ | 俺 | 小娘 | 古竜口調 | 固定 |';
@@ -336,8 +351,26 @@ test('造形・世界観・画風デザインパターン5種カタログとプ�
     for (const preset of presets) {
       const directive = compilePatternDirective(cat, preset.params);
       assert.ok(directive.length > 35, `${cat}/${preset.id} の指示文が短すぎます`);
+      if (cat === 'charArtDir' || cat === 'worldArtDir') {
+        const audit = auditArtDirection(directive);
+        assert.equal(audit.ok, true, `${cat}/${preset.id} の脱AI監査失敗: ${audit.warnings.join(', ')}`);
+        assert.ok(directive.includes('手仕事仕上げプロファイル:'), `${cat}/${preset.id} に手仕事仕上げプロファイルがありません`);
+      }
     }
   }
+
+  // auditArtDirection が過剰演出バズワードを検出し、否定文脈（〜を禁止）は誤検知しない
+  const badArt = auditArtDirection('8K masterpiece, レンズフレアとキラキラ瞳、エアブラシ光沢で描く');
+  assert.equal(badArt.ok, false);
+  assert.ok(badArt.warnings.length >= 4);
+  const negArt = auditArtDirection('- 収束防止の禁止指定: レンズフレア・キラキラ瞳・エアブラシ光沢を禁止');
+  assert.equal(negArt.ok, true);
+
+  // 画像ノードの compileNodeExecution に共通の脱AIディレクションが自動付与されること
+  const sample = createShowcaseProjects()[0];
+  const compiled = compileNodeExecution(sample, 'world', 'w-scene');
+  assert.ok(compiled.prompt.includes('質感・余白・光の共通ディレクション（自動適用）'));
+  assert.ok(compiled.prompt.includes(ANTI_AI_ART_UNIVERSAL_RULES[0]));
 });
 
 test('完全新作含む6作品すべてが旧作残骸ゼロ・30枚実画像存在・多様性＆全監査合格・X-Ray完全一致である', () => {

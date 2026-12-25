@@ -1,7 +1,7 @@
 # StoryGraph システム設計書（v6）
 
 > [!NOTE]
-> 最終更新: 2026-12-25（`feat/art-styles-12-and-ref-image`: 4軸アートスタイル12種＋`/guide/` サンプル画像・案1ロック付き参考画像添付＆BYOK/MCP Vision対応）
+> 最終更新: 2026-12-26（`feat/anti-ai-art-craft-system`: 6軸脱AIアートディレクション・`ART_CRAFT_PROFILES` 5種・全画像ノードへの共通脱AIルール自動注入・`auditArtDirection` 監査・見本アート8種刷新）
 > ゼロ依存 Node.js 22+ ESM の Web コアをそのまま活かし、**ローカル開発サーバー版**・**ローカル MCP＋ライブ同期スタジオ版（`mcp/`）**・**Cloudflare Workers + Static Assets 版（`story-graph.srapps.us`）**・**iOS ネイティブアプリ版（Capacitor 8 + SPM）** の4形態で動作する。
 
 ---
@@ -146,8 +146,13 @@ flowchart TD
 | `auditProseSemantics` | 逆接「のに」の対象ズレ・感情の直説明・**脚本/小説の一人称・二人称ブレ自動検出** |
 | `auditPortfolioDiversity` | 大人向け展開構造モードの偏重・定型モチーフ重複・ジャンル偏り・**画風バリエーション不足／単一画風偏重** |
 
-### 5.2 4軸アートディレクション（`ART_STYLES` 6異種メディア）
-画材名のみでは黒主線・アニメ顔に収束しやすいため、各画風を **「表現メディア × 主線ポリシー × 頭身造形 × 収束禁止指定（`negativeGuard`）」** で定義し、1作品内5枚すべてを統一する。
+### 5.2 6軸脱AIアートディレクション（`ART_STYLES` 12種 ＋ `ART_CRAFT_PROFILES` 5種）
+画材名のみでは黒主線・ツヤ光沢・過剰演出・対称構図の「AI生成っぽさ」へ収束しやすいため、各画風を **「表現メディア × 主線ポリシー × 頭身造形 × 手仕事・質感と引き算（`craftFinish`） × 光と過剰演出の抑止（`lightingAntiGlaze`） × 収束禁止指定（`negativeGuard`）」** の6軸で定義し、1作品内5枚すべてを統一する。
+
+- **恒久ガード 3層**:
+  1. `ART_CRAFT_PROFILES`（5種：`editorial-restraint` / `analog-imperfection` / `graphic-flat` / `documentary-raw` / `strict-pixel-grid`）を `char-pattern-artdir` / `world-pattern-artdir` で選択可能化。
+  2. `ANTI_AI_ART_UNIVERSAL_RULES`（5項目：余白70/30・光沢/発光禁止・物理メディアの不完全さ・非対称構図・画一キャラ記号回避）を `shared/graph-engine.mjs` の `compileNodeExecution` が**全画像ノードへ自動注入**（Worker / BYOK コピープロンプト / MCP すべてで有効）。
+  3. `auditArtDirection`（`shared/patterns/audit.mjs`）が肯定文脈の過剰演出バズワード（`AI_SLOP_POISON_PATTERNS`）を自動検出し、否定文脈（`を禁止`・`を排し`・`を避け` 等）は誤検知しない。
 
 | 見本作品 | `artMovement` | メディア特性 |
 | --- | --- | --- |

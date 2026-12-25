@@ -12,8 +12,9 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` 再アーカイブ＆TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・Web 最新版（`66d6f49` / Worker `cd84b76f-c67e-4360-86bb-5705db9253ee`）まで本番反映済み。旧 `1.0 (3)` Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）は `main` 更新前のため、Xcode 再認証後に最新 `main` で再アーカイブが必要（`xcodebuild -exportArchive` は `E8399GGFDM` セッション失効で停止）。 | Xcode → Settings → Accounts で再ログインし、最新 `main` で `1.0 (3)` を再アーカイブ＆TestFlight 送信（または再実行指示）。 | 再認証後に再アーカイブ＆送信 |
-| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 1 | **`feat/anti-ai-art-craft-system` のレビュー・`main` マージ＆本番反映** | 6軸脱AIアートディレクション（`ART_CRAFT_PROFILES` 5種・`ANTI_AI_ART_UNIVERSAL_RULES` 全画像ノード自動注入・`auditArtDirection` 過剰演出バズワード監査・プリセット24件クリーン化）と、AI感が強かった見本アート **8種** の刷新・目視確認・アーカイブ保管を完了（`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。 | `/guide/` 用新見本8枚・仕組みのレビュー後、`main` マージ＆Web 本番反映・`mcp-v1.0.2` 公開を行うか。 | 確認後に `main` 反映＆デプロイ |
+| 2 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` 再アーカイブ＆TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*`）・シークレット3件（`ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GOOGLE_SERVICE_ACCOUNT_JSON` — すべて `house-planner` と共用）・`srapps-billing`（`6121f84`）・Web 最新版（`66d6f49` / Worker `cd84b76f-c67e-4360-86bb-5705db9253ee`）まで本番反映済み。旧 `1.0 (3)` Archive（`scratch/StoryGraph-1.0-b3.xcarchive`）は `main` 更新前のため、Xcode 再認証後に最新 `main` で再アーカイブが必要（`xcodebuild -exportArchive` は `E8399GGFDM` セッション失効で停止）。 | Xcode → Settings → Accounts で再ログインし、最新 `main` で `1.0 (3)` を再アーカイブ＆TestFlight 送信（または再実行指示）。 | 再認証後に再アーカイブ＆送信 |
+| 3 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
 
 ---
 
@@ -43,6 +44,19 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 03:16｜アートスタイルの脱AI恒久設計（6軸化・自動注入・監査）＆見本8種刷新（`feat/anti-ai-art-craft-system`）
+- **原因診断**: 従来のアート表現が「AI生成絵っぽく」見えた要因を5点に特定（①全面均一な高密度描き込みと余白不足、②エアブラシ光沢・プラスチック艶・オレンジ＆ティール・発光粒子、③真正面・左右対称の決め構図、④巨大で星が光る瞳・テンプレ装飾過多、⑤プロンプト内の誘発語［`レンズフレア`・`滑らかなハイライト`・`ボケ味`・`対称構図`］と画材本来の不完全さ欠如）。
+- **恒久的な仕組みへの組み込み**:
+  - `shared/patterns/catalog.mjs`：`ART_CRAFT_PROFILES`（5種：`editorial-restraint` / `analog-imperfection` / `graphic-flat` / `documentary-raw` / `strict-pixel-grid`）、`ANTI_AI_ART_UNIVERSAL_RULES`（5項目）、`AI_SLOP_POISON_PATTERNS`（9パターン）を追加。全12 `ART_STYLES` を **4軸 → 6軸**（＋`craftFinish`・`lightingAntiGlaze`・`defaultCraftProfile`）へ拡張し、誘発語を除去。
+  - `shared/patterns/presets.mjs`：`charArtDir` / `worldArtDir` 全24プリセットへ `craftProfile` を付与し、過剰演出語をマット質感・余白・非対称構図へ刷新。
+  - `shared/patterns/compiler.mjs`・`shared/nodes/registry.mjs`：両画風ノードへ `craftProfile` 選択欄を追加し、全5画像ノード指示文を6軸脱AI表現へ更新。
+  - `shared/graph-engine.mjs`：`compileNodeExecution` で全画像ノード（`medium === 'image'`）へ `ANTI_AI_ART_UNIVERSAL_RULES` を自動付与（Worker / BYOK コピープロンプト / MCP すべてに恒久適用）。
+  - `shared/patterns/audit.mjs`・`shared/story-patterns.mjs`：否定文脈（`を禁止` / `を排し` / `を避け` 等）を誤検知せず過剰演出バズワードを検出する `auditArtDirection` を追加。
+  - `shared/seo.mjs`：`/guide/`・`llms-full.txt` を6軸脱AIディレクション説明へ更新。
+- **見本アート8種の再生成・目視確認・保管**:
+  - 順次1枚ずつ再生成し、全8枚を目視合格のうえ `public/art/styles/` へ `1280×720` 配置（元画像は `story-graph-archive/shots/2026-12-26_脱AIアートスタイル見本_8種/` へ保管）：`jp-vivid-game-deform`・`crayon-pencil-picturebook`・`watercolor-gouache-storybook`・`chibi-cel-comedy`・`retro-pixel-diorama`・`clay-stopmotion-miniature`・`cinema-35mm-matte`・`bande-dessinee-arch`（公式見本6作品の `/art/<slug>/*.jpg` 30枚は無変更で継続性を維持）。
+- **検証**: `npm run build`（`dist/` 92ファイル）・`npm run build:mcpb`（12.53 MB）・`npm test`（**50/50 PASS**）・`npm run build:ios` 成功、差分内第三者商標・内部文言チェック `CLEAN`。
 
 ### 2026-12-25 23:48｜`main` マージ・Web 本番反映・`mcp-v1.0.1` リリース完了
 - **対象**: `feat/art-styles-12-and-ref-image`（① アートスタイル12種＋`/guide/` 見本画像、② 参考画像添付［案1：標準接続時はロック］、③ Mac / Win キャンバス操作改善、④ 入力［青］/出力［赤］アイキャッチバッジ刷新）＋ MCP バージョン `1.0.1` 更新（`scripts/build-mcpb.mjs` / `mcp/index.mjs`）。

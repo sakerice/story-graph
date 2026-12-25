@@ -243,7 +243,7 @@ export function buildLlmsFullTxt(showcases) {
     '## 展開構造 5モード（SYNERGY_MODES）',
     ...SYNERGY_MODES.map((m) => `- **${m.label}**（\`${m.id}\`）: ${m.desc}`),
     '',
-    '## 4軸アートスタイル ' + ART_STYLES.length + '種（ART_STYLES）',
+    '## 6軸アートスタイル ' + ART_STYLES.length + '種（ART_STYLES）',
     ...ART_STYLES.map((a) => `- **${a.label}**（\`${a.id}\`）: ${a.desc}`),
     '',
     '---',
@@ -557,7 +557,7 @@ export function buildGuideHtml(showcases) {
 
     <section class="sg-doc-card">
       <h2>4. 作品ごとに統一されたアートスタイル（${ART_STYLES.length}種）</h2>
-      <p style="margin-top:0;color:#4b5563;font-size:14px;">画材・線・頭身などの指定を組み合わせて、1作品内の5枚（場面・地域・多面図・表情・小道具）の画風を統一します。</p>
+      <p style="margin-top:0;color:#4b5563;font-size:14px;">画材・主線・頭身・余白の引き算・単一自然光・手仕事の質感の6軸ディレクションを自動適用し、均一な光沢や過剰な描き込みを抑えつつ、1作品内の5枚（場面・地域・多面図・表情・小道具）の画風を統一します。</p>
       <div class="sg-style-grid">
       ${artHtml}
       </div>

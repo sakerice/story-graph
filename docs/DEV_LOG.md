@@ -12,8 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **Xcode Accounts 再ログイン → `StoryGraph 1.0 (3)` TestFlight 送信** | 本番 Worker（`story-graph.srapps.us/*` / Version `19b71a36-536c-468f-9519-b2960216d694`）・シークレット3件・`srapps-billing`（`6121f84`）・最新 `main`（`998e8d8`）反映済み **`StoryGraph-1.0-b3.xcarchive` 再アーカイブ完了**。`xcodebuild -exportArchive` のみ Xcode 側の Apple ID セッション失効（`E8399GGFDM` 認証エラー）で停止。 | Xcode → Settings → Accounts で再ログインし、そのまま TestFlight 送信（または再実行指示）。 | 再認証後に `1.0 (3)` 送信 |
-| 2 | **[store_listing.md](file:///Users/nariiwa/.gemini/antigravity/brain/e27eefa2-2bcd-4e20-ba7d-cc9b08a5a73d/store_listing.md) のレビュー・画像ドロップ・連絡先設定・TestFlight実機確認・審査提出** | `1.0 (2)` は旧 `demo` 内蔵版。プロモ文・説明文・キーワード・審査メモはクリーン文言版へ更新済み（ASC 側は `1.0 (3)` 反映時に再保存）。iPhone 6.9"（`1320×2868`）5枚・iPhone 6.3"（`1206×2622`）5枚・iPad 13"（`2064×2752`）5枚・ヘッダ v3（`3840×1646`）・検索結果 v3（`3840×2560`）は生成＆目視確認済み。組み込み webview ブラウザが未接続のため、画像アップロード・App Review 連絡先入力は未実施。 | ① 文言＆画像一式のレビュー、② App Store Connect へ `1.0 (3)` 選択・画像ドロップ＆連絡先入力＆保存、③ 実機確認後に手動で「審査用に追加」。 | `1.0 (3)` 確認後に審査提出 |
+| 1 | **App Store Connect 仕上げ（連絡先入力・ビルド `1.0 (3)` 切替・審査メモ保存・提出）** | `1.0 (3)` の TestFlight アップロード成功（`** EXPORT SUCCEEDED **`、Apple 側処理待ち）。ASC のストア掲載文言（プロモ文・概要・キーワード・URL・著作権・名前・サブタイトル・プライバシーURL）は **すべてクリーン文言へ更新＆保存済み**。iPhone 6.3"（5枚）・iPad 13"（5枚）もアップロード済み。残りは①必須の **App Review 連絡先情報（名・姓・電話・メール）** 入力→英語審査メモ保存、②処理完了後のビルド **`1.0 (3)`** 選択、③任意でカスタムヘッダ画像（`header-3840x1646.png`）登録、④TestFlight 実機確認後の手動「審査用に追加」。 | 連絡先4項目をご入力（またはご共有）いただき、Apple のビルド処理完了後に `1.0 (3)` 選択＆審査メモ保存を実施。 | 連絡先入力後に最終反映 |
 
 ---
 
@@ -43,6 +42,14 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-26 04:35｜`StoryGraph 1.0 (3)` TestFlight 送信成功＆App Store Connect 掲載文言を全反映
+- **TestFlight アップロード**: `xcodebuild -exportArchive` で最新 `main`（`2aa3fec`）の `StoryGraph 1.0 (3)` を App Store Connect へ送信完了（`** EXPORT SUCCEEDED **`、Apple 側の処理待ち。GoogleMobileAds / UserMessagingPlatform dSYM 警告は外部バイナリ由来の既知通知）。
+- **App Store Connect 文言反映（ブラウザ操作・「審査用に追加」未押下）**:
+  - 概要（説明文）を旧 `IndexedDB` / `デモ即生成` / `カスタムAI接続` 版から最新クリーン文言（`StoryGraph AI` 等）へ更新＆保存（リロード後も永続化確認済み）。
+  - プロモ文・キーワード・サポートURL・マーケティングURL・著作権・名前・サブタイトル・プライバシーポリシーURL・`サインインが必要です: OFF` をすべて正本一致確認。
+  - 既存スクリーンショット：iPhone 6.3"（5枚）・iPad 13"（5枚）がアップロード済み（カスタムヘッダは `0/1`）。
+- **残りのブロッカー**: `App Reviewに関する情報 -> メモ` は必須の連絡先4項目（`名`・`姓`・`電話番号`・`メール`）が未入力のため HTTP 409 で保存保留。ビルド `1.0 (3)` はアップロード直後で処理中。
 
 ### 2026-12-26 04:30｜脱AI6軸アート設計＆見本8種刷新の `main` マージ・本番反映・`mcp-v1.0.2`・iOS `1.0 (3)` 再アーカイブ完了
 - **`main` 反映**: MCP バージョンを `1.0.2` へ更新し、`feat/anti-ai-art-craft-system` を `main` へ fast-forward マージ・push（`998e8d8`、`npm test` **50/50 PASS**・`build`・`build:mcpb`・`build:ios` 成功）。

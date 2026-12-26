@@ -12,7 +12,7 @@
 
 | # | 項目 | 現状 | 判断してほしいこと | 推奨 |
 | --- | --- | --- | --- | --- |
-| 1 | **`feat/add-3-new-art-showcases` のレビュー・`main` マージ＆Web 本番反映** | 最新6軸脱AIアート設計・4×3再設計で **3作品＋新規アート15枚** を追加し、公式見本を **6 → 9作品（全45枚・9異種アート・全5展開モード・全4視点モード）** へ拡充済み（`npm test` **51/51 PASS**・`dist/` 113ファイル・`mcpb` 15.88 MB・`build:ios` 成功、商標チェック `CLEAN`）。 | ローカルサーバーで実画面プレビューするか、このまま `main` マージ＆Web 本番反映（＋必要に応じ `mcp-v1.0.4` 公開）へ進めるか。 | ローカル確認後に `main` 反映 |
+| — | **未決項目なし** | 現在、未決のレビュー依頼・意思決定待ちはありません（iOS **`1.0 (4)`** App Store 審査待ち、Web 本番は公式見本 **9作品・全45枚** 反映済み）。 | App Review からの連絡や `mcp-v1.0.4` 公開要望があれば対応します。 | — |
 
 ---
 
@@ -42,6 +42,11 @@
 ---
 
 ## 📝 開発ログ（新しいものが上）
+
+### 2026-12-27 05:31｜公式見本3作品＋新規アート15枚を `main` マージ＆Web 本番反映完了
+- **`main` 反映**: `feat/add-3-new-art-showcases`（`7214ec8`）を `main` へ fast-forward マージ・push し、マージ済みローカルブランチを削除（`npm test` **51/51 PASS**・`build`・`build:ios` 成功）。
+- **Web 本番デプロイ**: Cloudflare Worker `story-graph`（Version ID: **`1cf8669f-0ebc-4d77-94dc-74d4470b6b18`**、34アセット更新）。
+- **本番疎通確認**: `/`（新3タイトル掲載）・`/guide/`（`9作品`）・`/works/{station,proof,harbor}/`・`/art/{station,proof,harbor}/scene-art.jpg`・`/api/ai/status`（`ok:true`）すべて **`HTTP 200`**、`/sitemap.xml` **11 URL**。
 
 ### 2026-12-26 06:52｜最新6軸脱AIアート＆4×3再設計で公式見本3作品・アート15枚を追加（`feat/add-3-new-art-showcases`）
 - **追加した公式見本（`SHOWCASE_VERSION = '2026-12-26-art-craft-9works-v7'`、未マージ・未デプロイ）**:
